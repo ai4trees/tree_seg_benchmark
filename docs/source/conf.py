@@ -33,7 +33,6 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
-    "sphinxawesome_theme.highlighting",
     "sphinx_design",
     "sphinx_mdinclude",
     "sphinx_sitemap",
@@ -58,6 +57,7 @@ nitpick_ignore = [
     ("py:class", "pandas.core.series.Series"),
     ("py:class", "pandas.DataFrame"),
     ("py:class", "pathlib.Path"),
+    ("py:class", "pointtorch.core._point_cloud.PointCloud"),
     ("py:class", "torch.Tensor"),
     ("py:class", "torch.Size"),
 ]

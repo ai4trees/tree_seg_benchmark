@@ -45,6 +45,7 @@ dev = [
     "pandas-stubs",
     "pre-commit",
     "pylint",
+    "scipy-stubs",
     "types-psutil",
 ]
 docs = [
