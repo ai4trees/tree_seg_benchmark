@@ -3,6 +3,7 @@
 __all__ = ["Dataset"]
 
 import abc
+from copy import copy
 import logging
 import os
 from pathlib import Path
@@ -65,7 +66,7 @@ class Dataset(abc.ABC):
     name = "BaseDataset"
     _files: List[FileInfo] = []
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-positional-arguments
         self,
         data_dir: Union[str, Path],
         instance_id_column: str,
@@ -152,9 +153,11 @@ class Dataset(abc.ABC):
         """
 
         if file_id is None:
-            files = self.__class__._files
+            files = self.__class__._files  # pylint: disable=protected-access
         else:
-            files = [file for file in self.__class__._files if file["id"] == file_id]
+            files = [
+                file for file in self.__class__._files if file["id"] == file_id  # pylint: disable=protected-access
+            ]
 
         for file in files:
             file_path = (self._data_dir / file["id"]).with_suffix(".laz")
@@ -228,7 +231,7 @@ class Dataset(abc.ABC):
             if self._columns_to_drop is None:
                 columns_to_drop = []
             else:
-                columns_to_drop = [column for column in self._columns_to_drop]
+                columns_to_drop = copy(self._columns_to_drop)
 
             if self._instance_id_column != "instance_id":
                 columns_to_drop.append("instance_id")
@@ -266,7 +269,9 @@ class Dataset(abc.ABC):
 
         shutil.rmtree(self._tmp_dir)
 
-    def _initial_preprocessing_steps(self, point_cloud: PointCloud, file_id: str) -> PointCloud:
+    def _initial_preprocessing_steps(  # pylint: disable=unused-argument]
+        self, point_cloud: PointCloud, file_id: str
+    ) -> PointCloud:
         """
         This method can be overwritten in subclasses to implement additional preprocessing steps that should be executed
         before applying the preprocessing steps implemented in this class.
@@ -305,7 +310,9 @@ class Dataset(abc.ABC):
 
         return point_cloud
 
-    def _get_tree_heights(self, point_cloud: PointCloud, file_id: str) -> List[TreeHeight]:
+    def _get_tree_heights(  # pylint: disable=unused-argument
+        self, point_cloud: PointCloud, file_id: str
+    ) -> List[TreeHeight]:
         """
         Computes tree heights by constructing a digital terrain model and computing the maximum distance of the points
         of each tree instance to the terrain.
@@ -320,7 +327,7 @@ class Dataset(abc.ABC):
 
         classification = point_cloud["classification"].to_numpy() if "classification" in point_cloud.columns else None
 
-        terrain_class_id = self.terrain_class_id()
+        terrain_class_id = self.terrain_class_id()  # pylint: disable=assignment-from-none
 
         dtm_resolution = 1
         if terrain_class_id is None or classification is None:
@@ -350,7 +357,7 @@ class Dataset(abc.ABC):
 
         return tree_heights
 
-    def _get_dbhs(self, point_cloud: PointCloud, file_id: str) -> List[DBH]:
+    def _get_dbhs(self, point_cloud: PointCloud, file_id: str) -> List[DBH]:  # pylint: disable=unused-argument
         """
         Retrieves DBH values for the given default. By default an empty list is returned, indicating that the dataset
         does not contains DBH measurements. If the dataset contains the DBH measurements, this method should be

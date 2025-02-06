@@ -53,7 +53,7 @@ class LautXDataset(Dataset):
 
     name = "LAUTx"
 
-    # ToDo: Officially publish the raw files?
+    # ToDo: Officially publish the raw files?  # pylint: disable=fixme
     _raw_files: List[DownloadFileInfo] = [
         {
             "name": "p1.laz",
@@ -241,7 +241,7 @@ class LautXDataset(Dataset):
 
         tree_heights_computed = super()._get_tree_heights(point_cloud, file_id)
 
-        file_path = self._tmp_dir / f"segmented_trees.csv"
+        file_path = self._tmp_dir / "segmented_trees.csv"
 
         measurements = pd.read_csv(file_path, sep=";", decimal=",")
 
@@ -275,7 +275,7 @@ class LautXDataset(Dataset):
             List of DBH values.
         """
 
-        file_path = self._tmp_dir / f"segmented_trees.csv"
+        file_path = self._tmp_dir / "segmented_trees.csv"
 
         measurements = pd.read_csv(file_path, sep=";", decimal=",")
 
