@@ -12,12 +12,19 @@ First you have to install the Python package and its dependencies:
 1. Install [PyTorch](https://pytorch.org/get-started/locally).
 2. Install [torch-scatter](https://github.com/rusty1s/pytorch_scatter).
 3. Install [torch-cluster](https://pypi.org/project/torch-cluster).
-4. Clone our repository:
+4. Install pointtorch:
+    ```bash
+    python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
+    ```
+5. Install pointtree:
+    ```bash
+    python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
+    ```
+6. Clone our repository:
     ```bash
     git clone https://github.com/ai4trees/tree_seg_benchmark.git
     ```
-5. Install our Python package:
-
+7. Install our Python package:
     ```bash
     cd tree_seg_benchmark
     python -m pip install .
