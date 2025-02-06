@@ -1,40 +1,48 @@
-""" Script for downloading and preprocessing the evaluation datasets. """
+"""Script for downloading and preprocessing the evaluation datasets."""
 
 import logging
 import sys
 from typing import List, Literal, Optional
 
 import fire
-from tree_seg_benchmark.datasets import (Dataset, ForInstanceDataset, ForestSemanticDataset, LautXDataset, NibioMlsDataset,
-                                         TreeLearnDataset, WythamWoodsDataset)
+from tree_seg_benchmark.datasets import (
+    Dataset,
+    ForInstanceDataset,
+    ForestSemanticDataset,
+    LautXDataset,
+    NibioMlsDataset,
+    TreeLearnDataset,
+    WythamWoodsDataset,
+)
 
 import logging
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s:%(levelname)s: %(message)s",
-    datefmt='%Y-%m-%d %H:%M:%S',
+    datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 
 DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
 
 
-def prepare_datasets(output_dir: str,
-                     voxel_size: Optional[float] = None,
-                     datasets: Optional[List[DatasetID]] = None):
+def prepare_datasets(output_dir: str, voxel_size: Optional[float] = None, datasets: Optional[List[DatasetID]] = None):
     """
     Downloads and preprocesses the datasets.
 
     Args:
         output_dir: Path of the directory in which to store the datasets.
         voxel_size: Voxel size for creating downsampled versions of the datasets using voxel-based subsampling. If not
-            specified, no downsampling is performed. 
+            specified, no downsampling is performed.
         datasets: Datasets to prepare. If not specified, all available datasets are prepared.
     """
     if datasets is not None:
         if isinstance(datasets, str):
             datasets = [datasets]
-        invalid_datasets = set(datasets).difference(["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"])
+        invalid_datasets = set(datasets).difference(
+            ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+        )
         if len(invalid_datasets) > 0:
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
 
@@ -54,6 +62,7 @@ def prepare_datasets(output_dir: str,
 
     for dataset in datasets_list:
         dataset.prepare()
+
 
 if __name__ == "__main__":
     fire.Fire(prepare_datasets)
