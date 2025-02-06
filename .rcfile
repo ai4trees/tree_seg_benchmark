@@ -14,3 +14,6 @@ reports=yes
 
 [SIMILARITIES]
 min-similarity-lines=20
+
+[TYPECHECK]
+ignored-modules=pointtree,pointtorch
