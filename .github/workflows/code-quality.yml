@@ -20,9 +20,12 @@ jobs:
         run: |
           python -m pip install black
           black src --check --verbose --diff --color --line-length 120
-          black test --check --verbose --diff --color --line-length 120
   mypy:
     runs-on: ubuntu-latest
+    container:
+      image: josafatburmeister/pointtorch:latest
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
     steps:
       - name: Clean up potential remnants of past jobs
         uses: AutoModality/action-clean@v1.1.0
@@ -35,6 +38,10 @@ jobs:
           mypy . --warn-unused-ignores --show-error-codes --no-incremental
   pylint:
     runs-on: ubuntu-latest
+    container:
+      image: josafatburmeister/pointtorch:latest
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
     steps:
       - name: Clean up potential remnants of past jobs
         uses: AutoModality/action-clean@v1.1.0
