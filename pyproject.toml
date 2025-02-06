@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools >=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tree_seg_benchmark"
+version = "0.1.0"
+authors = [
+  {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"},
+  {name = "Markus Engel", email = "Markus.Engel@LFB.Brandenburg.de"},
+  {name = "Stefan Reder", email = "Stefan.Reder@hnee.de"},
+  {name = "Andreas Tockner", email = "andreas.tockner@boku.ac.at"},
+]
+maintainers = [
+  {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"}
+]
+
+description = "A Python Package for Benchmarking Methods for Tree Instance Segmentation in 3D Point Clouds."
+readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+keywords = ["tree", "point cloud", "segmentation"]
+requires-python = ">=3.9"
+dependencies = [
+    "fire",
+    "numpy",
+    "pandas",
+    "pointtree",
+    "pointtorch",
+    "pyyaml",
+    "openpyxl",
+    "scipy"
+]
+[project.optional-dependencies]
+dev = [
+    "black",
+    "mypy",
+    "pandas-stubs",
+    "pre-commit",
+    "pylint",
+    "types-psutil",
+]
+docs = [
+    "sphinx",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "sphinx-docsearch",
+    "sphinxawesome-theme",
+    "sphinx-sitemap",
+    "sphinxcontrib-jsmath",
+    "sphinxcontrib-katex",
+    "sphinxcontrib-napoleon",
+    "sphinx_mdinclude",
+]
+
+[project.urls]
+Homepage = "https://github.com/ai4trees/tree_seg_benchmark"
+Repository = "https://github.com/ai4trees/tree_seg_benchmark.git"
+Issues = "https://github.com/ai4trees/tree_seg_benchmark/issues"
+
+[tool.setuptools.package-data]
+tree_seg_benchmark = ["*.yaml", "*.typed"]
