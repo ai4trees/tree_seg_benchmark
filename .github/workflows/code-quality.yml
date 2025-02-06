@@ -34,8 +34,8 @@ jobs:
       - name: Analysing the code with mypy
         shell: bash
         run: |
-          python -m pip install git+https://github.com/ai4trees/pointtorch.git
-          python -m pip install git+https://github.com/ai4trees/pointtree.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
           python -m pip install --upgrade .'[dev]'
           mypy . --warn-unused-ignores --show-error-codes --no-incremental
   pylint:
@@ -52,7 +52,7 @@ jobs:
       - name: Analysing the code with pylint
         shell: bash
         run: |
-          python -m pip install git+https://github.com/ai4trees/pointtorch.git
-          python -m pip install git+https://github.com/ai4trees/pointtree.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
           python -m pip install --upgrade .'[dev]'
           pylint src --disable duplicate-code --rcfile=.rcfile
