@@ -341,7 +341,7 @@ class Dataset(abc.ABC):
             terrain_xyz = point_cloud.xyz()[classification == terrain_class_id]
 
             dtm, dtm_offset = create_digital_terrain_model(
-                terrain_xyz, grid_resolution=dtm_resolution, k=500, voxel_size=0.05, p=2, num_workers=-1
+                terrain_xyz, grid_resolution=dtm_resolution, k=500, voxel_size=0.05, p=2
             )
 
             z_values = distance_to_dtm(point_cloud.xyz(), dtm, dtm_offset, dtm_resolution=dtm_resolution)
