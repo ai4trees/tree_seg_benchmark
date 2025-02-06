@@ -2,7 +2,7 @@
    :description: |summary|
    :twitter:description: |summary|
 
-tre_seg_benchmark
+tree_seg_benchmark
 ====================
 
 .. rst-class:: lead
@@ -39,4 +39,4 @@ Package Documentation
    :maxdepth: 4
    :titlesonly:
 
-   tre_seg_benchmark
+   tree_seg_benchmark
