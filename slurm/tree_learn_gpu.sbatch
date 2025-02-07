@@ -39,7 +39,7 @@ echo $INPUT_FILE
 echo $OUTPUT_FOLDER
 echo $METRICS_FILE
 
-(srun   --container-image=josafatburmeister/tree_learn \
+(srun   --container-image=josafatburmeister/treelearn \
         --container-writable \
         --container-mounts=$DATA_ROOT_DIR:/workspace/data \
         --container-workdir \
