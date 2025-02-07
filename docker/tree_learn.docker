@@ -20,16 +20,11 @@ RUN add-apt-repository ppa:deadsnakes/ppa && apt install -y python3.12-full && p
 ENV VIRTUAL_ENV=/workspace/venv_tree_learn
 RUN python3.12 -m venv $VIRTUAL_ENV
 
-# by adding the venv to the search path, we avoid activating it in each command
-# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
-ENV PATH="$VIRTUAL_ENV/bin:$PATH"
-
 ########################## Install Python packages ###########################
 
-RUN python -m pip install torch torchvision
-RUN python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN python -m pip install spconv-cu124
-RUN python -m pip install \
+RUN . /workspace/venv_tree_learn/bin/activate && python -m pip install torch==2.5.1
+RUN . /workspace/venv_tree_learn/bin/activate && python -m pip install spconv-cu124
+RUN . /workspace/venv_tree_learn/bin/activate && python -m pip install \
     alphashape==1.3.1 \
     geopandas==1.0.1 \
     jakteristics==0.6.2 \
@@ -47,7 +42,8 @@ RUN python -m pip install \
     timm==1.0.14 \
     tqdm==4.65.0
 
-RUN git clone https://github.com/ecker-lab/TreeLearn.git && python -m pip install -e TreeLearn
+RUN git clone https://github.com/ecker-lab/TreeLearn.git && \
+    . /workspace/venv_tree_learn/bin/activate && python -m pip install -e TreeLearn
 RUN mkdir checkpoints && wget https://data.goettingen-research-online.de/api/access/datafile/:persistentId?persistentId=doi:10.25625/VPMPID/1JMEQV -O "/workspace/checkpoints/model_weights.pth"
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
@@ -62,14 +58,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 ########################## Install Python packages ###########################
 
-RUN python -m pip install torch torchvision
-RUN python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN python -m pip install torch-cluster -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN python -m pip install git+https://github.com/ai4trees/pointtorch.git
-RUN python -m pip install \
-    fire==0.7.0 \
-    numpy==1.26.0 \
-    pandas==2.2.3 \
-    pyyaml==6.0.2
-
 COPY ../setup/tree_learn/ .
+COPY . /workspace/tree_seg_benchmark
+RUN python -m pip install \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark

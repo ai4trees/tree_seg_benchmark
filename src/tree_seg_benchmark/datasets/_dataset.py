@@ -143,6 +143,13 @@ class Dataset(abc.ABC):
         This method should be overwritten in subclasses and return the paths of the files to preprocess.
         """
 
+    def file_paths(self) -> List[Tuple[str, Path]]:
+        """
+        Returns: IDs and paths of the preprocessed files in the dataset.
+        """
+
+        return [(file["id"], (self._data_dir / file["id"]).with_suffix(".laz")) for file in self._files]
+
     def exists(self, file_id: Optional[str] = None) -> bool:
         """
         Returns: Wether the dataset already exists in the target directory.

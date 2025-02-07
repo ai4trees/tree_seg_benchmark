@@ -60,8 +60,15 @@ def prepare_datasets(output_dir: str, voxel_size: Optional[float] = None, datase
     if datasets is None or "WythamWoods" in datasets:
         datasets_list.append(WythamWoodsDataset(output_dir, downsampling_voxel_size=voxel_size))
 
+    file_paths = []
+
     for dataset in datasets_list:
         dataset.prepare()
+        file_paths.extend([str(file_path.relative_to(output_dir)) for _, file_path in dataset.file_paths()])
+
+    with open("input_files.txt", "w") as file:
+        for file_path in file_paths:
+            file.write("%s\n" % file_path)
 
 
 if __name__ == "__main__":
