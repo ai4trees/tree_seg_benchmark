@@ -43,5 +43,5 @@ echo $METRICS_FILE
         --container-writable \
         --container-mounts=$DATA_ROOT_DIR:/workspace/data \
         --container-workdir \
-        /root/data python tree_learn.py $INPUT_FILE $OUTPUT_FOLDER --performance-metrics-file $METRICS_FILE) &
+        /workspace/data python tree_learn.py $INPUT_FILE $OUTPUT_FOLDER --performance-metrics-file $METRICS_FILE) &
 wait
