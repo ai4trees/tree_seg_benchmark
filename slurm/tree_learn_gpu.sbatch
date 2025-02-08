@@ -20,7 +20,7 @@
 (srun --ntasks=1 --cpus-per-task=1 sleep 15s && echo "3") &
 wait
 
-DATA_DIR="/hpi/fs00/home/josafat-mattias.burm/tree_seg_benchmark"
+DATA_DIR="/hpi/fs00/share/fg-doellner/josafat-mattias.burm/tree_seg_benchmark"
 DATA_DIR_CONTAINER="/workspace/data"
 DATASET_DIR="1_datasets"
 INSTANCE_SEGMENTATION_DIR="2_instance_segmentation/gpu"
