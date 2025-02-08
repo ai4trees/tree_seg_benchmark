@@ -208,8 +208,9 @@ class Dataset(abc.ABC):
            measurements (mean, minimum, maximum, standard deviation, histogram). The histogram is stored in a file named
            :code:`<point cloud name>_dbh_dist.csv` in the :code:`metadata` folder. The other statistics are stored in a
            file named :code:`<point cloud name>_dbh_summary_stats.csv` in the :code:`metadata` folder.
-        6. The point density of the point clouds is computed. For this purpose, the point clouds are divided into 2D
-           tiles with a width of :code:`point_density_tile_width`. The outermost tiles are discarded and the point
+        6. The following descriptive statistics of the point clouds are computed: point count, point density, and number
+           of trees. To compute the point density, the point clouds are divided into 2D tiles with a width of
+           :code:`point_density_tile_width`. The outermost tiles are discarded and the point
            density is then computed by counting the number of points within each remaining tile and dividing it by the
            total area of the tiles. The point density of each point cloud is stored in a file named
            :code:`<point cloud name>_point_density.csv` in the :code:`metadata` folder.
@@ -256,7 +257,7 @@ class Dataset(abc.ABC):
             # compute tree height and DBH distribution
             self.compute_tree_height_distribution(point_cloud, file_id)
             self.compute_dbh_distribution(point_cloud, file_id)
-            self.compute_point_density(point_cloud, file_id)
+            self.compute_dataset_statistics(point_cloud, file_id)
 
             # downsample point clouds
             if self._downsampling_voxel_size is not None:
@@ -467,13 +468,33 @@ class Dataset(abc.ABC):
         pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_dbh_summary_stats.csv", index=False)
         pd.DataFrame(distribution).to_csv(self._metadata_dir / f"{file_id}_dbh_dist.csv", index=False)
 
-    def compute_point_density(self, point_cloud: PointCloud, file_name: str) -> None:
+    def compute_dataset_statistics(self, point_cloud: PointCloud, file_name: str) -> None:
+        """
+        Computes the following descriptive statistics of the point cloud: point count, point density, and number of
+        trees.
+        """
+
+        num_points = len(point_cloud)
+        point_density = self.compute_point_density(point_cloud)
+
+        unique_instance_ids = np.unique(point_cloud["instance_id"])
+        unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
+        num_trees = len(unique_instance_ids)
+
+        pd.DataFrame([num_points, point_density, num_trees], columns=["NumPoints", "PointDensity", "NumTrees"]).to_csv(
+            self._metadata_dir / f"{file_name}_stats.csv", index=False
+        )
+
+    def compute_point_density(self, point_cloud: PointCloud) -> float:
         """
         Computes the point density of the point clouds. For this purpose, the point clouds are divided into 2D tiles
         with a width of :code:`point_density_tile_width`. The outermost tiles are discarded and the point density is
         then computed by counting the number of points within each remaining tile and dividing it by the total area
         of the tiles. The point density of each point cloud is stored in a file named
         :code:`<point cloud name>_point_density.csv` in the :code:`metadata` folder.
+
+        Returns:
+            Average point density.
         """
 
         xy = point_cloud[["x", "y"]].to_numpy()
@@ -491,6 +512,4 @@ class Dataset(abc.ABC):
 
         average_density = point_counts[inner_tiles].mean() / (self._point_density_tile_width**2)
 
-        pd.DataFrame([average_density], columns=["PointDensity"]).to_csv(
-            self._metadata_dir / f"{file_name}_point_density.csv", index=False
-        )
+        return average_density
