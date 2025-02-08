@@ -485,9 +485,9 @@ class Dataset(abc.ABC):
         unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
         num_trees = len(unique_instance_ids)
 
-        pd.DataFrame([num_points, point_density, num_trees], columns=["NumPoints", "PointDensity", "NumTrees"]).to_csv(
-            self._metadata_dir / f"{file_name}_stats.csv", index=False
-        )
+        pd.DataFrame(
+            [[num_points, point_density, num_trees]], columns=["NumPoints", "PointDensity", "NumTrees"]
+        ).to_csv(self._metadata_dir / f"{file_name}_stats.csv", index=False)
 
     def compute_point_density(self, point_cloud: PointCloud) -> float:
         """
