@@ -73,7 +73,7 @@ class TreeLearnDataset(Dataset):
                 TreeLearnDataset._file_url, file_path, progress_bar_desc=f"Download {TreeLearnDataset.name}..."
             )
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
         """

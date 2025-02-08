@@ -139,12 +139,12 @@ class Dataset(abc.ABC):
         """
 
     @abc.abstractmethod
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         This method should be overwritten in subclasses and return the paths of the files to preprocess.
         """
 
-    def file_paths(self) -> List[Tuple[str, Path]]:
+    def files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the preprocessed files in the dataset.
         """
@@ -202,13 +202,13 @@ class Dataset(abc.ABC):
            dataset contains tree height measurements, those values are used. Otherwise, the tree heights are computed
            from the point clouds based on the instance labels. The histogram is stored in a file named
            :code:`<point cloud name>_tree_height_dist.csv` in the :code:`metadata` folder. The other statistics are
-           stored in a file named :code:`<point cloud name>_tree_height_summary_stats.csv` in the :code:`metadata`
+           stored in a file named :code:`<point cloud name>_tree_height_stats.csv` in the :code:`metadata`
            folder. The individual tree heights are stored in a file named :code:`<point cloud name>_tree_heights.csv` in
            the :code:`metadata` folder.
         5. The distribution of trunk diameters at breast height (DBH) is computed, if the dataset contains DBH
            measurements (mean, minimum, maximum, standard deviation, histogram). The histogram is stored in a file named
            :code:`<point cloud name>_dbh_dist.csv` in the :code:`metadata` folder. The other statistics are stored in a
-           file named :code:`<point cloud name>_dbh_summary_stats.csv` in the :code:`metadata` folder.
+           file named :code:`<point cloud name>_dbh_stats.csv` in the :code:`metadata` folder.
         6. The following descriptive statistics of the point clouds are computed: point count, point density, and number
            of trees. To compute the point density, the point clouds are divided into 2D tiles with a width of
            :code:`point_density_tile_width`. The outermost tiles are discarded and the point
@@ -224,7 +224,7 @@ class Dataset(abc.ABC):
 
         self._download()
 
-        for file_id, file_path in self._unprocessed_file_paths():
+        for file_id, file_path in self._unprocessed_files():
             if self.exists(file_id=str(file_id)):
                 continue
 
@@ -427,7 +427,7 @@ class Dataset(abc.ABC):
         contains tree height measurements, those values are used. Otherwise, the tree heights are computed from the
         point clouds based on the instance labels. The histogram is stored in a file named
         :code:`<point cloud name>_tree_height_dist.csv` in the :code:`metadata` folder. The other statistics are
-        stored in a file named :code:`<point cloud name>_tree_height_summary_stats.csv` in the :code:`metadata`
+        stored in a file named :code:`<point cloud name>_tree_height_stats.csv` in the :code:`metadata`
         folder. The individual tree heights are stored in a file named :code:`<point cloud name>_tree_heights.csv` in
         the :code:`metadata` folder.
         """
@@ -443,9 +443,7 @@ class Dataset(abc.ABC):
         file_path.parent.mkdir(exist_ok=True, parents=True)
         pd.DataFrame(tree_heights_list).to_csv(file_path, index=False)
 
-        pd.DataFrame([summary_stats]).to_csv(
-            self._metadata_dir / f"{file_id}_tree_height_summary_stats.csv", index=False
-        )
+        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_tree_height_stats.csv", index=False)
         pd.DataFrame(distribution).to_csv(self._metadata_dir / f"{file_id}_tree_height_dist.csv", index=False)
 
     def compute_dbh_distribution(self, point_cloud: PointCloud, file_id: str) -> None:
@@ -453,7 +451,7 @@ class Dataset(abc.ABC):
         Computes the distribution of trunk diameters at breast height (DBH), if the dataset contains DBH
         measurements (mean, minimum, maximum, standard deviation, histogram). The histogram is stored in a file named
         :code:`<point cloud name>_dbh_dist.csv` in the :code:`metadata` folder. The other statistics are stored in a
-        file named :code:`<point cloud name>_dbh_summary_stats.csv` in the :code:`metadata` folder.
+        file named :code:`<point cloud name>_dbh_stats.csv` in the :code:`metadata` folder.
         """
 
         dbhs_list = self._get_dbhs(point_cloud, file_id)
@@ -471,7 +469,7 @@ class Dataset(abc.ABC):
         file_path.parent.mkdir(exist_ok=True, parents=True)
         pd.DataFrame(dbhs_list).to_csv(self._metadata_dir / f"{file_id}_dbhs.csv", index=False)
 
-        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_dbh_summary_stats.csv", index=False)
+        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_dbh_stats.csv", index=False)
         pd.DataFrame(distribution).to_csv(self._metadata_dir / f"{file_id}_dbh_dist.csv", index=False)
 
     def compute_dataset_statistics(self, point_cloud: PointCloud, file_name: str) -> None:

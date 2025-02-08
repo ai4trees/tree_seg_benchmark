@@ -75,7 +75,7 @@ class WythamWoodsDataset(Dataset):
                 progress_bar_desc=f"Download {WythamWoodsDataset.name} dataset...",
             )
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
         """

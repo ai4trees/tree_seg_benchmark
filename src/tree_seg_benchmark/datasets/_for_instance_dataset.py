@@ -132,7 +132,7 @@ class ForInstanceDataset(Dataset):
         )
         unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceDataset.name} dataset")
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: Paths of the files to preprocess.
         """

@@ -117,7 +117,7 @@ class ForestSemanticDataset(Dataset):
                 progress_bar_desc=f"Unzip {ForestSemanticDataset.name}, {file['id']}.zip dataset",
             )
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
         """
