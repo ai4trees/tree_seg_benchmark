@@ -8,7 +8,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
-from typing import Dict, List, Optional, Union, TypedDict, Tuple
+from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -39,9 +39,10 @@ class Dataset(abc.ABC):
     | └── metadata
 
     In the :code:`data` directory, the point cloud files of the dataset are stored. The :code:`downsampling` directory
-    is created if :code:`voxel_size` is not :code:`None`. In the directory, numpy files containing the indices of the
-    points remaining after the downsampling are stored for each point cloud file. In the :code:`metadata` directory
-    several CSV files containing metadata about the dataset (e.g. distribution of tree heights and DBHs) are stored.
+    is created if :code:`downsampling_voxel_sizes` is not :code:`None`. In the directory, numpy files containing the
+    indices of the points remaining after the downsampling are stored for each point cloud file. In the :code:`metadata`
+    directory several CSV files containing metadata about the dataset (e.g. distribution of tree heights and DBHs) are
+    stored.
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
@@ -51,9 +52,9 @@ class Dataset(abc.ABC):
             dataset contains such labels. Defaults to :code:`None`.
         columns_to_drop: Names of the point cloud columns that should be dropped during preprocessing. Defaults to
             :code:`None`.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
         tree_height_dist_interval: Bin size for computing the histogram of tree heights (in meter). Defaults to 5 m.
         tree_height_dist_max: Height at which the histogram of the tree heights is cut off (in meter). Defaults to 60 m.
         dbh_dist_interval: Bin size for computing the histogram of trunk diameters at breast height (in meter), if the
@@ -72,8 +73,8 @@ class Dataset(abc.ABC):
         instance_id_column: str,
         invalid_instance_id: int,
         classification_column: Optional[str] = None,
-        columns_to_drop: Optional[List[str]] = None,
-        downsampling_voxel_size: Optional[float] = None,
+        columns_to_drop: Optional[Sequence[str]] = None,
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         tree_height_dist_interval: float = 5.0,
         tree_height_dist_max: float = 60.0,
         dbh_dist_interval: float = 0.02,
@@ -91,15 +92,15 @@ class Dataset(abc.ABC):
         self._metadata_dir.mkdir(parents=True, exist_ok=True)
 
         self._downsampling_dir = None
-        if downsampling_voxel_size is not None:
-            self._downsampling_dir = data_dir / self.name / f"downsampling_{int(downsampling_voxel_size * 100)}_cm"
+        if downsampling_voxel_sizes is not None:
+            self._downsampling_dir = data_dir / self.name / "downsampling"
             self._downsampling_dir.mkdir(parents=True, exist_ok=True)
 
         self._instance_id_column = instance_id_column
         self._invalid_instance_id = invalid_instance_id
         self._classification_column = classification_column
         self._columns_to_drop = columns_to_drop
-        self._downsampling_voxel_size = downsampling_voxel_size
+        self._downsampling_voxel_sizes = downsampling_voxel_sizes
 
         self._tree_height_dist_interval = tree_height_dist_interval
         self._tree_height_dist_max = tree_height_dist_max
@@ -260,17 +261,22 @@ class Dataset(abc.ABC):
             self.compute_dataset_statistics(point_cloud, file_id)
 
             # downsample point clouds
-            if self._downsampling_voxel_size is not None:
-                downsampled_indices_file_path = (
-                    self._downsampling_dir
-                    / f"{file_id}_downsampling_{int(self._downsampling_voxel_size * 100)}_cm_indices"
-                )
+            if self._downsampling_voxel_sizes is not None:
+                if isinstance(self._downsampling_voxel_sizes, float):
+                    voxel_sizes = [self._downsampling_voxel_sizes]
+                else:
+                    voxel_sizes = self._downsampling_voxel_sizes
 
-                _, selected_indices, _ = voxel_downsampling(
-                    point_cloud.xyz(), voxel_size=self._downsampling_voxel_size, point_aggregation="nearest_neighbor"
-                )
+                for voxel_size in voxel_sizes:
+                    downsampled_indices_file_path = (
+                        self._downsampling_dir / f"{file_id}_downsampling_{int(voxel_size * 100)}_cm_indices"
+                    )
 
-                np.save(downsampled_indices_file_path, selected_indices)
+                    _, selected_indices, _ = voxel_downsampling(
+                        point_cloud.xyz(), voxel_size=voxel_size, point_aggregation="nearest_neighbor"
+                    )
+
+                    np.save(downsampled_indices_file_path, selected_indices)
 
             preprocessed_file_path.parent.mkdir(exist_ok=True, parents=True)
             point_cloud.to(preprocessed_file_path)
