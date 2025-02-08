@@ -4,7 +4,7 @@ __all__ = ["ForestSemanticDataset"]
 
 import os
 from pathlib import Path
-from typing import List, Optional, TypedDict, Tuple, Union
+from typing import List, Optional, Sequence, TypedDict, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -42,9 +42,9 @@ class ForestSemanticDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
     """
 
     name = "ForestSemantic"
@@ -76,14 +76,16 @@ class ForestSemanticDataset(Dataset):
         {"id": "Plot_3", "size": 315143402, "subset": "test"},
     ]
 
-    def __init__(self, data_dir: Union[str, Path], downsampling_voxel_size: Optional[float] = None):
+    def __init__(
+        self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
+    ):
         super().__init__(
             data_dir,
             instance_id_column="point_source_id",
             invalid_instance_id=0,
             classification_column="classification",
             columns_to_drop=[],
-            downsampling_voxel_size=downsampling_voxel_size,
+            downsampling_voxel_sizes=downsampling_voxel_sizes,
         )
 
     def _download(self) -> None:
