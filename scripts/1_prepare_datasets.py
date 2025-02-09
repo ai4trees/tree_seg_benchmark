@@ -66,7 +66,7 @@ def prepare_datasets(
 
     for dataset in datasets_list:
         dataset.prepare()
-        file_paths.extend([str(file_path.relative_to(output_dir)) for _, file_path in dataset.file_paths()])
+        file_paths.extend([str(file_path.relative_to(output_dir)) for _, file_path in dataset.files()])
 
     with open("input_files.txt", "w") as file:
         for file_path in file_paths:
