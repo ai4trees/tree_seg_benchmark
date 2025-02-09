@@ -276,6 +276,8 @@ class Dataset(abc.ABC):
                         point_cloud.xyz(), voxel_size=voxel_size, point_aggregation="nearest_neighbor"
                     )
 
+                    downsampled_indices_file_path.parent.mkdir(parents=True, exist_ok=True)
+
                     np.save(downsampled_indices_file_path, selected_indices)
 
             preprocessed_file_path.parent.mkdir(exist_ok=True, parents=True)
