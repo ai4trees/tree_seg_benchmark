@@ -32,12 +32,16 @@ class SubprocessProfiler:
         self._start_resource_usage = None
 
     def __enter__(self):
-        self._start_resource_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        self._start_resource_usage = resource.getrusage(  # pylint: disable=possibly-used-before-assignment
+            resource.RUSAGE_CHILDREN
+        )
         self._start_time_wall_clock = time.perf_counter()
 
     def __exit__(self, *_):
         end_wall_clock_time = time.perf_counter()
-        end_resource_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        end_resource_usage = resource.getrusage(  # pylint: disable=possibly-used-before-assignment
+            resource.RUSAGE_CHILDREN
+        )
 
         print("start usage", self._start_resource_usage)
         print("end usage", end_resource_usage)

@@ -46,7 +46,7 @@ class TreeLearnDataset(Dataset):
     _file_size = 341686152
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119255?gbrecs=true"
 
-    files = [{"id": "L1W", "size": 273288908, "subset": "test"}]
+    _files = [{"id": "L1W", "size": 273288908, "subset": "test"}]
 
     def __init__(
         self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None

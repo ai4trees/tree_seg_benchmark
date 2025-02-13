@@ -50,7 +50,7 @@ class WythamWoodsDataset(Dataset):
     _file_size = 1436603523
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119270?gbrecs=true"
 
-    files = [{"id": "wytham", "size": 1333175087, "subset": "test"}]
+    _files = [{"id": "wytham", "size": 1333175087, "subset": "test"}]
 
     def __init__(
         self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
