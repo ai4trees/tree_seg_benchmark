@@ -71,14 +71,33 @@ class ForestSemanticDataset(Dataset):
             "size": 29568,
         },
     ]
+
     _files = [
-        {"id": "Plot_1", "size": 275894618, "subset": "test"},
-        {"id": "Plot_3", "size": 315143402, "subset": "test"},
+        {
+            "ID": "Plot_1",
+            "Size": 275894618,
+            "Subset": "test",
+            "Sensor": "Leica HDS6100",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "coniferous",
+            "Season": "leaf-on",
+            "AcquisitionDate": "April - May 2014",
+        },
+        {
+            "ID": "Plot_3",
+            "Size": 315143402,
+            "Subset": "test",
+            "Sensor": "Leica HDS6100",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "coniferous",
+            "Season": "leaf-on",
+            "AcquisitionDate": "April - May 2014",
+        },
     ]
 
-    def __init__(
-        self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
-    ):
+    def __init__(self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[float] = None):
         super().__init__(
             data_dir,
             instance_id_column="point_source_id",
@@ -109,14 +128,14 @@ class ForestSemanticDataset(Dataset):
             )
 
         for file in ForestSemanticDataset._files:
-            file_path = (self._tmp_dir / file["id"]).with_suffix(".zip")
-            target_file_path = (self._tmp_dir / file["id"]).with_suffix(".las")
+            file_path = (self._tmp_dir / file["ID"]).with_suffix(".zip")
+            target_file_path = (self._tmp_dir / file["ID"]).with_suffix(".las")
             if target_file_path.exists():
                 continue
             unzip(
                 file_path,
                 self._tmp_dir,
-                progress_bar_desc=f"Unzip {ForestSemanticDataset.name}, {file['id']}.zip dataset",
+                progress_bar_desc=f"Unzip {ForestSemanticDataset.name}, {file['ID']}.zip dataset",
             )
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
@@ -126,7 +145,7 @@ class ForestSemanticDataset(Dataset):
 
         unprocessed_file_paths = []
         for file in ForestSemanticDataset._files:
-            unprocessed_file_paths.append((file["id"], (self._tmp_dir / file["id"]).with_suffix(".las")))
+            unprocessed_file_paths.append((file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".las")))
 
         return unprocessed_file_paths
 

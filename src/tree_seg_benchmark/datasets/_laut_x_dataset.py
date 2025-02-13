@@ -127,12 +127,84 @@ class LautXDataset(Dataset):
     }
 
     _files = [
-        {"id": "p1", "size": 614785983, "subset": "test"},
-        {"id": "p2", "size": 425473172, "subset": "test"},
-        {"id": "p4", "size": 882007632, "subset": "test"},
-        {"id": "p10", "size": 482333758, "subset": "test"},
-        {"id": "p12", "size": 524256829, "subset": "test"},
-        {"id": "p14", "size": 354723862, "subset": "test"},
+        {
+            "ID": "p1",
+            "Size": 614785983,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "deciduous-dominated",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
+        {
+            "ID": "p2",
+            "Size": 425473172,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "deciduous-dominated",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
+        {
+            "ID": "p4",
+            "Size": 892938469,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "mixed",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
+        {
+            "ID": "p10",
+            "Size": 482333758,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "deciduous-dominated",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
+        {
+            "ID": "p12",
+            "Size": 524256829,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "mixed",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
+        {
+            "ID": "p14",
+            "Size": 354723862,
+            "Subset": "test",
+            "Country": "Austria",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "mixed",
+            "Season": "leaf-off",
+            "AcquisitionDate": "March 2019",
+        },
     ]
 
     def __init__(
@@ -225,7 +297,7 @@ class LautXDataset(Dataset):
 
         unprocessed_file_paths = []
         for file, raw_file in zip(LautXDataset._files, LautXDataset._raw_files):
-            unprocessed_file_paths.append((file["id"], self._tmp_dir / raw_file["name"]))
+            unprocessed_file_paths.append((file["ID"], self._tmp_dir / raw_file["name"]))
 
         return unprocessed_file_paths
 

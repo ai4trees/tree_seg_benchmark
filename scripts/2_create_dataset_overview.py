@@ -1,0 +1,102 @@
+"""Script for creating tables containing an overview of the dataset characteristics."""
+
+import logging
+import sys
+from typing import List, Literal, Optional
+
+import fire
+import pandas as pd
+from tree_seg_benchmark.datasets import (
+    Dataset,
+    ForInstanceDataset,
+    ForestSemanticDataset,
+    LautXDataset,
+    NibioMlsDataset,
+    TreeLearnDataset,
+    WythamWoodsDataset,
+)
+
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s:%(levelname)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+    handlers=[logging.StreamHandler(sys.stdout)],
+)
+
+DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+
+
+def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]] = None):
+
+    if datasets is not None:
+        if isinstance(datasets, str):
+            datasets = [datasets]
+        invalid_datasets = set(datasets).difference(
+            ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+        )
+        if len(invalid_datasets) > 0:
+            raise ValueError(f"Invalid datasets: {invalid_datasets}.")
+
+    datasets_list: List[Dataset] = []
+    if datasets is None or "ForInstance" in datasets:
+        datasets_list.append(ForInstanceDataset(output_dir))
+    if datasets is None or "ForestSemantic" in datasets:
+        datasets_list.append(ForestSemanticDataset(output_dir))
+    if datasets is None or "LAUTx" in datasets:
+        datasets_list.append(LautXDataset(output_dir))
+    if datasets is None or "NIBIO_MLS" in datasets:
+        datasets_list.append(NibioMlsDataset(output_dir))
+    if datasets is None or "TreeLearn" in datasets:
+        datasets_list.append(TreeLearnDataset(output_dir))
+    if datasets is None or "WythamWoods" in datasets:
+        datasets_list.append(WythamWoodsDataset(output_dir))
+
+    file_infos = []
+    for dataset in datasets:
+        dataset_name = dataset.__class__.name
+
+        for file_info in dataset.metadata():
+            logging.info("Process %s / % s", file_info["File"], dataset_name)
+
+            file_info["Dataset"] = file_info.replace("_", "\_")
+            file_info["File"] = file_info["File"].replace("_", "\_")
+
+            file_infos.append(file_info)
+
+    dataset_infos_df = pd.DataFrame(file_infos)
+
+    column_order = [
+        "Dataset",
+        "File",
+        "Platform",
+        "Sensor",
+        "Structure",
+        "Layers",
+        "Species",
+        "Season",
+        "AcquisitionDate",
+        "NumPoints",
+        "PointDensity",
+        "PointSpacingMean",
+        "PointSpacingMin",
+        "PointSpacingMax",
+        "PointSpacingStd",
+        "NumTrees",
+        "TreeHeightMean",
+        "TreeHeightMin",
+        "TreeHeightMax",
+        "TreeHeightStd",
+        "DBHMean",
+        "DBHMin",
+        "DBHMax",
+        "DBHStd"
+    ]
+    dataset_infos_df = dataset_infos_df[column_order]
+
+    dataset_infos_df.to_csv("datasets.csv", index=False, sep=";")
+
+
+if __name__ == "__main__":
+    fire.Fire(create_dataset_overview)

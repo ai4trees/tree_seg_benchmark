@@ -50,7 +50,21 @@ class WythamWoodsDataset(Dataset):
     _file_size = 1436603523
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119270?gbrecs=true"
 
-    _files = [{"id": "wytham", "size": 1333175087, "subset": "test"}]
+    _files = [
+        {
+            "ID": "wytham",
+            "Size": 1333175087,
+            "Subset": "test",
+            "Platform": "TLS",
+            "Country": "United Kingdom",
+            "Sensor": "RIEGL VZ-400",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "deciduous",
+            "Season": "leaf-off",
+            "AcquisitionDate": "November 2015 - January 2016",
+        }
+    ]
 
     def __init__(
         self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
@@ -82,7 +96,7 @@ class WythamWoodsDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [(file["id"], (self._tmp_dir / file["id"]).with_suffix(".laz")) for file in WythamWoodsDataset._files]
+        return [(file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")) for file in WythamWoodsDataset._files]
 
     def terrain_class_id(self):
         """
