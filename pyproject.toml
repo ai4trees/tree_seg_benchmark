@@ -32,8 +32,6 @@ dependencies = [
     "fire",
     "numpy",
     "pandas",
-    "pointtree",
-    "pointtorch",
     "pyyaml",
     "openpyxl",
     "scipy"
