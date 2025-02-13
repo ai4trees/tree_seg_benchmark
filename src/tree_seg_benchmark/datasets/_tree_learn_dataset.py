@@ -46,7 +46,21 @@ class TreeLearnDataset(Dataset):
     _file_size = 341686152
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119255?gbrecs=true"
 
-    _files = [{"id": "L1W", "size": 273288908, "subset": "test"}]
+    _files = [
+        {
+            "ID": "L1W",
+            "Size": 273288908,
+            "Subset": "test",
+            "Country": "Germany",
+            "Platform": "PLS",
+            "Sensor": "GeoSLAM ZEB Horizon",
+            "Structure": "open",
+            "Layers": "multi",
+            "Species": "deciduous",
+            "Season": "leaf-off",
+            "AcquisitionDate": "February 2021",
+        }
+    ]
 
     def __init__(
         self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
@@ -80,7 +94,7 @@ class TreeLearnDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [(file["id"], (self._tmp_dir / file["id"]).with_suffix(".laz")) for file in TreeLearnDataset._files]
+        return [(file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")) for file in TreeLearnDataset._files]
 
     def terrain_class_id(self):
         """

@@ -8,7 +8,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
-from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple
+from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -16,17 +16,57 @@ import pandas as pd
 from pointtorch import read, PointCloud
 from pointtorch.operations.numpy import voxel_downsampling
 from pointtree.operations import cloth_simulation_filtering, create_digital_terrain_model, distance_to_dtm
+from scipy.spatial import KDTree
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 DBH = TypedDict("DBH", {"TreeID": int, "DBH [m]": float})
-FileInfo = TypedDict("FileInfo", {"id": str, "size": int, "subset": str})
+FileInfo = TypedDict(
+    "FileInfo",
+    {
+        "ID": str,
+        "Size": int,
+        "Subset": str,
+        "Country": str,
+        "Platform": str,
+        "Sensor": str,
+        "Structure": str,
+        "Layers": str,
+        "Species": str,
+        "Season": str,
+        "AcquisitionDate": str,
+    },
+)
+FileMetadata = TypedDict(
+    "FileMetadata",
+    {
+        "File": str,
+        "Size": int,
+        "Subset": str,
+        "Country": str,
+        "Platform": str,
+        "Sensor": str,
+        "Structure": str,
+        "Layers": str,
+        "Species": str,
+        "Season": str,
+        "AcquisitionDate": str,
+        "TreeHeightMean": float,
+        "TreeHeightStd": float,
+        "TreeHeightMin": float,
+        "TreeHeightMax": float,
+        "DBHMean": float,
+        "DBHStd": float,
+        "DBHMin": float,
+        "DBHMax": float,
+    },
+)
 HistogramEntry = TypedDict("HistogramEntry", {"Start": float, "End": float, "Count": int})
 TreeHeight = TypedDict("TreeHeight", {"TreeID": int, "Height [m]": float})
 
 
-class Dataset(abc.ABC):
+class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
     """
     Base class for implementing datasets.
 
@@ -48,6 +88,7 @@ class Dataset(abc.ABC):
         data_dir: Path of the directory in which to store the dataset.
         instance_id_column: Name of the point cloud column containing the tree instance IDs.
         invalid_instance_id: Instance ID assigned to points not belonging to any instance.
+        subset: Subset of the dataset to download. If set to :code:`None`, the entire dataset is downloaded.
         classification_column: Name of the point cloud column containing the semantic segmentation labels, if the
             dataset contains such labels. Defaults to :code:`None`.
         columns_to_drop: Names of the point cloud columns that should be dropped during preprocessing. Defaults to
@@ -72,6 +113,7 @@ class Dataset(abc.ABC):
         data_dir: Union[str, Path],
         instance_id_column: str,
         invalid_instance_id: int,
+        subset: Optional[str] = None,
         classification_column: Optional[str] = None,
         columns_to_drop: Optional[Sequence[str]] = None,
         downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
@@ -96,6 +138,7 @@ class Dataset(abc.ABC):
             self._downsampling_dir = data_dir / self.name / "downsampling"
             self._downsampling_dir.mkdir(parents=True, exist_ok=True)
 
+        self._subset = subset
         self._instance_id_column = instance_id_column
         self._invalid_instance_id = invalid_instance_id
         self._classification_column = classification_column
@@ -149,7 +192,46 @@ class Dataset(abc.ABC):
         Returns: IDs and paths of the preprocessed files in the dataset.
         """
 
-        return [(file["id"], (self._data_dir / file["id"]).with_suffix(".laz")) for file in self._files]
+        return [(file["ID"], (self._data_dir / file["ID"]).with_suffix(".laz")) for file in self._files]
+
+    def metadata(self) -> List[FileMetadata]:
+        """
+        Returns: Metadata about the point cloud files in the dataset.
+        """
+        if not self.exists():
+            raise ValueError(f"The {self.__class__.name} dataset must be preprocessed to obtain metadata.")
+
+        metadata: List[FileMetadata] = []
+
+        for file in self.__class__._files:  # pylint: disable=protected-access
+            file_metadata: FileMetadata = copy(file)  # type: ignore[assignment]
+            file_metadata["File"] = file_metadata.pop("ID")  # type: ignore[typeddict-item]
+
+            file_id = file["ID"]
+
+            dataset_stats = pd.read_csv(self._metadata_dir / f"{file_id}_stats.csv")
+            assert len(dataset_stats) == 1
+
+            for column in dataset_stats.columns:
+                file_metadata[column] = dataset_stats[column].iloc[0]  # type: ignore[literal-required]
+
+            tree_height_stats = pd.read_csv(self._metadata_dir / f"{file_id}_tree_height_stats.csv")
+            assert len(tree_height_stats) == 1
+
+            for column in tree_height_stats.columns:
+                file_metadata[f"TreeHeight{column}"] = (  # type: ignore[literal-required]
+                    tree_height_stats[column].iloc[0]
+                )
+
+            dbh_stats = pd.read_csv(self._metadata_dir / f"{file_id}_dbh_stats.csv")
+            assert len(dbh_stats) == 1
+
+            for column in dbh_stats.columns:
+                file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
+
+            metadata.append(file_metadata)
+
+        return metadata
 
     def exists(self, file_id: Optional[str] = None) -> bool:
         """
@@ -164,13 +246,16 @@ class Dataset(abc.ABC):
             files = self.__class__._files  # pylint: disable=protected-access
         else:
             files = [
-                file for file in self.__class__._files if file["id"] == file_id  # pylint: disable=protected-access
+                file for file in self.__class__._files if file["ID"] == file_id  # pylint: disable=protected-access
             ]
 
         for file in files:
-            file_path = (self._data_dir / file["id"]).with_suffix(".laz")
+            if self._subset is not None and file["Subset"] != self._subset:
+                continue
 
-            if not file_path.exists() or os.path.getsize(file_path) != file["size"]:
+            file_path = (self._data_dir / file["ID"]).with_suffix(".laz")
+
+            if not file_path.exists() or os.path.getsize(file_path) != file["Size"]:
                 return False
 
         return True
@@ -482,13 +567,15 @@ class Dataset(abc.ABC):
 
         num_points = len(point_cloud)
         point_density = self.compute_point_density(point_cloud)
+        point_spacing = self.compute_point_spacing(point_cloud)
 
         unique_instance_ids = np.unique(point_cloud["instance_id"])
         unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
         num_trees = len(unique_instance_ids)
 
         pd.DataFrame(
-            [[num_points, point_density, num_trees]], columns=["NumPoints", "PointDensity", "NumTrees"]
+            [[num_points, point_density, *point_spacing.values(), num_trees]],
+            columns=["NumPoints", "PointDensity", *[f"PointSpacing{key}" for key in point_spacing], "NumTrees"],
         ).to_csv(self._metadata_dir / f"{file_name}_stats.csv", index=False)
 
     def compute_point_density(self, point_cloud: PointCloud) -> float:
@@ -519,3 +606,24 @@ class Dataset(abc.ABC):
         average_density = point_counts[inner_tiles].mean() / (self._point_density_tile_width**2)
 
         return average_density
+
+    def compute_point_spacing(self, point_cloud: PointCloud) -> Dict[str, float]:
+        """
+        Computes statistics on the point spacing (the distance of a point to its nearest neighbor).
+
+        Returns:
+            Mean, minimum, maximum, and standard deviation of the point spacing.
+        """
+
+        kd_tree = KDTree(point_cloud.xyz())
+        neighbor_dists, _ = kd_tree.query(point_cloud.xyz(), k=[2])
+        neighbor_dists = cast(np.ndarray, neighbor_dists)
+
+        summary_statistics = {
+            "Mean": neighbor_dists.mean(),
+            "Min": neighbor_dists.min(),
+            "Max": neighbor_dists.max(),
+            "Std": neighbor_dists.std(),
+        }
+
+        return summary_statistics
