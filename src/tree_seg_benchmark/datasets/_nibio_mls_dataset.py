@@ -4,7 +4,7 @@ __all__ = ["NibioMlsDataset"]
 
 import os
 from pathlib import Path
-from typing import List, Literal, Optional, TypedDict, Tuple, Union
+from typing import List, Literal, Optional, Sequence, TypedDict, Tuple, Union
 
 from pointtorch.io import download_file, unzip
 
@@ -40,9 +40,9 @@ class NibioMlsDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
         subset: Subset of the dataset to download: `"train"` | `"val"` | `"test"`. If set to :code:`None`, the entire
             dataset is downloaded.
     """
@@ -124,7 +124,7 @@ class NibioMlsDataset(Dataset):
     def __init__(
         self,
         data_dir: Union[str, Path],
-        downsampling_voxel_size: Optional[float] = None,
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         subset: Optional[Literal["train", "val", "test"]] = None,
     ):
         super().__init__(
@@ -133,7 +133,7 @@ class NibioMlsDataset(Dataset):
             invalid_instance_id=0,
             classification_column="label",
             columns_to_drop=["red", "green", "blue"],
-            downsampling_voxel_size=downsampling_voxel_size,
+            downsampling_voxel_sizes=downsampling_voxel_sizes,
         )
         self._subset = subset
 
@@ -164,7 +164,7 @@ class NibioMlsDataset(Dataset):
         if not target_files_exist:
             unzip(zip_file_path, self._tmp_dir, progress_bar_desc=f"Unzip {NibioMlsDataset.name} dataset")
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
         """

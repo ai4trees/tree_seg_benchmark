@@ -27,13 +27,15 @@ logging.basicConfig(
 DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
 
 
-def prepare_datasets(output_dir: str, voxel_size: Optional[float] = None, datasets: Optional[List[DatasetID]] = None):
+def prepare_datasets(
+    output_dir: str, voxel_sizes: Optional[List[float]] = None, datasets: Optional[List[DatasetID]] = None
+):
     """
     Downloads and preprocesses the datasets.
 
     Args:
         output_dir: Path of the directory in which to store the datasets.
-        voxel_size: Voxel size for creating downsampled versions of the datasets using voxel-based subsampling. If not
+        voxel_sizes: Voxel sizes for creating downsampled versions of the datasets using voxel-based subsampling. If not
             specified, no downsampling is performed.
         datasets: Datasets to prepare. If not specified, all available datasets are prepared.
     """
@@ -48,20 +50,27 @@ def prepare_datasets(output_dir: str, voxel_size: Optional[float] = None, datase
 
     datasets_list: List[Dataset] = []
     if datasets is None or "ForInstance" in datasets:
-        datasets_list.append(ForInstanceDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(ForInstanceDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
     if datasets is None or "ForestSemantic" in datasets:
-        datasets_list.append(ForestSemanticDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(ForestSemanticDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
     if datasets is None or "LAUTx" in datasets:
-        datasets_list.append(LautXDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(LautXDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
     if datasets is None or "NIBIO_MLS" in datasets:
-        datasets_list.append(NibioMlsDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(NibioMlsDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
     if datasets is None or "TreeLearn" in datasets:
-        datasets_list.append(TreeLearnDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(TreeLearnDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
     if datasets is None or "WythamWoods" in datasets:
-        datasets_list.append(WythamWoodsDataset(output_dir, downsampling_voxel_size=voxel_size))
+        datasets_list.append(WythamWoodsDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
+
+    file_paths = []
 
     for dataset in datasets_list:
         dataset.prepare()
+        file_paths.extend([str(file_path.relative_to(output_dir)) for _, file_path in dataset.files()])
+
+    with open("input_files.txt", "w") as file:
+        for file_path in file_paths:
+            file.write("%s\n" % file_path)
 
 
 if __name__ == "__main__":

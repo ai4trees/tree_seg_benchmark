@@ -8,7 +8,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
-from typing import Dict, List, Optional, Union, TypedDict, Tuple
+from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -39,9 +39,10 @@ class Dataset(abc.ABC):
     | └── metadata
 
     In the :code:`data` directory, the point cloud files of the dataset are stored. The :code:`downsampling` directory
-    is created if :code:`voxel_size` is not :code:`None`. In the directory, numpy files containing the indices of the
-    points remaining after the downsampling are stored for each point cloud file. In the :code:`metadata` directory
-    several CSV files containing metadata about the dataset (e.g. distribution of tree heights and DBHs) are stored.
+    is created if :code:`downsampling_voxel_sizes` is not :code:`None`. In the directory, numpy files containing the
+    indices of the points remaining after the downsampling are stored for each point cloud file. In the :code:`metadata`
+    directory several CSV files containing metadata about the dataset (e.g. distribution of tree heights and DBHs) are
+    stored.
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
@@ -51,9 +52,9 @@ class Dataset(abc.ABC):
             dataset contains such labels. Defaults to :code:`None`.
         columns_to_drop: Names of the point cloud columns that should be dropped during preprocessing. Defaults to
             :code:`None`.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
         tree_height_dist_interval: Bin size for computing the histogram of tree heights (in meter). Defaults to 5 m.
         tree_height_dist_max: Height at which the histogram of the tree heights is cut off (in meter). Defaults to 60 m.
         dbh_dist_interval: Bin size for computing the histogram of trunk diameters at breast height (in meter), if the
@@ -72,8 +73,8 @@ class Dataset(abc.ABC):
         instance_id_column: str,
         invalid_instance_id: int,
         classification_column: Optional[str] = None,
-        columns_to_drop: Optional[List[str]] = None,
-        downsampling_voxel_size: Optional[float] = None,
+        columns_to_drop: Optional[Sequence[str]] = None,
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         tree_height_dist_interval: float = 5.0,
         tree_height_dist_max: float = 60.0,
         dbh_dist_interval: float = 0.02,
@@ -91,15 +92,15 @@ class Dataset(abc.ABC):
         self._metadata_dir.mkdir(parents=True, exist_ok=True)
 
         self._downsampling_dir = None
-        if downsampling_voxel_size is not None:
-            self._downsampling_dir = data_dir / self.name / f"downsampling_{int(downsampling_voxel_size * 100)}_cm"
+        if downsampling_voxel_sizes is not None:
+            self._downsampling_dir = data_dir / self.name / "downsampling"
             self._downsampling_dir.mkdir(parents=True, exist_ok=True)
 
         self._instance_id_column = instance_id_column
         self._invalid_instance_id = invalid_instance_id
         self._classification_column = classification_column
         self._columns_to_drop = columns_to_drop
-        self._downsampling_voxel_size = downsampling_voxel_size
+        self._downsampling_voxel_sizes = downsampling_voxel_sizes
 
         self._tree_height_dist_interval = tree_height_dist_interval
         self._tree_height_dist_max = tree_height_dist_max
@@ -138,10 +139,17 @@ class Dataset(abc.ABC):
         """
 
     @abc.abstractmethod
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         This method should be overwritten in subclasses and return the paths of the files to preprocess.
         """
+
+    def files(self) -> List[Tuple[str, Path]]:
+        """
+        Returns: IDs and paths of the preprocessed files in the dataset.
+        """
+
+        return [(file["id"], (self._data_dir / file["id"]).with_suffix(".laz")) for file in self._files]
 
     def exists(self, file_id: Optional[str] = None) -> bool:
         """
@@ -194,15 +202,16 @@ class Dataset(abc.ABC):
            dataset contains tree height measurements, those values are used. Otherwise, the tree heights are computed
            from the point clouds based on the instance labels. The histogram is stored in a file named
            :code:`<point cloud name>_tree_height_dist.csv` in the :code:`metadata` folder. The other statistics are
-           stored in a file named :code:`<point cloud name>_tree_height_summary_stats.csv` in the :code:`metadata`
+           stored in a file named :code:`<point cloud name>_tree_height_stats.csv` in the :code:`metadata`
            folder. The individual tree heights are stored in a file named :code:`<point cloud name>_tree_heights.csv` in
            the :code:`metadata` folder.
         5. The distribution of trunk diameters at breast height (DBH) is computed, if the dataset contains DBH
            measurements (mean, minimum, maximum, standard deviation, histogram). The histogram is stored in a file named
            :code:`<point cloud name>_dbh_dist.csv` in the :code:`metadata` folder. The other statistics are stored in a
-           file named :code:`<point cloud name>_dbh_summary_stats.csv` in the :code:`metadata` folder.
-        6. The point density of the point clouds is computed. For this purpose, the point clouds are divided into 2D
-           tiles with a width of :code:`point_density_tile_width`. The outermost tiles are discarded and the point
+           file named :code:`<point cloud name>_dbh_stats.csv` in the :code:`metadata` folder.
+        6. The following descriptive statistics of the point clouds are computed: point count, point density, and number
+           of trees. To compute the point density, the point clouds are divided into 2D tiles with a width of
+           :code:`point_density_tile_width`. The outermost tiles are discarded and the point
            density is then computed by counting the number of points within each remaining tile and dividing it by the
            total area of the tiles. The point density of each point cloud is stored in a file named
            :code:`<point cloud name>_point_density.csv` in the :code:`metadata` folder.
@@ -215,7 +224,7 @@ class Dataset(abc.ABC):
 
         self._download()
 
-        for file_id, file_path in self._unprocessed_file_paths():
+        for file_id, file_path in self._unprocessed_files():
             if self.exists(file_id=str(file_id)):
                 continue
 
@@ -249,20 +258,27 @@ class Dataset(abc.ABC):
             # compute tree height and DBH distribution
             self.compute_tree_height_distribution(point_cloud, file_id)
             self.compute_dbh_distribution(point_cloud, file_id)
-            self.compute_point_density(point_cloud, file_id)
+            self.compute_dataset_statistics(point_cloud, file_id)
 
             # downsample point clouds
-            if self._downsampling_voxel_size is not None:
-                downsampled_indices_file_path = (
-                    self._downsampling_dir
-                    / f"{file_id}_downsampling_{int(self._downsampling_voxel_size * 100)}_cm_indices"
-                )
+            if self._downsampling_voxel_sizes is not None:
+                if isinstance(self._downsampling_voxel_sizes, float):
+                    voxel_sizes = [self._downsampling_voxel_sizes]
+                else:
+                    voxel_sizes = self._downsampling_voxel_sizes
 
-                _, selected_indices, _ = voxel_downsampling(
-                    point_cloud.xyz(), voxel_size=self._downsampling_voxel_size, point_aggregation="nearest_neighbor"
-                )
+                for voxel_size in voxel_sizes:
+                    downsampled_indices_file_path = (
+                        self._downsampling_dir / f"{file_id}_downsampling_{int(voxel_size * 100)}_cm_indices"
+                    )
 
-                np.save(downsampled_indices_file_path, selected_indices)
+                    _, selected_indices, _ = voxel_downsampling(
+                        point_cloud.xyz(), voxel_size=voxel_size, point_aggregation="nearest_neighbor"
+                    )
+
+                    downsampled_indices_file_path.parent.mkdir(parents=True, exist_ok=True)
+
+                    np.save(downsampled_indices_file_path, selected_indices)
 
             preprocessed_file_path.parent.mkdir(exist_ok=True, parents=True)
             point_cloud.to(preprocessed_file_path)
@@ -413,7 +429,7 @@ class Dataset(abc.ABC):
         contains tree height measurements, those values are used. Otherwise, the tree heights are computed from the
         point clouds based on the instance labels. The histogram is stored in a file named
         :code:`<point cloud name>_tree_height_dist.csv` in the :code:`metadata` folder. The other statistics are
-        stored in a file named :code:`<point cloud name>_tree_height_summary_stats.csv` in the :code:`metadata`
+        stored in a file named :code:`<point cloud name>_tree_height_stats.csv` in the :code:`metadata`
         folder. The individual tree heights are stored in a file named :code:`<point cloud name>_tree_heights.csv` in
         the :code:`metadata` folder.
         """
@@ -429,9 +445,7 @@ class Dataset(abc.ABC):
         file_path.parent.mkdir(exist_ok=True, parents=True)
         pd.DataFrame(tree_heights_list).to_csv(file_path, index=False)
 
-        pd.DataFrame([summary_stats]).to_csv(
-            self._metadata_dir / f"{file_id}_tree_height_summary_stats.csv", index=False
-        )
+        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_tree_height_stats.csv", index=False)
         pd.DataFrame(distribution).to_csv(self._metadata_dir / f"{file_id}_tree_height_dist.csv", index=False)
 
     def compute_dbh_distribution(self, point_cloud: PointCloud, file_id: str) -> None:
@@ -439,7 +453,7 @@ class Dataset(abc.ABC):
         Computes the distribution of trunk diameters at breast height (DBH), if the dataset contains DBH
         measurements (mean, minimum, maximum, standard deviation, histogram). The histogram is stored in a file named
         :code:`<point cloud name>_dbh_dist.csv` in the :code:`metadata` folder. The other statistics are stored in a
-        file named :code:`<point cloud name>_dbh_summary_stats.csv` in the :code:`metadata` folder.
+        file named :code:`<point cloud name>_dbh_stats.csv` in the :code:`metadata` folder.
         """
 
         dbhs_list = self._get_dbhs(point_cloud, file_id)
@@ -457,16 +471,36 @@ class Dataset(abc.ABC):
         file_path.parent.mkdir(exist_ok=True, parents=True)
         pd.DataFrame(dbhs_list).to_csv(self._metadata_dir / f"{file_id}_dbhs.csv", index=False)
 
-        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_dbh_summary_stats.csv", index=False)
+        pd.DataFrame([summary_stats]).to_csv(self._metadata_dir / f"{file_id}_dbh_stats.csv", index=False)
         pd.DataFrame(distribution).to_csv(self._metadata_dir / f"{file_id}_dbh_dist.csv", index=False)
 
-    def compute_point_density(self, point_cloud: PointCloud, file_name: str) -> None:
+    def compute_dataset_statistics(self, point_cloud: PointCloud, file_name: str) -> None:
+        """
+        Computes the following descriptive statistics of the point cloud: point count, point density, and number of
+        trees.
+        """
+
+        num_points = len(point_cloud)
+        point_density = self.compute_point_density(point_cloud)
+
+        unique_instance_ids = np.unique(point_cloud["instance_id"])
+        unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
+        num_trees = len(unique_instance_ids)
+
+        pd.DataFrame(
+            [[num_points, point_density, num_trees]], columns=["NumPoints", "PointDensity", "NumTrees"]
+        ).to_csv(self._metadata_dir / f"{file_name}_stats.csv", index=False)
+
+    def compute_point_density(self, point_cloud: PointCloud) -> float:
         """
         Computes the point density of the point clouds. For this purpose, the point clouds are divided into 2D tiles
         with a width of :code:`point_density_tile_width`. The outermost tiles are discarded and the point density is
         then computed by counting the number of points within each remaining tile and dividing it by the total area
         of the tiles. The point density of each point cloud is stored in a file named
         :code:`<point cloud name>_point_density.csv` in the :code:`metadata` folder.
+
+        Returns:
+            Average point density.
         """
 
         xy = point_cloud[["x", "y"]].to_numpy()
@@ -484,6 +518,4 @@ class Dataset(abc.ABC):
 
         average_density = point_counts[inner_tiles].mean() / (self._point_density_tile_width**2)
 
-        pd.DataFrame([average_density], columns=["PointDensity"]).to_csv(
-            self._metadata_dir / f"{file_name}_point_density.csv", index=False
-        )
+        return average_density

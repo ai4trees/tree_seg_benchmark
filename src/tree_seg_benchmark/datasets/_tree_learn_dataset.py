@@ -4,7 +4,7 @@ __all__ = ["TreeLearnDataset"]
 
 import os
 from pathlib import Path
-from typing import List, Optional, Tuple, Union
+from typing import List, Optional, Sequence, Tuple, Union
 
 from pointtorch.io import download_file
 
@@ -36,9 +36,9 @@ class TreeLearnDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
     """
 
     name = "TreeLearn"
@@ -46,16 +46,18 @@ class TreeLearnDataset(Dataset):
     _file_size = 341686152
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119255?gbrecs=true"
 
-    files = [{"id": "L1W", "size": 273288908, "subset": "test"}]
+    _files = [{"id": "L1W", "size": 273288908, "subset": "test"}]
 
-    def __init__(self, data_dir: Union[str, Path], downsampling_voxel_size: Optional[float] = None):
+    def __init__(
+        self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
+    ):
         super().__init__(
             data_dir,
             instance_id_column="treeID",
             invalid_instance_id=0,
             classification_column="classification",
             columns_to_drop=["red", "green", "blue"],
-            downsampling_voxel_size=downsampling_voxel_size,
+            downsampling_voxel_sizes=downsampling_voxel_sizes,
         )
 
     def _download(self):
@@ -73,7 +75,7 @@ class TreeLearnDataset(Dataset):
                 TreeLearnDataset._file_url, file_path, progress_bar_desc=f"Download {TreeLearnDataset.name}..."
             )
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
         """

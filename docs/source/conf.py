@@ -17,7 +17,9 @@ from sphinxawesome_theme.postprocess import Icons
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "tree_seg_benchmark"
-author = ", ".join([name.split(" <")[0] for name in metadata.metadata("tree_seg_benchmark")["Author-email"].split(", ")])
+author = ", ".join(
+    [name.split(" <")[0] for name in metadata.metadata("tree_seg_benchmark")["Author-email"].split(", ")]
+)
 copyright = f"{datetime.now().year}, {author}."
 # the package version can be either specified via the env variable TREE_SEG_BENCHMARK_VERSION or read from the installed package
 release = os.environ.get("TREE_SEG_BENCHMARK_VERSION", metadata.version("tree_seg_benchmark"))

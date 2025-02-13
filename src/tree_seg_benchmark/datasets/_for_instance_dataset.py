@@ -4,7 +4,7 @@ __all__ = ["ForInstanceDataset"]
 
 import os
 from pathlib import Path
-from typing import List, Literal, Optional, TypedDict, Tuple, Union
+from typing import List, Literal, Optional, Sequence, TypedDict, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -48,9 +48,9 @@ class ForInstanceDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
-        downsampling_voxel_size: Voxel size for creating a downsampled version of the dataset using voxel-based
-            subsampling. If set to :code:`None`, no downsampled version of the dataset is created. Defaults to
-            :code:`None`.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
         subset: Subset of the dataset to download: `"dev"` | `"test"`. If set to :code:`None`, the entire dataset is
             downloaded.
     """
@@ -100,7 +100,7 @@ class ForInstanceDataset(Dataset):
     def __init__(
         self,
         data_dir: Union[str, Path],
-        downsampling_voxel_size: Optional[float] = None,
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         subset: Optional[Literal["dev", "test"]] = "test",
     ):
         super().__init__(
@@ -109,7 +109,7 @@ class ForInstanceDataset(Dataset):
             invalid_instance_id=0,
             classification_column="classification",
             columns_to_drop=["red", "green", "blue", "treeSP"],
-            downsampling_voxel_size=downsampling_voxel_size,
+            downsampling_voxel_sizes=downsampling_voxel_sizes,
         )
         self._subset = subset
 
@@ -132,7 +132,7 @@ class ForInstanceDataset(Dataset):
         )
         unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceDataset.name} dataset")
 
-    def _unprocessed_file_paths(self) -> List[Tuple[str, Path]]:
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: Paths of the files to preprocess.
         """
