@@ -97,7 +97,9 @@ class ForestSemanticDataset(Dataset):
         },
     ]
 
-    def __init__(self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[float] = None):
+    def __init__(
+        self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
+    ):
         super().__init__(
             data_dir,
             instance_id_column="point_source_id",
