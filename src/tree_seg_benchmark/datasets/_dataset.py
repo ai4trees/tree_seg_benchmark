@@ -8,7 +8,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
-from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple
+from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -28,6 +28,8 @@ FileInfo = TypedDict(
         "ID": str,
         "Size": int,
         "Subset": str,
+        "Country": str,
+        "Platform": str,
         "Sensor": str,
         "Structure": str,
         "Layers": str,
@@ -64,7 +66,7 @@ HistogramEntry = TypedDict("HistogramEntry", {"Start": float, "End": float, "Cou
 TreeHeight = TypedDict("TreeHeight", {"TreeID": int, "Height [m]": float})
 
 
-class Dataset(abc.ABC):
+class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
     """
     Base class for implementing datasets.
 
@@ -201,29 +203,31 @@ class Dataset(abc.ABC):
 
         metadata: List[FileMetadata] = []
 
-        for file in self.__class__._files:
-            file_metadata = copy(file)
-            file_metadata["File"] = file_metadata.pop("ID")
+        for file in self.__class__._files:  # pylint: disable=protected-access
+            file_metadata: FileMetadata = copy(file)  # type: ignore[assignment]
+            file_metadata["File"] = file_metadata.pop("ID")  # type: ignore[typeddict-item]
 
-            file_id = file["File"]
+            file_id = file["ID"]
 
             dataset_stats = pd.read_csv(self._metadata_dir / f"{file_id}_stats.csv")
             assert len(dataset_stats) == 1
 
             for column in dataset_stats.columns:
-                file_metadata[column] = dataset_stats[column].iloc[0]
+                file_metadata[column] = dataset_stats[column].iloc[0]  # type: ignore[literal-required]
 
             tree_height_stats = pd.read_csv(self._metadata_dir / f"{file_id}_tree_height_stats.csv")
             assert len(tree_height_stats) == 1
 
             for column in tree_height_stats.columns:
-                file_metadata[f"TreeHeight{column}"] = tree_height_stats[column].iloc[0]
+                file_metadata[f"TreeHeight{column}"] = (  # type: ignore[literal-required]
+                    tree_height_stats[column].iloc[0]
+                )
 
             dbh_stats = pd.read_csv(self._metadata_dir / f"{file_id}_dbh_stats.csv")
             assert len(dbh_stats) == 1
 
             for column in dbh_stats.columns:
-                file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]
+                file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
 
             metadata.append(file_metadata)
 
@@ -571,7 +575,7 @@ class Dataset(abc.ABC):
 
         pd.DataFrame(
             [[num_points, point_density, *point_spacing.values(), num_trees]],
-            columns=["NumPoints", "PointDensity", *[f"PointSpacing{key}" for key in point_spacing.keys()], "NumTrees"],
+            columns=["NumPoints", "PointDensity", *[f"PointSpacing{key}" for key in point_spacing], "NumTrees"],
         ).to_csv(self._metadata_dir / f"{file_name}_stats.csv", index=False)
 
     def compute_point_density(self, point_cloud: PointCloud) -> float:
@@ -613,6 +617,7 @@ class Dataset(abc.ABC):
 
         kd_tree = KDTree(point_cloud.xyz())
         neighbor_dists, _ = kd_tree.query(point_cloud.xyz(), k=[2])
+        neighbor_dists = cast(np.ndarray, neighbor_dists)
 
         summary_statistics = {
             "Mean": neighbor_dists.mean(),

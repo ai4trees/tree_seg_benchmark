@@ -54,13 +54,13 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
         datasets_list.append(WythamWoodsDataset(output_dir))
 
     file_infos = []
-    for dataset in datasets:
+    for dataset in datasets_list:
         dataset_name = dataset.__class__.name
 
         for file_info in dataset.metadata():
             logging.info("Process %s / % s", file_info["File"], dataset_name)
 
-            file_info["Dataset"] = file_info.replace("_", "\_")
+            file_info["Dataset"] = file_info.replace("_", "\_")  # type: ignore[typeddict-unknown-key]
             file_info["File"] = file_info["File"].replace("_", "\_")
 
             file_infos.append(file_info)

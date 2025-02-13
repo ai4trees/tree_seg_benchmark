@@ -58,7 +58,7 @@ class TreeLearnDataset(Dataset):
             "Layers": "multi",
             "Species": "deciduous",
             "Season": "leaf-off",
-            "Acquisition date": "February 2021",
+            "AcquisitionDate": "February 2021",
         }
     ]
 
