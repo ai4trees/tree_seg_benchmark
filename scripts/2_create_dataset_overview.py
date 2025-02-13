@@ -91,7 +91,7 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
         "DBHMean",
         "DBHMin",
         "DBHMax",
-        "DBHStd"
+        "DBHStd",
     ]
     dataset_infos_df = dataset_infos_df[column_order]
 
