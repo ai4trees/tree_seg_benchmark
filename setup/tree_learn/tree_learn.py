@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Optional
+from typing import ContextManager, Optional
 import uuid
 
 import fire
@@ -72,6 +72,7 @@ def run_tree_learn(
             str(config_target_path.resolve()),
         ]
 
+        profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
             profiler = SubprocessProfiler(performance_metrics_file)
         else:

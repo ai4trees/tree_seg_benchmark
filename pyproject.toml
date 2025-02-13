@@ -45,6 +45,7 @@ dev = [
     "pylint",
     "scipy-stubs",
     "types-psutil",
+    "types-PyYAML"
 ]
 docs = [
     "sphinx",
