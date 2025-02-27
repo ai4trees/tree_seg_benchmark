@@ -16,9 +16,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsndfile1 \
     libgdal-dev
 
-############################ Python installation #############################
+########################### Python installation ############################
 
-RUN add-apt-repository ppa:deadsnakes/ppa && apt install -y python3.12-dev python3.12-full && python3.12 -m ensurepip --upgrade
+RUN apt-get update && apt-get install -y --no-install-recommends python3.11-dev python3.11-venv
+
+########## Create Virtual Environment With Point2Tree Dependencies ##########
+
+ENV VIRTUAL_ENV=/workspace/venv_point2tree
+RUN python3.11 -m venv $VIRTUAL_ENV
 
 ############################# CMake Installation #############################
 
@@ -28,15 +33,6 @@ RUN wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/nul
 RUN apt-add-repository "deb https://apt.kitware.com/ubuntu/ $(lsb_release -cs) main"
 RUN apt update && apt install kitware-archive-keyring && rm /etc/apt/trusted.gpg.d/kitware.gpg && apt install cmake -y
 
-########## Create Virtual Environment With Point2Tree Dependencies ##########
-
-ENV VIRTUAL_ENV=/workspace/venv_point2tree
-RUN python3.12 -m venv $VIRTUAL_ENV
-
-# by adding the venv to the search path, we avoid activating it in each command
-# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
-# ENV PATH="$VIRTUAL_ENV/bin:$PATH"
-
 ############################# PDAL Installation ##############################
 
 RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
@@ -45,7 +41,7 @@ RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
     cd ../.. && rm -r PDAL
 
 RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --upgrade \
-    torch==2.6.0 \
+    torch==2.5.1 \
     geopandas==1.0.1 \
     ipython==8.32.0 \
     joblib==1.4.2 \
@@ -62,26 +58,20 @@ RUN git clone https://github.com/SmartForest-no/Point2tree.git
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
 ENV VIRTUAL_ENV=/workspace/venv_utils
-RUN python3.12 -m venv $VIRTUAL_ENV
+RUN python3.11 -m venv $VIRTUAL_ENV
 
 # by adding the venv to the search path, we avoid activating it in each command
 # see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
-RUN export PATH=$(echo ${PATH} | sed -r 's|/workspace/venv_point2tree/bin:||g') && echo "export PATH=$PATH" >> /etc/environment
-ENV PATH=${PATH}
-RUN echo $PATH
-# ENV PATH=${PATH#venv}
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 ########################## Install Python packages ###########################
 
-# RUN python -m pip install torch torchvision
-# RUN python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-# RUN python -m pip install torch-cluster -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-# RUN python -m pip install git+https://github.com/ai4trees/pointtorch.git
-# RUN python -m pip install \
-#    fire==0.7.0 \
-#    numpy==1.26.0 \
-#    pandas==2.2.3 \
-#    pyyaml==6.0.2
+COPY ../setup/point2tree/ .
+COPY . /workspace/tree_seg_benchmark
 
-# COPY ../setup/point2tree/ .
+RUN python -m pip install \
+    torch==2.5.1 \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark && \
+    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
