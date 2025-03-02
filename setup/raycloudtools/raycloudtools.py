@@ -15,9 +15,7 @@ from pointtorch import read
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
-    input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None
-) -> None:
+def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None) -> None:
     """
     Script to process point cloud files with RayCloudTools.
 
@@ -51,7 +49,7 @@ def segment_point_cloud(
         columns_to_keep = ["x", "y", "z"]
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
-        point_cloud = point_cloud[columns_to_keep]
+        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         point_cloud.to(point_cloud_path)
         del point_cloud
 
@@ -67,7 +65,7 @@ def segment_point_cloud(
             "rayextract",
             "trees",
             str(imported_point_cloud_path.resolve()),
-            str(terrain_path.resolve())
+            str(terrain_path.resolve()),
         ]
 
         profiler: ContextManager
@@ -78,8 +76,12 @@ def segment_point_cloud(
 
         with profiler:
             subprocess.run(import_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
-            subprocess.run(ground_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
-            subprocess.run(tree_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
+            subprocess.run(
+                ground_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False
+            )
+            subprocess.run(
+                tree_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False
+            )
 
         output_file_path = (tmp_dir_path / f"{file_name}_segmented").with_suffix(".ply")
         predicted_point_cloud = read(output_file_path)
@@ -89,7 +91,7 @@ def segment_point_cloud(
 
         rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
         for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
-            point_cloud.loc[(rgb_values == rgb_value).all(axis=-1), "instance_id_prediction"] = idx + 1
+            predicted_point_cloud.loc[(rgb_values == rgb_value).all(axis=-1), "instance_id_prediction"] = idx + 1
 
         input_point_cloud.to(output_dir_path / file_name)
     finally:
