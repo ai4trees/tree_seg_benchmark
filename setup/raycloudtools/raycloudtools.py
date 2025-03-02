@@ -1,0 +1,100 @@
+"""Script to process point cloud files with RayCloudTools."""
+
+import contextlib
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from typing import ContextManager, Optional
+import uuid
+
+import fire
+import numpy as np
+from pointtorch import read
+
+from tree_seg_benchmark.evaluation import SubprocessProfiler
+
+
+def segment_point_cloud(
+    input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None
+) -> None:
+    """
+    Script to process point cloud files with RayCloudTools.
+
+    Args:
+        input_file: Path of the point cloud file to process.
+        output_dir: Path of the directory in which to store the processing results.
+        performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
+            :code:`None`. Measuring the performance metrics is only supported for Linux systems.
+    """
+
+    if performance_metrics_file is not None and not "linux" in sys.platform:
+        raise ValueError("Measuring the performance is only supported for Linux systems.")
+
+    output_dir_path = Path(output_dir)
+    output_dir_path.mkdir(parents=True, exist_ok=True)
+
+    tmp_dir_path = output_dir_path / str(uuid.uuid4())
+
+    try:
+        if tmp_dir_path.exists():
+            shutil.rmtree(tmp_dir_path)
+        tmp_dir_path.mkdir(exist_ok=True, parents=True)
+
+        file_name = Path(input_file).stem
+
+        point_cloud_path = (tmp_dir_path / file_name).with_suffix(".laz")
+
+        point_cloud = read(input_file)
+        # remove instance ID to ensure that a LAS file with version < 1.4 is created
+        # since raycloudtools does not support version 1.4
+        columns_to_keep = ["x", "y", "z"]
+        if "intensity" in point_cloud.columns:
+            columns_to_keep.append("intensity")
+        point_cloud = point_cloud[columns_to_keep]
+        point_cloud.to(point_cloud_path)
+        del point_cloud
+
+        import_command = ["rayimport", str(Path(point_cloud_path).resolve()), "0,0,0"]
+
+        imported_point_cloud_path = (tmp_dir_path / file_name).with_suffix(".ply")
+
+        ground_extraction_command = ["rayextract", "terrain", str(imported_point_cloud_path.resolve())]
+
+        terrain_path = (tmp_dir_path / f"{file_name}_mesh").with_suffix(".ply")
+
+        tree_extraction_command = [
+            "rayextract",
+            "trees",
+            str(imported_point_cloud_path.resolve()),
+            str(terrain_path.resolve())
+        ]
+
+        profiler: ContextManager
+        if "linux" in sys.platform and performance_metrics_file is not None:
+            profiler = SubprocessProfiler(performance_metrics_file)
+        else:
+            profiler = contextlib.suppress()
+
+        with profiler:
+            subprocess.run(import_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
+            subprocess.run(ground_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
+            subprocess.run(tree_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False)
+
+        output_file_path = (tmp_dir_path / f"{file_name}_segmented").with_suffix(".ply")
+        predicted_point_cloud = read(output_file_path)
+
+        input_point_cloud = read(input_file)
+        input_point_cloud["instance_id_prediction"] = np.zeros(len(input_point_cloud), dtype=np.uint32)
+
+        rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
+        for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
+            point_cloud.loc[(rgb_values == rgb_value).all(axis=-1), "instance_id_prediction"] = idx + 1
+
+        input_point_cloud.to(output_dir_path / file_name)
+    finally:
+        shutil.rmtree(tmp_dir_path)
+
+
+if __name__ == "__main__":
+    fire.Fire(segment_point_cloud)
