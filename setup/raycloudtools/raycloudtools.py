@@ -39,14 +39,17 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
             shutil.rmtree(tmp_dir_path)
         tmp_dir_path.mkdir(exist_ok=True, parents=True)
 
-        file_name = Path(input_file).stem
+        file_name = Path(input_file).name
+        file_stem = Path(input_file).stem
 
-        point_cloud_path = (tmp_dir_path / file_name).with_suffix(".laz")
+        point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".laz")
 
         point_cloud = read(input_file)
         # remove instance ID to ensure that a LAS file with version < 1.4 is created
         # since raycloudtools does not support version 1.4
-        columns_to_keep = ["x", "y", "z"]
+        columns_to_keep = ["x", "y", "z", "gps_time"]
+        if "gps_time" not in point_cloud.columns:
+            point_cloud["gps_time"] = 0
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
@@ -55,11 +58,11 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
 
         import_command = ["rayimport", str(Path(point_cloud_path).resolve()), "0,0,0"]
 
-        imported_point_cloud_path = (tmp_dir_path / file_name).with_suffix(".ply")
+        imported_point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".ply")
 
         ground_extraction_command = ["rayextract", "terrain", str(imported_point_cloud_path.resolve())]
 
-        terrain_path = (tmp_dir_path / f"{file_name}_mesh").with_suffix(".ply")
+        terrain_path = (tmp_dir_path / f"{file_stem}_mesh").with_suffix(".ply")
 
         tree_extraction_command = [
             "rayextract",
@@ -83,15 +86,16 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
                 tree_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False
             )
 
-        output_file_path = (tmp_dir_path / f"{file_name}_segmented").with_suffix(".ply")
+        output_file_path = (tmp_dir_path / f"{file_stem}_segmented").with_suffix(".ply")
         predicted_point_cloud = read(output_file_path)
 
         input_point_cloud = read(input_file)
-        input_point_cloud["instance_id_prediction"] = np.zeros(len(input_point_cloud), dtype=np.uint32)
+        predicted_instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
 
         rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
         for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
-            predicted_point_cloud.loc[(rgb_values == rgb_value).all(axis=-1), "instance_id_prediction"] = idx + 1
+            predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx + 1
+        input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
         input_point_cloud.to(output_dir_path / file_name)
     finally:
