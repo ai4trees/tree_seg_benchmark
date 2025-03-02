@@ -17,7 +17,8 @@ RUN apt-get update && apt-get upgrade -y && \
     libproj-dev \
     libgeotiff-dev \
     libgtest-dev \
-    libboost-all-dev && \
+    libboost-all-dev \
+    wget && \
     rm -rf /var/lib/apt/lists/*
     
 # Create a directory for building packages
