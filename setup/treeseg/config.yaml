@@ -1,0 +1,13 @@
+general:
+  smoothness: 4
+  downsampling_voxel_size: 0.04
+getdtmslice:
+  resolution: 2
+  z_quantile: 2.5
+  min_z_slice: 3
+  max_z_slice: 6
+findstems:
+  min_trunk_diameter: 0.2
+  max_trunk_diameter: 2
+getcrownvolume:
+  min_z_crown: 0.66
