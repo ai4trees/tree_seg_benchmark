@@ -57,7 +57,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
         columns_to_keep = ["x", "y", "z", "gps_time"]
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
-        point_cloud = point_cloud[columns_to_keep]
+        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         point_cloud.to(point_cloud_path)
 
         min_x = point_cloud.xyz()[:, 0].min()
@@ -155,8 +155,8 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
 
         kdtree = KDTree(input_point_cloud.xyz())
 
-        for idx, file in enumerate(output_files):
-            predicted_point_cloud = read(tmp_dir_path / file)
+        for idx, file_path in enumerate(output_files):
+            predicted_point_cloud = read(tmp_dir_path / file_path)
             neighbor_dists, neighbor_indices = kdtree.query(predicted_point_cloud.xyz(), k=1)
             neighbor_indices = neighbor_indices[neighbor_dists <= 0.001]
             predicted_instance_ids[neighbor_indices] = idx + 1
