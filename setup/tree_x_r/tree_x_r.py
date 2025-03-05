@@ -1,0 +1,120 @@
+"""Script to process point cloud files with R implementation of TreeX."""
+
+import contextlib
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from typing import ContextManager, Optional
+import uuid
+
+import fire
+import numpy as np
+from pointtorch import read
+from scipy.spatial import KDTree
+
+from tree_seg_benchmark.evaluation import SubprocessProfiler
+
+
+def segment_point_cloud(
+    input_file: str, output_dir: str, source_dir: str = "treeX", performance_metrics_file: Optional[str] = None
+) -> None:
+    """
+    Script to process point cloud files with R implementation of TreeX.
+
+    Args:
+        input_file: Path of the point cloud file to process.
+        output_dir: Path of the directory in which to store the processing results.
+        source_dir: Path of the directory containing the TreeX source code. Defaults to :code:`./treeX`
+        performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
+            :code:`None`. Measuring the performance metrics is only supported for Linux systems.
+    """
+
+    if performance_metrics_file is not None and not "linux" in sys.platform:
+        raise ValueError("Measuring the performance is only supported for Linux systems.")
+
+    output_dir_path = Path(output_dir)
+    output_dir_path.mkdir(parents=True, exist_ok=True)
+
+    tmp_dir_path = output_dir_path / str(uuid.uuid4())
+
+    try:
+        if tmp_dir_path.exists():
+            shutil.rmtree(tmp_dir_path)
+        tmp_dir_path.mkdir(exist_ok=True, parents=True)
+
+        file_name = Path(input_file).name
+        file_stem = Path(input_file).stem
+        point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".laz")
+
+        point_cloud = read(input_file)
+        columns_to_keep = ["x", "y", "z", "gps_time"]
+        if "gps_time" not in point_cloud.columns:
+            point_cloud["gps_time"] = 0
+        if "intensity" in point_cloud.columns:
+            columns_to_keep.append("intensity")
+        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud.to(point_cloud_path)
+        del point_cloud
+
+        config_path = Path(__file__).parent / "config.R"
+        config_target_path = tmp_dir_path / "config.R"
+        shutil.copyfile(config_path, config_target_path)
+
+        command = [
+            "Rscript",
+            "WORKFLOW_treeX_cmd.R",
+            str(point_cloud_path.resolve()),
+            str(config_target_path.resolve()),
+            str(tmp_dir_path.resolve()),
+        ]
+
+        profiler: ContextManager
+        if "linux" in sys.platform and performance_metrics_file is not None:
+            profiler = SubprocessProfiler(performance_metrics_file)
+        else:
+            profiler = contextlib.suppress()
+
+        with profiler:
+            subprocess.run(command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False)
+
+        with open(config_path, "r") as f:
+            config = f.read()
+        search_result = re.search(r"exportSlice.lowerLimit\s*=\s*(\d+[.\d]*)\s", config)
+        lower_limit = float(search_result.group(1)) * 100 if search_result is not None else 100
+
+        search_result = re.search(r"exportSlice.upperLimit\s*=\s*(\d+[.\d]*)\s", config)
+        upper_limit = float(search_result.group(1)) * 100 if search_result is not None else 300
+
+        search_result = re.search(r"limitShare\s*=\s*(\d+[.\d]*)\s", config)
+        limit_share = float(search_result.group(1)) if search_result is not None else 0.002
+
+        search_result = re.search(r"zScale\s*=\s*(\d+)\s", config)
+        z_scale = int(search_result.group(1)) if search_result is not None else 2
+
+        search_result = re.search(r"voxelSize\s*=\s*(\d+)\s", config)
+        voxel_size = int(search_result.group(1)) if search_result is not None else 5
+
+        crowns_output_path = tmp_dir_path / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh" / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}.laz_crowns.laz"
+
+        input_point_cloud = read(input_file)
+        predicted_point_cloud = read(crowns_output_path)
+
+        instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
+
+        kd_tree = KDTree(predicted_point_cloud.xyz())
+        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+        neighbor_indices = neighbor_indices[neighbor_dists <= 0.001]
+        instance_ids[neighbor_indices] = predicted_point_cloud["stemid"][neighbor_indices]
+
+        input_point_cloud["instance_id_predicted"] = instance_ids
+
+        input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
+    finally:
+        pass
+        # shutil.rmtree(tmp_dir_path)
+
+
+if __name__ == "__main__":
+    fire.Fire(segment_point_cloud)
