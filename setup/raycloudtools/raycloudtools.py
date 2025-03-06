@@ -48,10 +48,10 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
         # remove instance ID to ensure that a LAS file with version < 1.4 is created
         # since raycloudtools does not support version 1.4
         columns_to_keep = ["x", "y", "z", "gps_time"]
-        if "gps_time" not in point_cloud.columns:
-            point_cloud["gps_time"] = 0
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
+        if "gps_time" not in point_cloud.columns:
+            point_cloud["gps_time"] = 0
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         point_cloud.to(point_cloud_path)
         del point_cloud
