@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libosmesa6-dev \
     lsb-release \
     libssl-dev \
+    make \
     software-properties-common \
     wget
 
