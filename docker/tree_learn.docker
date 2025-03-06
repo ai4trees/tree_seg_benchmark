@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
     libbz2-dev \
     libffi-dev \
+    liblzma-dev \
     libosmesa6-dev \
     lsb-release \
     libssl-dev \
