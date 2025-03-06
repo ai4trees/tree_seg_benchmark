@@ -119,9 +119,9 @@ def segment_point_cloud(
         # sorted by the xyz coordinates, the instance IDs are mapped and the sorting is reversed afterwards
         sorting_indices_predicted = np.lexsort(
             (
-                np.concatenate(tree_point_cloud["x"], non_tree_point_cloud["x"]),
-                np.concatenate(tree_point_cloud["y"], non_tree_point_cloud["y"]),
-                np.concatenate(tree_point_cloud["z"], non_tree_point_cloud["z"]),
+                np.concatenate((tree_point_cloud["x"], non_tree_point_cloud["x"])),
+                np.concatenate((tree_point_cloud["y"], non_tree_point_cloud["y"])),
+                np.concatenate((tree_point_cloud["z"], non_tree_point_cloud["z"])),
             )
         )
         sorting_indices_original = np.lexsort((input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"]))
