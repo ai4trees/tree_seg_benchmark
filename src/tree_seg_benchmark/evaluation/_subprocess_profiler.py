@@ -47,9 +47,6 @@ class SubprocessProfiler:
             )
         )
 
-        print("start usage", self._start_resource_usage)
-        print("end usage", end_resource_usage)
-
         user_time = end_resource_usage.ru_utime - self._start_resource_usage.ru_utime  # User CPU time
         system_time = end_resource_usage.ru_stime - self._start_resource_usage.ru_stime  # System CPU time
         cpu_time = user_time + system_time
