@@ -60,6 +60,8 @@ def segment_point_cloud(
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
+        if "intensity" in point_cloud.columns:
+            columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         point_cloud.to(point_cloud_path)
         del point_cloud
