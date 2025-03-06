@@ -48,9 +48,7 @@ def segment_point_cloud(
         point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".laz")
 
         point_cloud = read(input_file)
-        columns_to_keep = ["x", "y", "z", "gps_time"]
-        if "gps_time" not in point_cloud.columns:
-            point_cloud["gps_time"] = 0
+        columns_to_keep = ["x", "y", "z"]
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
