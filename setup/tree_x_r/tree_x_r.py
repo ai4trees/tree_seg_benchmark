@@ -12,7 +12,6 @@ import uuid
 import fire
 import numpy as np
 from pointtorch import read
-from scipy.spatial import KDTree
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
@@ -96,24 +95,36 @@ def segment_point_cloud(
         search_result = re.search(r"voxelSize\s*=\s*(\d+)\s", config)
         voxel_size = int(search_result.group(1)) if search_result is not None else 5
 
-        crowns_output_path = tmp_dir_path / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh" / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}.laz_crowns.laz"
-
         input_point_cloud = read(input_file)
-        predicted_point_cloud = read(crowns_output_path)
+        crowns_output_path = tmp_dir_path / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh" / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}.laz_crowns.laz"
+        blanks_output_path = tmp_dir_path / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh" / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}.laz_blanks.laz"
 
-        instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
+        tree_point_cloud = read(crowns_output_path)
+        non_tree_point_cloud = read(blanks_output_path)
 
-        kd_tree = KDTree(predicted_point_cloud.xyz())
-        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
-        neighbor_indices = neighbor_indices[neighbor_dists <= 0.001]
-        instance_ids[neighbor_indices] = predicted_point_cloud["stemid"][neighbor_indices]
+        instance_ids = np.zeros(len(tree_point_cloud) + len(non_tree_point_cloud), dtype=np.uint32)
 
-        input_point_cloud["instance_id_predicted"] = instance_ids
+        instance_ids[:len(tree_point_cloud)] = tree_point_cloud["StemID"]
+        instance_ids[len(tree_point_cloud):] = 0
+
+        # to map the tree IDs of the merged predicted point cloud to the original point cloud, both point clouds are
+        # sorted by the xyz coordinates, the instance IDs are mapped and the sorting is reversed afterwards
+        sorting_indices_predicted = np.lexsort((
+            np.concatenate(tree_point_cloud["x"], non_tree_point_cloud["x"]),
+            np.concatenate(tree_point_cloud["y"], non_tree_point_cloud["y"]),
+            np.concatenate(tree_point_cloud["z"], non_tree_point_cloud["z"])
+        ))
+        sorting_indices_original = np.lexsort((
+            input_point_cloud["x"],
+            input_point_cloud["y"],
+            input_point_cloud["z"]
+        ))
+
+        input_point_cloud["instance_id_predicted"] = instance_ids[sorting_indices_predicted][np.argsort(sorting_indices_original)]
 
         input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
     finally:
-        pass
-        # shutil.rmtree(tmp_dir_path)
+        shutil.rmtree(tmp_dir_path)
 
 
 if __name__ == "__main__":
