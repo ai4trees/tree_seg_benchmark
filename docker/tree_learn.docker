@@ -69,7 +69,6 @@ RUN python3.12 -m venv $VIRTUAL_ENV
 
 # by adding the venv to the search path, we avoid activating it in each command
 # see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
-RUN PATH=$(echo ${PATH} | sed -r 's|/workspace/venv_tree_learn/bin:||g')
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 ########################## Install Python packages ###########################
