@@ -932,6 +932,15 @@ class NibioMlsDataset(Dataset):
         if not target_files_exist:
             unzip(zip_file_path, self._tmp_dir, progress_bar_desc=f"Unzip {NibioMlsDataset.name} dataset")
 
+        # some of the file paths in NIBIO_MLS dataset start with an uppercase letter
+        # to make all file paths consistent, we rename them to lowercase
+        for file in NibioMlsDataset._files:
+            lowercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"]).with_suffix(".las")
+            uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"].title()).with_suffix(".las")
+
+            if uppercase_file_path.exists() and not lowercase_file_path.exist():
+                os.rename(uppercase_file_path, lowercase_file_path)
+
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.

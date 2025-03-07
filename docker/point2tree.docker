@@ -3,27 +3,34 @@ FROM nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04 AS builder
 WORKDIR /workspace
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
-    lsb-release \
-    software-properties-common \
-    wget \
+    libbz2-dev \
+    libffi-dev \
+    libgdal-dev \
     libglib2.0-0 \
     libsm6 \
+    libsndfile1 \
     libxext6 \
     libxrender-dev \
-    libsndfile1 \
-    libgdal-dev
+    lsb-release \
+    python3-tk \
+    software-properties-common \
+    tk-dev \
+    wget
 
 ########################### Python installation ############################
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3.11-dev python3.11-venv
-
-########## Create Virtual Environment With Point2Tree Dependencies ##########
-
-ENV VIRTUAL_ENV=/workspace/venv_point2tree
-RUN python3.11 -m venv $VIRTUAL_ENV
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
 
 ############################# CMake Installation #############################
 
@@ -33,6 +40,11 @@ RUN wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/nul
 RUN apt-add-repository "deb https://apt.kitware.com/ubuntu/ $(lsb_release -cs) main"
 RUN apt update && apt install kitware-archive-keyring && rm /etc/apt/trusted.gpg.d/kitware.gpg && apt install cmake -y
 
+########## Create Virtual Environment With Point2Tree Dependencies ##########
+
+ENV VIRTUAL_ENV=/workspace/venv_point2tree
+RUN python3.12 -m venv $VIRTUAL_ENV
+
 ############################# PDAL Installation ##############################
 
 RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
@@ -41,17 +53,35 @@ RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
     cd ../.. && rm -r PDAL
 
 RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --upgrade \
-    torch==2.5.1 \
     geopandas==1.0.1 \
     ipython==8.32.0 \
     joblib==1.4.2 \
+    laspy==2.5.4 \
     matplotlib==3.10.0 \
+    markdown==3.7 \
+    mdutils==1.6.0 \
+    pandarallel==1.6.5 \
     pandas==2.2.2 \
     pdal==3.4.5 \
+    plyfile==1.1 \
     pyyaml==6.0.2 \
     rope==1.13.0 \
+    scikit-image==0.25.2 \
+    scikit-learn==1.6.1 \
+    scikit-spatial==8.1.0 \
+    scipy==1.15.2 \
+    torch==2.5.1 \
+    torch_geometric==2.6.1 \
     tqdm==4.67.1 \
     wheel==0.45.1
+
+RUN . /workspace/venv_point2tree/bin/activate && python -m pip install \
+    pyg_lib \
+    torch_scatter \
+    torch_sparse \
+    torch_cluster \
+    torch_spline_conv \
+    -f https://data.pyg.org/whl/torch-2.5.0+cu124.html
 
 RUN git clone https://github.com/SmartForest-no/Point2tree.git
 
