@@ -10,7 +10,9 @@ from typing import ContextManager, Optional
 import uuid
 
 import fire
+import numpy as np
 from pointtorch import read
+from scipy.spatial import KDTree
 import yaml
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
@@ -120,8 +122,11 @@ def segment_point_cloud(
         input_point_cloud = read(input_file)
         predicted_point_cloud = read(output_file_path)
 
-        input_point_cloud["instance_id_prediction"] = predicted_point_cloud["instance_nr"]
-        input_point_cloud["classification_prediction"] = predicted_point_cloud["label"]
+        kd_tree = KDTree(predicted_point_cloud.xyz())
+        _, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+
+        input_point_cloud["instance_id_prediction"] = predicted_point_cloud["instance_nr"].to_numpy()[neighbor_indices]
+        input_point_cloud["classification_prediction"] = predicted_point_cloud["label"].to_numpy()[neighbor_indices]
 
         input_point_cloud.to(output_dir_path / file_name)
 
