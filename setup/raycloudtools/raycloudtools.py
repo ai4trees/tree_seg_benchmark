@@ -94,7 +94,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
 
         rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
         for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
-            predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx + 1
+            predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx
         input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
         input_point_cloud.to(output_dir_path / file_name)
