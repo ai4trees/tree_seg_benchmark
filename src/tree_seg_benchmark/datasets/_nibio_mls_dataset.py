@@ -936,9 +936,9 @@ class NibioMlsDataset(Dataset):
         # to make all file paths consistent, we rename them to lowercase
         for file in NibioMlsDataset._files:
             lowercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"]).with_suffix(".las")
-            uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"].title()).with_suffix(".las")
+            uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"].replace("plot", "Plot")).with_suffix(".las")
 
-            if uppercase_file_path.exists() and not lowercase_file_path.exist():
+            if uppercase_file_path.exists() and not lowercase_file_path.exists():
                 os.rename(uppercase_file_path, lowercase_file_path)
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
