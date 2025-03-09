@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple, Union
 
+import numpy as np
+from pointtorch import PointCloud
 from pointtorch.io import download_file
+from skimage.morphology import convex_hull_image
 
 from ._dataset import Dataset
 
@@ -90,6 +93,44 @@ class WythamWoodsDataset(Dataset):
                 file_path,
                 progress_bar_desc=f"Download {WythamWoodsDataset.name} dataset...",
             )
+
+    def _initial_preprocessing_steps(  # pylint: disable=unused-argument]
+        self, point_cloud: PointCloud, file_id: str
+    ) -> PointCloud:
+        """
+        This method can be overwritten in subclasses to implement additional preprocessing steps that should be executed
+        before applying the preprocessing steps implemented in this class.
+
+        Args:
+            point_cloud: Point cloud to preprocess.
+            file_id: ID / name of the point cloud to preprocess.
+        """
+
+        xyz = point_cloud.xyz()
+        grid_size = 0.25
+        min_xy = xyz[:, :2].min(axis=0)
+        max_xy = xyz[:, :2].max(axis=0)
+
+        grid_extent = tuple(np.ceil((max_xy - min_xy) / grid_size).astype(np.int32))
+
+        is_labeled = np.zeros(grid_extent, dtype=np.bool)
+
+        is_labeled_mask = point_cloud["classification"] != 3
+        xyz_with_labels = xyz[is_labeled_mask]
+
+        grid_indices = np.floor(xyz_with_labels[:, :2] / grid_size).astype(np.int64)
+
+        unique_grid_indices = np.unique(grid_indices, axis=0)
+
+        is_labeled[unique_grid_indices] = True
+
+        convex_hull = convex_hull_image(is_labeled, include_borders=False)
+
+        keep_mask = is_labeled_mask
+        # keep unlabeled points within the convex hull of the labeled points
+        keep_mask[keep_mask == False] = convex_hull[grid_indices]
+
+        return point_cloud[keep_mask].copy()
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """

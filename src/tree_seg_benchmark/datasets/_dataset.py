@@ -260,6 +260,12 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         return True
 
+    def invalid_class_ids(self) -> List[int]:
+        """
+        IDs of classes that should be discarded during preprocessing.
+        """
+        return []
+
     def terrain_class_id(self) -> Optional[int]:
         """
         ID of the terrain class in the semantic segmentation labels of the dataset.
@@ -382,6 +388,22 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
             file_id: ID / name of the point cloud to preprocess.
         """
 
+        return point_cloud
+
+    def remove_unlabeled_points(self, point_cloud: PointCloud) -> PointCloud:
+        """
+        Removes points whose classification label is in :code:`self.invalid_class_ids`.
+
+        Args:
+            Point cloud to be filtered.
+
+        Returns:
+            Filtered point cloud.
+        """
+
+        if "classification" in point_cloud.columns:
+            filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids)
+            point_cloud = point_cloud[~filter_mask].copy()
         return point_cloud
 
     def _remap_instance_ids(self, point_cloud: PointCloud, file_id: str) -> PointCloud:

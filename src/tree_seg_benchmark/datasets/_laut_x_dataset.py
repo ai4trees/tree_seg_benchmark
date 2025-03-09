@@ -365,6 +365,12 @@ class LautXDataset(Dataset):
 
         return dbhs
 
+    def invalid_class_ids(self) -> List[int]:
+        """
+        IDs of classes that should be discarded during preprocessing.
+        """
+        return [3]
+
     def terrain_class_id(self):
         """
         ID of the terrain class in the semantic segmentation labels of the dataset.
