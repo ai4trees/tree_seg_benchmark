@@ -98,8 +98,7 @@ class WythamWoodsDataset(Dataset):
         self, point_cloud: PointCloud, file_id: str
     ) -> PointCloud:
         """
-        This method can be overwritten in subclasses to implement additional preprocessing steps that should be executed
-        before applying the preprocessing steps implemented in this class.
+        Removes unlabeled points that are not within the convex hull of the set of labeled points.
 
         Args:
             point_cloud: Point cloud to preprocess.
@@ -113,14 +112,13 @@ class WythamWoodsDataset(Dataset):
 
         grid_extent = tuple(np.ceil((max_xy - min_xy) / grid_size).astype(np.int32))
 
-        is_labeled = np.zeros(grid_extent, dtype=np.bool)
+        is_labeled = np.zeros(grid_extent, dtype=bool)
 
         is_labeled_mask = point_cloud["classification"] != 3
-        xyz_with_labels = xyz[is_labeled_mask]
 
-        grid_indices = np.floor(xyz_with_labels[:, :2] / grid_size).astype(np.int64)
+        grid_indices = np.floor(xyz[:, :2] / grid_size).astype(np.int64)
 
-        unique_grid_indices = np.unique(grid_indices, axis=0)
+        unique_grid_indices = np.unique(grid_indices[is_labeled_mask], axis=0)
 
         is_labeled[unique_grid_indices] = True
 
@@ -128,9 +126,11 @@ class WythamWoodsDataset(Dataset):
 
         keep_mask = is_labeled_mask
         # keep unlabeled points within the convex hull of the labeled points
-        keep_mask[keep_mask == False] = convex_hull[grid_indices]
+        keep_mask[~is_labeled_mask] = convex_hull[grid_indices[~is_labeled_mask, 0], grid_indices[~is_labeled_mask, 1]]
 
-        return point_cloud[keep_mask].copy()
+        point_cloud = point_cloud[keep_mask].copy()
+
+        return point_cloud
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
