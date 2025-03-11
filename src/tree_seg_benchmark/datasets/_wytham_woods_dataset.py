@@ -9,7 +9,7 @@ from typing import List, Optional, Sequence, Tuple, Union
 import numpy as np
 from pointtorch import PointCloud
 from pointtorch.io import download_file
-from skimage.morphology import convex_hull_image
+from skimage.morphology import binary_closing
 
 from ._dataset import Dataset
 
@@ -116,17 +116,18 @@ class WythamWoodsDataset(Dataset):
 
         is_labeled_mask = point_cloud["classification"] != 3
 
-        grid_indices = np.floor(xyz[:, :2] / grid_size).astype(np.int64)
+        grid_indices = np.floor((xyz[:, :2] - min_xy) / grid_size).astype(np.int64)
 
         unique_grid_indices = np.unique(grid_indices[is_labeled_mask], axis=0)
 
-        is_labeled[unique_grid_indices] = True
+        is_labeled[unique_grid_indices[:, 0], unique_grid_indices[:, 1]] = True
 
-        convex_hull = convex_hull_image(is_labeled, include_borders=False)
+        closing = binary_closing(is_labeled, footprint=np.ones((int(np.ceil(10 / grid_size)),
+                                                                int(np.ceil(10 / grid_size)))))
 
         keep_mask = is_labeled_mask
         # keep unlabeled points within the convex hull of the labeled points
-        keep_mask[~is_labeled_mask] = convex_hull[grid_indices[~is_labeled_mask, 0], grid_indices[~is_labeled_mask, 1]]
+        keep_mask[~keep_mask] = closing[grid_indices[~is_labeled_mask, 0], grid_indices[~is_labeled_mask, 1]]
 
         point_cloud = point_cloud[keep_mask].copy()
 
