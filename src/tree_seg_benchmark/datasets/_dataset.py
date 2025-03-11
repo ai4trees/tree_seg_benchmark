@@ -192,7 +192,12 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         Returns: IDs and paths of the preprocessed files in the dataset.
         """
 
-        return [(file["ID"], (self._data_dir / file["ID"]).with_suffix(".laz")) for file in self._files]
+        files = []
+        for file in self.__class__._files:
+            if self._subset is None or file["Subset"] == self._subset:
+                files.append((file["ID"], (self._data_dir / file["ID"]).with_suffix(".laz")))
+
+        return files
 
     def metadata(self) -> List[FileMetadata]:
         """
@@ -325,6 +330,8 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
             point_cloud = read(file_path)
 
+            point_cloud = self._remove_unlabeled_points(point_cloud)
+
             point_cloud = self._initial_preprocessing_steps(point_cloud, file_id)
 
             # drop unnecessary columns
@@ -390,7 +397,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         return point_cloud
 
-    def remove_unlabeled_points(self, point_cloud: PointCloud) -> PointCloud:
+    def _remove_unlabeled_points(self, point_cloud: PointCloud) -> PointCloud:
         """
         Removes points whose classification label is in :code:`self.invalid_class_ids`.
 
@@ -402,7 +409,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         """
 
         if "classification" in point_cloud.columns:
-            filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids)
+            filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids())
             point_cloud = point_cloud[~filter_mask].copy()
         return point_cloud
 
