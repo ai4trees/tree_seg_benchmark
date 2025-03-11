@@ -9,7 +9,7 @@ from typing import List, Optional, Sequence, Tuple, Union
 import numpy as np
 from pointtorch import PointCloud
 from pointtorch.io import download_file
-from skimage.morphology import binary_closing
+from pointtorch.operations.numpy import fit_oriented_bounding_box
 
 from ._dataset import Dataset
 
@@ -106,28 +106,20 @@ class WythamWoodsDataset(Dataset):
         """
 
         xyz = point_cloud.xyz()
-        grid_size = 0.25
-        min_xy = xyz[:, :2].min(axis=0)
-        max_xy = xyz[:, :2].max(axis=0)
-
-        grid_extent = tuple(np.ceil((max_xy - min_xy) / grid_size).astype(np.int32))
-
-        is_labeled = np.zeros(grid_extent, dtype=bool)
 
         is_labeled_mask = point_cloud["classification"] != 3
 
-        grid_indices = np.floor((xyz[:, :2] - min_xy) / grid_size).astype(np.int64)
+        bounding_box, transformation_matrix, _ = fit_oriented_bounding_box(xyz[is_labeled_mask], dim=2)
 
-        unique_grid_indices = np.unique(grid_indices[is_labeled_mask], axis=0)
+        transformed_xyz = np.matmul(transformation_matrix, (xyz).T).T
 
-        is_labeled[unique_grid_indices[:, 0], unique_grid_indices[:, 1]] = True
+        buffer_width_min = np.array([10.0, 10.0], dtype=np.float64)
+        buffer_width_max = np.array([10.0, 25.0], dtype=np.float64)
 
-        closing = binary_closing(is_labeled, footprint=np.ones((int(np.ceil(10 / grid_size)),
-                                                                int(np.ceil(10 / grid_size)))))
-
-        keep_mask = is_labeled_mask
-        # keep unlabeled points within the convex hull of the labeled points
-        keep_mask[~keep_mask] = closing[grid_indices[~is_labeled_mask, 0], grid_indices[~is_labeled_mask, 1]]
+        keep_mask = np.logical_and(
+            transformed_xyz[:, :2] >= bounding_box.min + buffer_width_min,
+            transformed_xyz[:, :2] <= bounding_box.max - buffer_width_max,
+        ).all(axis=-1)
 
         point_cloud = point_cloud[keep_mask].copy()
 
