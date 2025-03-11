@@ -122,8 +122,9 @@ class WythamWoodsDataset(Dataset):
 
         is_labeled[unique_grid_indices[:, 0], unique_grid_indices[:, 1]] = True
 
-        closing = binary_closing(is_labeled, footprint=np.ones((int(np.ceil(10 / grid_size)),
-                                                                int(np.ceil(10 / grid_size)))))
+        closing = binary_closing(
+            is_labeled, footprint=np.ones((int(np.ceil(10 / grid_size)), int(np.ceil(10 / grid_size))))
+        )
 
         keep_mask = is_labeled_mask
         # keep unlabeled points within the convex hull of the labeled points

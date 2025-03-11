@@ -32,7 +32,7 @@ def prepare_datasets(
     output_dir: str,
     voxel_sizes: Optional[List[float]] = None,
     datasets: Optional[List[DatasetID]] = None,
-    subset: Optional[str] = None
+    subset: Optional[str] = None,
 ):
     """
     Downloads and preprocesses the datasets.
