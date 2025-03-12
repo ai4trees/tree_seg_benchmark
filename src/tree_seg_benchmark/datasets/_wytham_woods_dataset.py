@@ -56,7 +56,7 @@ class WythamWoodsDataset(Dataset):
     _files = [
         {
             "ID": "wytham",
-            "Size": 1333175087,
+            "Size": 593553644,
             "Subset": "test",
             "Platform": "TLS",
             "Country": "United Kingdom",

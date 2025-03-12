@@ -330,9 +330,9 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
             point_cloud = read(file_path)
 
-            point_cloud = self._remove_unlabeled_points(point_cloud)
-
             point_cloud = self._initial_preprocessing_steps(point_cloud, file_id)
+
+            point_cloud = self._remove_unlabeled_points(point_cloud)
 
             # drop unnecessary columns
             if self._columns_to_drop is None:

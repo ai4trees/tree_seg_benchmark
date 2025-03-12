@@ -129,7 +129,7 @@ class LautXDataset(Dataset):
     _files = [
         {
             "ID": "p1",
-            "Size": 614785983,
+            "Size": 606467062,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -142,7 +142,7 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p2",
-            "Size": 425473172,
+            "Size": 420726108,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -155,7 +155,7 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p4",
-            "Size": 892938469,
+            "Size": 878703168,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -168,7 +168,7 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p10",
-            "Size": 482333758,
+            "Size": 469377440,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -181,7 +181,7 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p12",
-            "Size": 524256829,
+            "Size": 520734999,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -194,7 +194,7 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p14",
-            "Size": 354723862,
+            "Size": 344775180,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
