@@ -31,11 +31,14 @@ FileInfo = TypedDict(
         "Country": str,
         "Platform": str,
         "Sensor": str,
-        "Structure": str,
-        "Layers": str,
-        "Species": str,
         "Season": str,
         "AcquisitionDate": str,
+        "StandType": str,
+        "DevelopmentStage": str,
+        "Stratification": str,
+        "CrownClosure": str,
+        "CrownClosureRemark": str,
+        "Understorey": str,
     },
 )
 FileMetadata = TypedDict(

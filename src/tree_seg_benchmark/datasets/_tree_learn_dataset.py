@@ -54,11 +54,14 @@ class TreeLearnDataset(Dataset):
             "Country": "Germany",
             "Platform": "PLS",
             "Sensor": "GeoSLAM ZEB Horizon",
-            "Structure": "open",
-            "Layers": "multi",
-            "Species": "deciduous",
             "Season": "leaf-off",
             "AcquisitionDate": "February 2021",
+            "StandType": "deciduous",
+            "DevelopmentStage": "mature stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "-",
+            "Understorey": "moderate",
         }
     ]
 
