@@ -108,7 +108,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
         mask = neighbor_dists <= max_dist
         original_point_indices = np.arange(len(input_point_cloud), dtype=np.int64)[has_instance_label]
         input_point_cloud.loc[mask, "instance_id_prediction"] = input_point_cloud["instance_id_prediction"].to_numpy()[
-            original_point_indices[neighbor_indices[mask]]
+            original_point_indices[neighbor_indices[mask]]  # type: ignore[index]
         ]
         input_point_cloud.to(output_dir_path / file_name)
     finally:
