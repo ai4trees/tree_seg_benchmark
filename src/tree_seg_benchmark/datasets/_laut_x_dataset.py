@@ -141,7 +141,7 @@ class LautXDataset(Dataset):
             "Stratification": "multi-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "p2",
@@ -157,7 +157,7 @@ class LautXDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "p4",
@@ -173,7 +173,7 @@ class LautXDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "p10",
@@ -189,7 +189,7 @@ class LautXDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": "dense"
+            "Understorey": "dense",
         },
         {
             "ID": "p12",
@@ -205,7 +205,7 @@ class LautXDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "dense"
+            "Understorey": "dense",
         },
         {
             "ID": "p14",
@@ -221,7 +221,7 @@ class LautXDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
     ]
 

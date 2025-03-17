@@ -61,7 +61,7 @@ class TreeLearnDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "-",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         }
     ]
 

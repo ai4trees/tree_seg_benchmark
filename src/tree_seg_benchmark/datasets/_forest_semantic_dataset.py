@@ -87,7 +87,7 @@ class ForestSemanticDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "Plot_3",
@@ -106,7 +106,7 @@ class ForestSemanticDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
     ]
 

@@ -69,7 +69,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/burum2_tile_-75_-25",
@@ -85,7 +85,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot56_tile_0_0",
@@ -101,7 +101,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot56_tile_0_-25",
@@ -117,7 +117,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot57_tile_0_0",
@@ -133,7 +133,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot57_tile_0_-25",
@@ -149,7 +149,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot67_tile_0_0",
@@ -165,7 +165,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot67_tile_0_-25",
@@ -181,7 +181,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot70_tile_0_0",
@@ -197,7 +197,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot70_tile_0_-25",
@@ -213,7 +213,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot71_tile_0_0",
@@ -229,7 +229,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot71_tile_0_-25",
@@ -245,7 +245,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot72_tile_0_0",
@@ -261,7 +261,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot72_tile_0_-25",
@@ -277,7 +277,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot73_tile_0_0",
@@ -293,7 +293,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot73_tile_0_-25",
@@ -309,7 +309,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot82_tile_0_0",
@@ -325,7 +325,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot82_tile_0_-25",
@@ -341,7 +341,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot83_tile_0_0",
@@ -357,7 +357,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot83_tile_0_-25",
@@ -373,7 +373,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot84_tile_0_0",
@@ -389,7 +389,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot84_tile_0_-25",
@@ -405,7 +405,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot85_tile_0_0",
@@ -421,7 +421,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot85_tile_0_-25",
@@ -437,7 +437,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot86_tile_0_0",
@@ -453,7 +453,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot86_tile_0_-25",
@@ -469,7 +469,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot89_tile_0_0",
@@ -485,7 +485,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot89_tile_0_-25",
@@ -501,7 +501,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot104_tile_0_0",
@@ -517,7 +517,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot104_tile_0_-25",
@@ -533,7 +533,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot107_tile_0_0",
@@ -549,7 +549,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "train/plot107_tile_0_-25",
@@ -565,7 +565,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/burum2_tile_-100_0",
@@ -581,7 +581,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot56_tile_-25_0",
@@ -597,7 +597,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot57_tile_-25_0",
@@ -613,7 +613,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot67_tile_-25_0",
@@ -629,7 +629,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot70_tile_-25_0",
@@ -645,7 +645,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot71_tile_-25_0",
@@ -661,7 +661,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot72_tile_-25_0",
@@ -677,7 +677,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot73_tile_-25_0",
@@ -693,7 +693,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot82_tile_-25_0",
@@ -709,7 +709,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot83_tile_-25_0",
@@ -725,7 +725,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot84_tile_-25_0",
@@ -741,7 +741,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot85_tile_-25_0",
@@ -757,7 +757,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot86_tile_-25_0",
@@ -773,7 +773,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot89_tile_-25_0",
@@ -789,7 +789,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot104_tile_-25_0",
@@ -805,7 +805,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "val/plot107_tile_-25_0",
@@ -821,7 +821,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/burum2_tile_-100_-25",
@@ -840,7 +840,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot56_tile_-25_-25",
@@ -856,7 +856,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot57_tile_-25_-25",
@@ -872,7 +872,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot67_tile_-25_-25",
@@ -888,7 +888,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "open",
             "CrownClosureRemark": "",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "test/plot70_tile_-25_-25",
@@ -904,7 +904,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot71_tile_-25_-25",
@@ -920,7 +920,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot72_tile_-25_-25",
@@ -936,7 +936,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot73_tile_-25_-25",
@@ -952,7 +952,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "test/plot82_tile_-25_-25",
@@ -968,7 +968,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "test/plot83_tile_-25_-25",
@@ -984,7 +984,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "test/plot84_tile_-25_-25",
@@ -1000,7 +1000,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "test/plot85_tile_-25_-25",
@@ -1016,7 +1016,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "light",
             "CrownClosureRemark": "",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "test/plot86_tile_-25_-25",
@@ -1032,7 +1032,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "test/plot89_tile_-25_-25",
@@ -1048,7 +1048,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "test/plot104_tile_-25_-25",
@@ -1064,7 +1064,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "test/plot107_tile_-25_-25",
@@ -1080,7 +1080,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
     ]
 

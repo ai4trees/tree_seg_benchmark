@@ -77,7 +77,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "CULS/plot_2_annotated",
@@ -93,7 +93,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "CULS/plot_3_annotated",
@@ -109,7 +109,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_1_annotated",
@@ -125,7 +125,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_2_annotated",
@@ -141,7 +141,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_3_annotated",
@@ -157,7 +157,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_4_annotated",
@@ -173,7 +173,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_5_annotated",
@@ -189,7 +189,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_6_annotated",
@@ -205,7 +205,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_7_annotated",
@@ -221,7 +221,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_8_annotated",
@@ -237,7 +237,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_9_annotated",
@@ -253,7 +253,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_10_annotated",
@@ -269,7 +269,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_11_annotated",
@@ -285,7 +285,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_12_annotated",
@@ -301,7 +301,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_13_annotated",
@@ -317,7 +317,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_16_annotated",
@@ -333,7 +333,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_17_annotated",
@@ -349,7 +349,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_18_annotated",
@@ -365,7 +365,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_19_annotated",
@@ -381,7 +381,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_21_annotated",
@@ -397,7 +397,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_22_annotated",
@@ -416,7 +416,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "multi-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "NIBIO/plot_23_annotated",
@@ -432,7 +432,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "sparse"
+            "Understorey": "sparse",
         },
         {
             "ID": "RMIT/train",
@@ -448,7 +448,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "RMIT/test",
@@ -464,7 +464,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "SCION/plot_31_annotated",
@@ -480,7 +480,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "SCION/plot_35_annotated",
@@ -496,7 +496,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "SCION/plot_39_annotated",
@@ -512,7 +512,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "SCION/plot_61_annotated",
@@ -528,7 +528,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "SCION/plot_87_annotated",
@@ -544,7 +544,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "",
             "CrownClosure": "",
             "CrownClosureRemark": "",
-            "Understorey": ""
+            "Understorey": "",
         },
         {
             "ID": "TUWIEN/train",
@@ -560,7 +560,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
         {
             "ID": "TUWIEN/test",
@@ -576,7 +576,7 @@ class ForInstanceDataset(Dataset):
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "moderate"
+            "Understorey": "moderate",
         },
     ]
 
