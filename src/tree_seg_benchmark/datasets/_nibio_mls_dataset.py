@@ -1,4 +1,4 @@
-"""NibioMlsDataset dataset."""
+"""NibioMlsDataset dataset."""  # pylint: disable=too-many-lines
 
 __all__ = ["NibioMlsDataset"]
 
