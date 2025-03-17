@@ -61,11 +61,13 @@ class WythamWoodsDataset(Dataset):
             "Platform": "TLS",
             "Country": "United Kingdom",
             "Sensor": "RIEGL VZ-400",
-            "Structure": "open",
-            "Layers": "multi",
-            "Species": "deciduous",
-            "Season": "leaf-off",
-            "AcquisitionDate": "November 2015 - January 2016",
+            "StandType": "deciduous",
+            "DevelopmentStage": "mature stand",
+            "Stratification": "selection-forest-like",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "",
+            "Understorey": "moderate"
+
         }
     ]
 
