@@ -65,7 +65,7 @@ class ForInstanceDataset(Dataset):
     _files = [
         {
             "ID": "CULS/plot_1_annotated",
-            "Size": 9013458,
+            "Size": 7019577,
             "Subset": "dev",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -78,7 +78,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "CULS/plot_2_annotated",
-            "Size": 22752604,
+            "Size": 14204048,
             "Subset": "test",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -91,7 +91,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "CULS/plot_3_annotated",
-            "Size": 17459824,
+            "Size": 12098116,
             "Subset": "dev",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -104,7 +104,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_1_annotated",
-            "Size": 27751470,
+            "Size": 16066588,
             "Subset": "test",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -117,7 +117,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_2_annotated",
-            "Size": 27690306,
+            "Size": 16638546,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -130,7 +130,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_3_annotated",
-            "Size": 28933354,
+            "Size": 16722603,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -143,7 +143,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_4_annotated",
-            "Size": 31810600,
+            "Size": 16604564,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -156,7 +156,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_5_annotated",
-            "Size": 26489403,
+            "Size": 14075847,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -169,7 +169,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_6_annotated",
-            "Size": 24617569,
+            "Size": 11782311,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -182,7 +182,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_7_annotated",
-            "Size": 26386184,
+            "Size": 12178841,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -195,7 +195,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_8_annotated",
-            "Size": 28183665,
+            "Size": 15494766,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -208,7 +208,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_9_annotated",
-            "Size": 27957961,
+            "Size": 13120904,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -221,7 +221,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_10_annotated",
-            "Size": 20782090,
+            "Size": 11962311,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -234,7 +234,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_11_annotated",
-            "Size": 33649266,
+            "Size": 20283437,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -247,7 +247,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_12_annotated",
-            "Size": 43608205,
+            "Size": 22453468,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -260,7 +260,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_13_annotated",
-            "Size": 35811319,
+            "Size": 16374332,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -273,7 +273,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_16_annotated",
-            "Size": 29183242,
+            "Size": 15326006,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -286,7 +286,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_17_annotated",
-            "Size": 36292965,
+            "Size": 18095834,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -299,7 +299,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_18_annotated",
-            "Size": 35784008,
+            "Size": 16177210,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -312,7 +312,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_19_annotated",
-            "Size": 37066430,
+            "Size": 16234212,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -325,7 +325,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_21_annotated",
-            "Size": 30645642,
+            "Size": 15539653,
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -338,7 +338,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_22_annotated",
-            "Size": 32909794,
+            "Size": 16458156,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -351,7 +351,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "NIBIO/plot_23_annotated",
-            "Size": 32183658,
+            "Size": 16530448,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -364,7 +364,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "RMIT/train",
-            "Size": 7537357,
+            "Size": 6882523,
             "Subset": "dev",
             "Country": "Australia",
             "Platform": "ULS",
@@ -377,7 +377,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "RMIT/test",
-            "Size": 1858234,
+            "Size": 1706740,
             "Subset": "test",
             "Country": "Australia",
             "Platform": "ULS",
@@ -390,7 +390,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "SCION/plot_31_annotated",
-            "Size": 16470766,
+            "Size": 12797587,
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -403,7 +403,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "SCION/plot_35_annotated",
-            "Size": 17844769,
+            "Size": 13423345,
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -416,7 +416,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "SCION/plot_39_annotated",
-            "Size": 10284976,
+            "Size": 8503546,
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -429,7 +429,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "SCION/plot_61_annotated",
-            "Size": 20286074,
+            "Size": 13341951,
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -442,7 +442,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "SCION/plot_87_annotated",
-            "Size": 18614764,
+            "Size": 14462030,
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -455,7 +455,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "TUWIEN/train",
-            "Size": 50978553,
+            "Size": 40011854,
             "Subset": "dev",
             "Country": "Austria",
             "Platform": "ULS",
@@ -468,7 +468,7 @@ class ForInstanceDataset(Dataset):
         },
         {
             "ID": "TUWIEN/test",
-            "Size": 15137808,
+            "Size": 10555851,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "ULS",
@@ -527,6 +527,12 @@ class ForInstanceDataset(Dataset):
                 unprocessed_file_paths.append((file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".las")))
 
         return unprocessed_file_paths
+
+    def invalid_class_ids(self) -> List[int]:
+        """
+        IDs of classes that should be discarded during preprocessing.
+        """
+        return [3]
 
     def terrain_class_id(self):
         """

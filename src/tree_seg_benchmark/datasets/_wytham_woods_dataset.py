@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple, Union
 
+import numpy as np
+from pointtorch import PointCloud
 from pointtorch.io import download_file
+from pointtorch.operations.numpy import fit_oriented_bounding_box
 
 from ._dataset import Dataset
 
@@ -53,7 +56,7 @@ class WythamWoodsDataset(Dataset):
     _files = [
         {
             "ID": "wytham",
-            "Size": 1333175087,
+            "Size": 593553644,
             "Subset": "test",
             "Platform": "TLS",
             "Country": "United Kingdom",
@@ -90,6 +93,37 @@ class WythamWoodsDataset(Dataset):
                 file_path,
                 progress_bar_desc=f"Download {WythamWoodsDataset.name} dataset...",
             )
+
+    def _initial_preprocessing_steps(  # pylint: disable=unused-argument]
+        self, point_cloud: PointCloud, file_id: str
+    ) -> PointCloud:
+        """
+        Removes unlabeled points that are not within the convex hull of the set of labeled points.
+
+        Args:
+            point_cloud: Point cloud to preprocess.
+            file_id: ID / name of the point cloud to preprocess.
+        """
+
+        xyz = point_cloud.xyz()
+
+        is_labeled_mask = point_cloud["classification"] != 3
+
+        bounding_box, transformation_matrix, _ = fit_oriented_bounding_box(xyz[is_labeled_mask], dim=2)
+
+        transformed_xyz = np.matmul(transformation_matrix, (xyz).T).T
+
+        buffer_width_min = np.array([10.0, 10.0], dtype=np.float64)
+        buffer_width_max = np.array([10.0, 25.0], dtype=np.float64)
+
+        keep_mask = np.logical_and(
+            transformed_xyz[:, :2] >= bounding_box.min + buffer_width_min,
+            transformed_xyz[:, :2] <= bounding_box.max - buffer_width_max,
+        ).all(axis=-1)
+
+        point_cloud = point_cloud[keep_mask].copy()
+
+        return point_cloud
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
