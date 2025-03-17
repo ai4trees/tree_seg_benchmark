@@ -11,6 +11,7 @@ import uuid
 import fire
 import numpy as np
 from pointtorch import read
+from scipy.spatial import KDTree
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
@@ -54,9 +55,12 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
             point_cloud["gps_time"] = 0
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         point_cloud.to(point_cloud_path)
-        del point_cloud
 
-        import_command = ["rayimport", str(Path(point_cloud_path).resolve()), "0,0,0"]
+        if "intensity" in point_cloud.columns:
+            import_command = ["rayimport", str(Path(point_cloud_path).resolve()), "0,0,0"]
+        else:
+            import_command = ["rayimport", str(Path(point_cloud_path).resolve()), "0,0,0", "--max_intensity", "0"]
+        del point_cloud
 
         imported_point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".ply")
 
@@ -97,6 +101,15 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
             predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx
         input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
+        has_instance_label = input_point_cloud["instance_id_prediction"] != 0
+        kd_tree = KDTree(input_point_cloud.xyz()[has_instance_label])
+        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+        max_dist = 0.1
+        mask = neighbor_dists <= max_dist
+        original_point_indices = np.arange(len(input_point_cloud), dtype=np.int64)[has_instance_label]
+        input_point_cloud.loc[mask, "instance_id_prediction"] = input_point_cloud["instance_id_prediction"].to_numpy()[
+            original_point_indices[neighbor_indices[mask]]
+        ]
         input_point_cloud.to(output_dir_path / file_name)
     finally:
         shutil.rmtree(tmp_dir_path)
