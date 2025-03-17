@@ -1,0 +1,91 @@
+FROM ubuntu:22.04
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV R_VERSION=4.3.2
+ENV PYTHON_VERSION=3.12.9
+
+RUN apt-get update && apt-get install -y \
+    dirmngr \
+    gfortran \
+    git \
+    g++ \
+    libcurl4-openssl-dev \
+    libbz2-dev \
+    libcairo2-dev \
+    libffi-dev \
+    libfontconfig1-dev \
+    libfreetype6-dev \
+    libfribidi-dev \
+    libgdal-dev \
+    libgsl-dev \
+    libharfbuzz-dev \
+    libjpeg-dev \
+    liblzma-dev \
+    libpng-dev \
+    libreadline-dev \
+    libssl-dev \
+    libtiff5-dev \
+    libudunits2-dev \
+    libxml2-dev \
+    libxt-dev \
+    make \
+    software-properties-common \
+    tzdata \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+############################ Install R #####################################
+
+RUN wget -c https://cran.r-project.org/src/base/R-4/R-${R_VERSION}.tar.gz \
+    && tar -xf R-${R_VERSION}.tar.gz \
+    && cd R-${R_VERSION} \
+    && ./configure --with-x=no \
+    && make -j$(nproc) \
+    && make install \
+    && cd .. \
+    && rm -rf R-${R_VERSION} R-${R_VERSION}.tar.gz
+ 
+########################## Install TreeX ###################################
+
+RUN echo "options(repos=c(CRAN='https://cran.rstudio.com/'))" >> /root/.Rprofile && \
+    echo "options(bitmapType='cairo')" >> /root/.Rprofile
+RUN git clone https://github.com/anditockner/treeX.git
+
+RUN R -e "install.packages(c('devtools', 'cairo'), dependencies = TRUE)"
+RUN Rscript ./treeX/_install_for_treeX.R
+
+RUN R -e "install.packages('treeX', repos = NULL, type='source')" && R -e "library('treeX')"
+
+########################### Python installation ############################
+
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
+
+###### Create Virtual Environment With Dependencies of Utility Scripts ######
+
+ENV VIRTUAL_ENV=/workspace/venv_utils
+RUN python3.12 -m venv $VIRTUAL_ENV
+
+# by adding the venv to the search path, we avoid activating it in each command
+# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+########################## Install Python packages ###########################
+
+COPY ../setup/tree_x_r/ .
+COPY . /workspace/tree_seg_benchmark
+
+RUN python -m pip install \
+    torch==2.5.1 \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark && \
+    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html
