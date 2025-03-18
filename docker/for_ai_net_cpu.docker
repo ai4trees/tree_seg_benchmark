@@ -97,7 +97,7 @@ RUN . /workspace/venv_for_ai_net/bin/activate && \
 ######################### ForAINet installation ############################
 
 RUN git clone https://github.com/josafatburmeister/ForAINet.git --branch fix/pipeline
-RUN wget -O PointGroup-PAPER.pt https://www.dropbox.com/scl/fi/mv4nxe60cco86fd2u9f3z/PointGroup-PAPER.pt?rlkey=ua6093kehk0youpo8g3a6g0nm&dl=1 
+RUN wget -O PointGroup-PAPER.pt "https://www.dropbox.com/scl/fi/mv4nxe60cco86fd2u9f3z/PointGroup-PAPER.pt?rlkey=ua6093kehk0youpo8g3a6g0nm&dl=1"
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
