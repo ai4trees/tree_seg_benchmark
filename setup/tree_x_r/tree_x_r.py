@@ -52,6 +52,8 @@ def segment_point_cloud(
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
         del point_cloud
 
@@ -108,7 +110,9 @@ def segment_point_cloud(
         )
 
         tree_point_cloud = read(crowns_output_path)
+        tree_point_cloud[["x", "y", "z"]] = tree_point_cloud.xyz() + offset
         non_tree_point_cloud = read(blanks_output_path)
+        non_tree_point_cloud[["x", "y", "z"]] = non_tree_point_cloud.xyz() + offset
 
         instance_ids = np.zeros(len(tree_point_cloud) + len(non_tree_point_cloud), dtype=np.uint32)
 
@@ -126,7 +130,7 @@ def segment_point_cloud(
         )
         sorting_indices_original = np.lexsort((input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"]))
 
-        input_point_cloud["instance_id_predicted"] = instance_ids[sorting_indices_predicted][
+        input_point_cloud["instance_id_prediction"] = instance_ids[sorting_indices_predicted][
             np.argsort(sorting_indices_original)
         ]
 

@@ -68,6 +68,8 @@ def segment_point_cloud(
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
         del point_cloud
 
@@ -122,7 +124,7 @@ def segment_point_cloud(
         input_point_cloud = read(input_file)
         predicted_point_cloud = read(output_file_path)
 
-        kd_tree = KDTree(predicted_point_cloud.xyz())
+        kd_tree = KDTree(predicted_point_cloud.xyz() + offset)
         _, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
 
         input_point_cloud["instance_id_prediction"] = predicted_point_cloud["instance_nr"].to_numpy()[neighbor_indices]

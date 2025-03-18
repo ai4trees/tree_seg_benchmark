@@ -63,6 +63,8 @@ def segment_point_cloud(
         if "intensity" in point_cloud.columns:
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
         del point_cloud
 

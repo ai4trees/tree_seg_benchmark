@@ -54,6 +54,8 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
         if "gps_time" not in point_cloud.columns:
             point_cloud["gps_time"] = 0
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
 
         if "intensity" in point_cloud.columns:
