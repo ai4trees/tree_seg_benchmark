@@ -27,7 +27,7 @@ ENV PYTHON_VERSION=3.9.21
 RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
     tar -zxvf Python-$PYTHON_VERSION.tgz && \
     cd Python-$PYTHON_VERSION && \
-    ./configure --enable-optimizations && make && make install --no-cache-dir && \
+    ./configure --enable-optimizations && make && make install && \
     cd .. && \
     rm Python-$PYTHON_VERSION.tgz && \
     rm -r Python-$PYTHON_VERSION
