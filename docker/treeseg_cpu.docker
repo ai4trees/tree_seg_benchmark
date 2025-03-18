@@ -1,0 +1,49 @@
+FROM ubuntu:22.04
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
+
+RUN apt-get update && apt-get install -y cmake git libarmadillo-dev libpcl-dev wget
+
+RUN git clone https://github.com/josafatburmeister/treeseg --branch fix/empty_dtm_cells && \
+    cd ./treeseg && \
+    mkdir ./build && \
+    cd ./build && \
+    cmake .. && \
+    make
+
+ENV PATH="/workspace/treeseg/build:$PATH"
+
+########################### Python installation ############################
+
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
+
+###### Create Virtual Environment With Dependencies of Utility Scripts ######
+
+ENV VIRTUAL_ENV=/workspace/venv_utils
+RUN python3.11 -m venv $VIRTUAL_ENV
+
+# by adding the venv to the search path, we avoid activating it in each command
+# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+########################## Install Python packages ###########################
+
+COPY ../setup/treeseg/ .
+COPY . /workspace/tree_seg_benchmark
+
+RUN python -m pip install --no-cache-dir \
+    torch==2.5.1 \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark && \
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html

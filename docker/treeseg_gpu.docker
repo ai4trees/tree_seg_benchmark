@@ -3,6 +3,7 @@ FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
 WORKDIR /workspace
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
 
 RUN apt-get update && apt-get install -y cmake git libarmadillo-dev libpcl-dev wget
 
@@ -17,9 +18,14 @@ ENV PATH="/workspace/treeseg/build:$PATH"
 
 ########################### Python installation ############################
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3.11-dev python3.11-distutils python3.11-venv
-RUN wget https://bootstrap.pypa.io/get-pip.py -O get-pip.py
-RUN python3.11 get-pip.py && python3.11 -m pip install --upgrade pip
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
@@ -35,9 +41,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 COPY ../setup/treeseg/ .
 COPY . /workspace/tree_seg_benchmark
 
-RUN python -m pip install \
+RUN python -m pip install --no-cache-dir \
     torch==2.5.1 \
     git+https://github.com/ai4trees/pointtorch.git \
     git+https://github.com/ai4trees/pointtree.git \
     && python -m pip install -e ./tree_seg_benchmark && \
-    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
