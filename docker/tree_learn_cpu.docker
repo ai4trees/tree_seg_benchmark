@@ -59,7 +59,7 @@ RUN . /workspace/venv_tree_learn/bin/activate && python -m pip install \
     torch==2.5.1 \
     tqdm==4.65.0
 
-RUN git clone https://github.com/josafatburmeister/TreeLearn.git --branch fix/label_propagation && \
+RUN git clone https://github.com/ecker-lab/TreeLearn.git && \
     . /workspace/venv_tree_learn/bin/activate && python -m pip install -e TreeLearn
 RUN mkdir checkpoints && wget https://data.goettingen-research-online.de/api/access/datafile/:persistentId?persistentId=doi:10.25625/VPMPID/1JMEQV -O "/workspace/checkpoints/model_weights.pth"
 
@@ -77,9 +77,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 COPY ../setup/tree_learn/ .
 COPY . /workspace/tree_seg_benchmark
 
-RUN python -m pip install \
+RUN python -m pip install --no-cache-dir \
     torch==2.5.1 \
     git+https://github.com/ai4trees/pointtorch.git \
     git+https://github.com/ai4trees/pointtree.git \
     && python -m pip install -e ./tree_seg_benchmark && \
-    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html

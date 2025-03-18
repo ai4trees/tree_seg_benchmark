@@ -83,9 +83,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 COPY ../setup/tree_x_r/ .
 COPY . /workspace/tree_seg_benchmark
 
-RUN python -m pip install \
+RUN python -m pip install --no-cache-dir \
     torch==2.5.1 \
     git+https://github.com/ai4trees/pointtorch.git \
     git+https://github.com/ai4trees/pointtree.git \
     && python -m pip install -e ./tree_seg_benchmark && \
-    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
