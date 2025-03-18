@@ -1,6 +1,7 @@
-FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
 
 # Set LC_ALL and unset LANGUAGE
 ENV LC_ALL=C
@@ -13,11 +14,15 @@ RUN apt-get update && apt-get upgrade -y && \
     build-essential \
     cmake \
     clang-tidy \
+    libbz2-dev \
     libeigen3-dev \
+    libffi-dev \
     libproj-dev \
     libgeotiff-dev \
     libgtest-dev \
     libboost-all-dev \
+    liblzma-dev \
+    libssl-dev \
     wget && \
     rm -rf /var/lib/apt/lists/*
     
@@ -113,14 +118,19 @@ WORKDIR /workspace
 
 ########################### Python installation ############################
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3.11-dev python3.11-venv
-RUN wget https://bootstrap.pypa.io/get-pip.py -O get-pip.py
-RUN python3.11 get-pip.py && python3.11 -m pip install --upgrade pip
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
 ENV VIRTUAL_ENV=/workspace/venv_utils
-RUN python3.11 -m venv $VIRTUAL_ENV
+RUN python3.12 -m venv $VIRTUAL_ENV
 
 # by adding the venv to the search path, we avoid activating it in each command
 # see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
@@ -131,9 +141,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 COPY ../setup/raycloudtools/ .
 COPY . /workspace/tree_seg_benchmark
 
-RUN python -m pip install \
+RUN . /workspace/venv_utils/bin/activate && python -m pip install --no-cache-dir \
     torch==2.5.1 \
     git+https://github.com/ai4trees/pointtorch.git \
     git+https://github.com/ai4trees/pointtree.git \
     && python -m pip install -e ./tree_seg_benchmark && \
-    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html

@@ -16,7 +16,7 @@ import yaml
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def run_tree_learn(
+def segment_point_cloud(
     input_file: str, output_dir: str, source_dir: str = "TreeLearn", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -47,20 +47,30 @@ def run_tree_learn(
             shutil.rmtree(tmp_dir_path)
         tmp_dir_path.mkdir(exist_ok=True, parents=True)
 
+        file_name = Path(input_file).name
+        file_stem = Path(input_file).stem
+
         # the script expects the pipeline file to be in the same directory
         config_path = Path(__file__).parent / "pipeline.yaml"
         config_target_path = tmp_dir_path / "pipeline.yaml"
 
         shutil.copyfile(config_path, config_target_path)
 
-        input_tmp_file = tmp_dir_path / Path(input_file).name
-        shutil.copyfile(input_file, input_tmp_file)
+        point_cloud_path = tmp_dir_path / Path(input_file).name
 
-        print("input_tmp_file", input_tmp_file)
+        point_cloud = read(input_file)
+        columns_to_keep = ["x", "y", "z"]
+        if "intensity" in point_cloud.columns:
+            columns_to_keep.append("intensity")
+        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
+        point_cloud.to(point_cloud_path)
+        del point_cloud
 
         with open(config_target_path, "r") as file:
             config = yaml.safe_load(file)
-            config["forest_path"] = str(Path(input_tmp_file).resolve())
+            config["forest_path"] = str(point_cloud_path.resolve())
             config["save_cfg"]["results_dir"] = str(Path(tmp_dir_path).resolve())
         with open(config_target_path, "w") as file:
             yaml.dump(config, file)
@@ -81,9 +91,6 @@ def run_tree_learn(
         with profiler:
             subprocess.run(command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False)
 
-        file_name = Path(input_file).name
-        file_stem = Path(input_file).stem
-
         output_file_path = tmp_dir_path / "full_forest" / file_name
 
         input_point_cloud = read(input_file)
@@ -103,4 +110,4 @@ def run_tree_learn(
 
 
 if __name__ == "__main__":
-    fire.Fire(run_tree_learn)
+    fire.Fire(segment_point_cloud)

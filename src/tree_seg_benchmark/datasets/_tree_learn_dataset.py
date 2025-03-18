@@ -49,16 +49,19 @@ class TreeLearnDataset(Dataset):
     _files = [
         {
             "ID": "L1W",
-            "Size": 273288908,
+            "Size": 212470458,
             "Subset": "test",
             "Country": "Germany",
             "Platform": "PLS",
             "Sensor": "GeoSLAM ZEB Horizon",
-            "Structure": "open",
-            "Layers": "multi",
-            "Species": "deciduous",
             "Season": "leaf-off",
             "AcquisitionDate": "February 2021",
+            "StandType": "deciduous",
+            "DevelopmentStage": "mature stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "-",
+            "Understorey": "moderate",
         }
     ]
 
@@ -95,6 +98,12 @@ class TreeLearnDataset(Dataset):
         """
 
         return [(file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")) for file in TreeLearnDataset._files]
+
+    def invalid_class_ids(self) -> List[int]:
+        """
+        IDs of classes that should be discarded during preprocessing.
+        """
+        return [3]
 
     def terrain_class_id(self):
         """
