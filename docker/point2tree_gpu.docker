@@ -54,7 +54,7 @@ RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
     cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) && make install && \
     cd ../.. && rm -r PDAL
 
-RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --upgrade \
+RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cache-dir \
     geopandas==1.0.1 \
     ipython==8.32.0 \
     joblib==1.4.2 \
@@ -77,7 +77,7 @@ RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --upgrade
     tqdm==4.67.1 \
     wheel==0.45.1
 
-RUN . /workspace/venv_point2tree/bin/activate && python -m pip install \
+RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cache-dir \
     pyg_lib \
     torch_scatter \
     torch_sparse \
@@ -101,9 +101,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 COPY ../setup/point2tree/ .
 COPY . /workspace/tree_seg_benchmark
 
-RUN python -m pip install \
+RUN python -m pip install --no-cache-dir \
     torch==2.5.1 \
     git+https://github.com/ai4trees/pointtorch.git \
     git+https://github.com/ai4trees/pointtree.git \
     && python -m pip install -e ./tree_seg_benchmark && \
-    python -m pip install torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
