@@ -7,11 +7,13 @@ ENV PYTHON_VERSION=3.12.9
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
+    g++ \
     libbz2-dev \
     libffi-dev \
     libgdal-dev \
     libglib2.0-0 \
     liblzma-dev \
+    libpdal-dev \
     libsm6 \
     libsndfile1 \
     libxext6 \

@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgdal-dev \
     libglib2.0-0 \
     liblzma-dev \
+    libpdal-dev \
     libsm6 \
     libsndfile1 \
     libxext6 \
@@ -55,7 +56,7 @@ RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
     cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) && make install && \
     cd ../.. && rm -r PDAL
 
-RUN . /workspace/venv_point2tree/bin/activate && python -m pip install  --no-cache-dir \
+RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cache-dir \
     geopandas==1.0.1 \
     ipython==8.32.0 \
     joblib==1.4.2 \
