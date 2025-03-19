@@ -6,6 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     git \
     g++ \
     libbz2-dev \
@@ -13,7 +14,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgdal-dev \
     libglib2.0-0 \
     liblzma-dev \
-    libpdal-dev \
     libsm6 \
     libsndfile1 \
     libxext6 \
@@ -53,7 +53,7 @@ RUN python3.12 -m venv $VIRTUAL_ENV
 
 RUN git clone --branch 2.6.0 https://github.com/PDAL/PDAL.git && \
     cd PDAL && mkdir build && cd build && \
-    cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) && make install && \
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && make -j$(nproc) && make install && \
     cd ../.. && rm -r PDAL
 
 RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cache-dir \
