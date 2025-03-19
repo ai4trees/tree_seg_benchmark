@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from typing import List, Literal, Optional, Sequence, TypedDict, Tuple, Union
 
+import numpy as np
+from pointtorch import PointCloud
 from pointtorch.io import download_file, unzip
 
 from ._dataset import Dataset
@@ -1132,6 +1134,33 @@ class NibioMlsDataset(Dataset):
 
             if uppercase_file_path.exists() and not lowercase_file_path.exists():
                 os.rename(uppercase_file_path, lowercase_file_path)
+
+    def _initial_preprocessing_steps(  # pylint: disable=unused-argument]
+        self, point_cloud: PointCloud, file_id: str
+    ) -> PointCloud:
+        """
+        Removes tree instances with too few points.
+
+        Args:
+            point_cloud: Point cloud to preprocess.
+            file_id: ID / name of the point cloud to preprocess.
+        """
+
+        instance_ids = point_cloud["treeID"]
+
+        keep_mask = np.ones(len(point_cloud), dtype=bool)
+        min_points_per_instance = 5000
+
+        for instance_id in np.unique(instance_ids):
+            if instance_id != self._invalid_instance_id:
+                continue
+            instance_mask = instance_ids == instance_id
+            if instance_mask.sum() <= min_points_per_instance:
+                keep_mask[instance_mask] = False
+        
+        point_cloud = point_cloud[keep_mask].copy()
+
+        return point_cloud
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
