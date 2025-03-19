@@ -16,7 +16,8 @@ from scipy.spatial import KDTree
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None) -> None:
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
+        input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None) -> None:
     """
     Script to process point cloud files with RayCloudTools.
 
@@ -27,7 +28,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
