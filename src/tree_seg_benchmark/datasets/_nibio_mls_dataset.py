@@ -1157,8 +1157,8 @@ class NibioMlsDataset(Dataset):
             instance_mask = instance_ids == instance_id
             if instance_mask.sum() <= min_points_per_instance:
                 keep_mask[instance_mask] = False
-        
-        point_cloud = point_cloud[keep_mask].copy()
+
+        point_cloud = point_cloud[keep_mask].copy()  #type: ignore[assignment]
 
         return point_cloud
 
