@@ -1,11 +1,15 @@
 """Script for computing the evaluation metrics for each dataset and algorithm."""
 
-import numpy as np
-import pandas as pd
 from pathlib import Path
-from typing import List, Literal, Optional, Union
+from typing import List, Literal, Optional, Union, cast
 
 import fire
+import numpy as np
+import pandas as pd
+from pointtorch import read
+from pointtorch.operations.numpy import make_labels_consecutive
+from pointtree.evaluation import evaluate_instance_segmentation
+
 from tree_seg_benchmark.datasets import (
     ForInstanceDataset,
     ForestSemanticDataset,
@@ -14,9 +18,6 @@ from tree_seg_benchmark.datasets import (
     TreeLearnDataset,
     WythamWoodsDataset,
 )
-from pointtorch import read
-from pointtorch.operations.numpy import make_labels_consecutive
-from pointtree.evaluation import evaluate_instance_segmentation
 
 
 def compute_total_metrics(
@@ -24,6 +25,10 @@ def compute_total_metrics(
     metrics_per_file: Optional[pd.DataFrame] = None,
     metrics_per_file_per_instance: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
+    """
+    Computes the total per-group metrics, aggregating the results of all files.
+    """
+
     if metrics_per_file is None and metrics_per_file_per_instance is None:
         raise ValueError("Either metrics_per_file and metrics_per_file_per_instance must not be None.")
 
@@ -35,6 +40,7 @@ def compute_total_metrics(
         total_metrics["Algorithm"] = metrics_per_file["Algorithm"].unique()[0]
         total_metrics[group_by] = metrics_per_file[group_by].unique()[0]
     else:
+        metrics_per_file_per_instance = cast(pd.DataFrame, metrics_per_file_per_instance)
         assert len(metrics_per_file_per_instance["Algorithm"].unique()) == 1
         assert len(metrics_per_file_per_instance[group_by].unique()) == 1
 
@@ -81,7 +87,7 @@ def compute_total_metrics(
     return pd.DataFrame([total_metrics])
 
 
-def compute_metrics(
+def compute_metrics(  # pylint: disable=too-many-locals,too-many-statements,too-many-branches
     instance_segmentation_folder: str,
     dataset_folder: str,
     output_folder: str,
@@ -92,7 +98,7 @@ def compute_metrics(
         "Platform",
         "Season",
         "StandType",
-        "StandDevelopment",
+        "DevelopmentStage",
         "Stratification",
         "CrownClosure",
         "Understorey",
@@ -101,6 +107,8 @@ def compute_metrics(
     detection_metrics_matching_method: Union[str, List[str]] = "panoptic_segmentation",
     segmentation_metrics_matching_method: Union[str, List[str]] = "for_ai_net_coverage",
 ) -> None:
+    """Computes the evaluation metrics for each dataset and algorithm."""
+
     algorithms = [
         ("raycloudtools", "RayCloudTools"),
         ("tree_learn", "TreeLearn"),
@@ -110,28 +118,61 @@ def compute_metrics(
         ("tree_x_r", "treeX (R)"),
         ("treeseg", "treeseg"),
     ]
+    for_instance_subset: Literal["dev", "test", None] = None
+    if subset == "test":
+        for_instance_subset = "test"
+    elif subset is not None:
+        for_instance_subset = "dev"
+
+    nibio_mls_subset: Literal["train", "val", "test", None] = None
+    if subset in ["train", "val", "test"]:
+        nibio_mls_subset = subset  # type: ignore[assignment]
+    elif subset is not None:
+        nibio_mls_subset = "val"
+
     datasets = [
-        ForInstanceDataset(dataset_folder, subset=subset),
+        ForInstanceDataset(dataset_folder, subset=for_instance_subset),
         ForestSemanticDataset(dataset_folder),
         LautXDataset(dataset_folder),
-        NibioMlsDataset(dataset_folder, subset=subset),
+        NibioMlsDataset(dataset_folder, subset=nibio_mls_subset),
         TreeLearnDataset(dataset_folder),
         WythamWoodsDataset(dataset_folder),
     ]
 
-    evaluation_voxel_sizes = [None]
+    evaluation_voxel_sizes: List[Optional[float]] = [None]
     if voxel_sizes is not None:
         if isinstance(voxel_sizes, float):
             evaluation_voxel_sizes.append(voxel_sizes)
         else:
             evaluation_voxel_sizes.extend(voxel_sizes)
 
+    groupings: List[
+        Literal[
+            "Dataset",
+            "Platform",
+            "Season",
+            "StandType",
+            "DevelopmentStage",
+            "Stratification",
+            "CrownClosure",
+            "Understorey",
+        ]
+    ]
     if group_by == "All":
-        groupings = ["Dataset", "Platform", "Season", "StandType", "Stratification", "CrownClosure", "Understorey"]
+        groupings = [
+            "Dataset",
+            "Platform",
+            "Season",
+            "StandType",
+            "DevelopmentStage",
+            "Stratification",
+            "CrownClosure",
+            "Understorey",
+        ]
     else:
         groupings = [group_by]
 
-    for group_by in groupings:
+    for group_by in groupings:  # pylint: disable=redefined-argument-from-local,too-many-nested-blocks
         groups = []
 
         if group_by == "Dataset":
@@ -142,7 +183,7 @@ def compute_metrics(
             groups = ["leaf-on", "leaf-off"]
         elif group_by == "StandType":
             groups = ["coniferous", "deciduous", "mixed", "coniferous-dominated", "decidous-dominated"]
-        elif group_by == "StandDevelopment":
+        elif group_by == "DevelopmentStage":
             groups = ["pole stand", "timber stand", "mature stand"]
         elif group_by == "Stratification":
             groups = ["single-layered", "multi-layered", "selection-forest-like"]
@@ -209,12 +250,18 @@ def compute_metrics(
 
                             target_instance_ids = point_cloud["instance_id"].to_numpy().astype(np.int64)
                             target_instance_ids[target_instance_ids == invalid_instance_id] = -1
-                            target_instance_ids = make_labels_consecutive(target_instance_ids, ignore_id=-1)
+                            target_instance_ids = make_labels_consecutive(
+                                target_instance_ids, ignore_id=-1  # type: ignore[assignment]
+                            )
 
                             predicted_instance_ids = point_cloud["instance_id_prediction"].to_numpy().astype(np.int64)
                             predicted_instance_ids[predicted_instance_ids == invalid_instance_id] = -1
-                            predicted_instance_ids = make_labels_consecutive(predicted_instance_ids, ignore_id=-1)
+                            predicted_instance_ids = make_labels_consecutive(
+                                predicted_instance_ids, ignore_id=-1  # type: ignore[assignment]
+                            )
 
+                            detection_matching = detection_metrics_matching_method
+                            seg_matching = segmentation_metrics_matching_method
                             (
                                 metrics_i,
                                 segmentation_metrics_per_instance,
@@ -226,8 +273,8 @@ def compute_metrics(
                                 point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
-                                detection_metrics_matching_method=detection_metrics_matching_method,
-                                segmentation_metrics_matching_method=segmentation_metrics_matching_method,
+                                detection_metrics_matching_method=detection_matching,  # type: ignore[arg-type]
+                                segmentation_metrics_matching_method=seg_matching,  # type: ignore[arg-type]
                                 invalid_instance_id=-1,
                                 min_precision_fp=-1,
                                 num_partitions=10,
@@ -288,14 +335,14 @@ def compute_metrics(
                             )
                             metrics_per_partition_i.append(total_metrics)
 
-            for partition, metrics_i in [
+            for partition, metrics_j in [
                 (None, metrics),
                 ("xy", metrics_per_xy_partition),
                 ("z", metrics_per_z_partition),
             ]:
 
-                if len(metrics_i) > 0:
-                    metrics_df = pd.concat(metrics_i)
+                if len(metrics_j) > 0:
+                    metrics_df = pd.concat(metrics_j)
                     ordered_columns = ["Algorithm", group_by, "File"]
                     for column in metrics_df.columns:
                         if column not in ordered_columns:
