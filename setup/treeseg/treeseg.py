@@ -158,7 +158,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
         for idx, file_path in enumerate(output_files):
             predicted_point_cloud = read(tmp_dir_path / file_path)
             neighbor_dists, neighbor_indices = kdtree.query(predicted_point_cloud.xyz() + offset, k=1)
-            neighbor_indices = neighbor_indices[neighbor_dists <= 0.001]
+            neighbor_indices = neighbor_indices[neighbor_dists <= 0.001]  # type: ignore[index]
             predicted_instance_ids[neighbor_indices] = idx + 1
         input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
