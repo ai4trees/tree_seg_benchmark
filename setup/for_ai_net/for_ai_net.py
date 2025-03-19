@@ -116,7 +116,7 @@ def segment_point_cloud(
         input_point_cloud = read(input_file)
 
         kd_tree = KDTree(output_point_cloud_instance_seg.xyz())
-        _, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+        _, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1, workers=-1)
 
         input_point_cloud["classification_prediction"] = output_point_cloud_sem_seg["preds"].to_numpy()[
             neighbor_indices
