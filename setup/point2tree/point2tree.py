@@ -26,7 +26,7 @@ def segment_point_cloud(
     Args:
         input_file: Path of the point cloud file to process.
         output_dir: Path of the directory in which to store the processing results.
-        source_dir: Path of the directory containing the TreeLearn source code.
+        source_dir: Path of the directory containing the Point2Tree source code.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
