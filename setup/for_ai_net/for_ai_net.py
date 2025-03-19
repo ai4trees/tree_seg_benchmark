@@ -18,7 +18,7 @@ from scipy.spatial import KDTree
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str, output_dir: str, source_dir: str = "ForAINet", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -31,7 +31,7 @@ def segment_point_cloud(
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
@@ -80,14 +80,14 @@ def segment_point_cloud(
 
         torch.save(checkpoint, tmp_input_dir_path / "PointGroup-PAPER.pt")
 
-        with open(eval_config_path, "r") as file:
+        with open(eval_config_path, "r", encoding="utf-8") as file:
             config = yaml.safe_load(file)
             config["checkpoint_dir"] = str(tmp_input_dir_path.resolve())  # "/workspace"
             config["data"]["fold"] = [str(point_cloud_path.resolve())]
             config["hydra"]["run"]["dir"] = str(tmp_output_dir_path.resolve())
 
         eval_config_path = tmp_input_dir_path / "eval.yaml"
-        with open(eval_config_path, "w") as file:
+        with open(eval_config_path, "w", encoding="utf-8") as file:
             yaml.dump(config, file)
 
         command = [
@@ -106,8 +106,8 @@ def segment_point_cloud(
         with profiler:
             subprocess.run(command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False, env=env)
 
-        instance_segmentation_path = tmp_output_dir_path / f"Instance_Results_forEval_0.ply"
-        semantic_segmentation_path = tmp_output_dir_path / f"Semantic_results_forEval_0.ply"
+        instance_segmentation_path = tmp_output_dir_path / "Instance_Results_forEval_0.ply"
+        semantic_segmentation_path = tmp_output_dir_path / "Semantic_results_forEval_0.ply"
 
         output_point_cloud_instance_seg = read(instance_segmentation_path)
         output_point_cloud_instance_seg[["x", "y", "z"]] = output_point_cloud_instance_seg.xyz() + offset

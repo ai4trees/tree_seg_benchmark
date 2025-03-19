@@ -16,8 +16,6 @@ from tree_seg_benchmark.datasets import (
     WythamWoodsDataset,
 )
 
-import logging
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s:%(levelname)s: %(message)s",
@@ -78,9 +76,9 @@ def prepare_datasets(
         dataset.prepare()
         file_paths.extend([str(file_path.relative_to(output_dir)) for _, file_path in dataset.files()])
 
-    with open(Path(output_dir) / "input_files.txt", "w") as file:
+    with open(Path(output_dir) / "input_files.txt", "w", encoding="utf-8") as file:
         for file_path in file_paths:
-            file.write("%s\n" % file_path)
+            file.write(f"{file_path}\n")
 
 
 if __name__ == "__main__":

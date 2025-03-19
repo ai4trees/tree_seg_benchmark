@@ -16,7 +16,7 @@ from pointtorch import read
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str, output_dir: str, source_dir: str = "treeX", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -30,7 +30,7 @@ def segment_point_cloud(
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
@@ -78,7 +78,7 @@ def segment_point_cloud(
         with profiler:
             subprocess.run(command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False)
 
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = f.read()
         search_result = re.search(r"exportSlice.lowerLimit\s*=\s*(\d+[.\d]*)\s", config)
         lower_limit = float(search_result.group(1)) * 100 if search_result is not None else 100

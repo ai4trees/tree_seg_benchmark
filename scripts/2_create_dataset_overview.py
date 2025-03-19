@@ -16,8 +16,6 @@ from tree_seg_benchmark.datasets import (
     WythamWoodsDataset,
 )
 
-import logging
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s:%(levelname)s: %(message)s",
@@ -29,6 +27,7 @@ DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "Tree
 
 
 def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]] = None):
+    """Creates tables containing an overview of the dataset characteristics."""
 
     if datasets is not None:
         if isinstance(datasets, str):
@@ -60,8 +59,8 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
         for file_info in dataset.metadata():
             logging.info("Process %s / % s", file_info["File"], dataset_name)
 
-            file_info["Dataset"] = file_info.replace("_", "\_")  # type: ignore[typeddict-unknown-key]
-            file_info["File"] = file_info["File"].replace("_", "\_")
+            file_info["Dataset"] = file_info.replace("_", r"\_")  # type: ignore[typeddict-unknown-key]
+            file_info["File"] = file_info["File"].replace("_", r"\_")
 
             file_infos.append(file_info)
 
@@ -72,11 +71,15 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
         "File",
         "Platform",
         "Sensor",
-        "Structure",
-        "Layers",
-        "Species",
         "Season",
         "AcquisitionDate",
+        "Season",
+        "StandType",
+        "DevelopmentStage",
+        "Stratification",
+        "CrownClosure",
+        "CrownClosureRemark",
+        "Understorey",
         "NumPoints",
         "PointDensity",
         "PointSpacingMean",

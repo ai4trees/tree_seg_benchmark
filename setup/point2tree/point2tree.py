@@ -10,7 +10,6 @@ from typing import ContextManager, Optional
 import uuid
 
 import fire
-import numpy as np
 from pointtorch import read
 from scipy.spatial import KDTree
 import yaml
@@ -18,7 +17,7 @@ import yaml
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str, output_dir: str, source_dir: str = "Point2tree", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -31,7 +30,7 @@ def segment_point_cloud(
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
@@ -75,28 +74,28 @@ def segment_point_cloud(
 
         shutil.copy(config_path, config_target_path)
 
-        with open(config_target_path, "r") as file:
+        with open(config_target_path, "r", encoding="utf-8") as file:
             config = yaml.safe_load(file)
             config["general"]["input_folder"] = str(semantic_segmentation_dir_path.resolve())
             config["general"]["output_folder"] = str(instance_segmentation_dir_path.resolve())
-        with open(config_target_path, "w") as file:
+        with open(config_target_path, "w", encoding="utf-8") as file:
             yaml.dump(config, file)
 
         # replace CRLF by LF since this is needed to run the scripts under Linux
         sem_seg_script_path = Path(source_dir) / "run_bash_scripts/sem_seg_sean.sh"
-        with open(sem_seg_script_path, "r") as f:
+        with open(sem_seg_script_path, "r", encoding="utf-8") as f:
             sem_seg_script = f.read()
 
         sem_seg_script.replace("\r\n", "\n")
-        with open(sem_seg_script_path, "w") as f:
+        with open(sem_seg_script_path, "w", encoding="utf-8") as f:
             f.write(sem_seg_script)
 
         instance_seg_script_path = Path(source_dir) / "run_bash_scripts/tls.sh"
-        with open(instance_seg_script_path, "r") as f:
+        with open(instance_seg_script_path, "r", encoding="utf-8") as f:
             instance_seg_script = f.read()
 
         instance_seg_script.replace("\r\n", "\n")
-        with open(instance_seg_script_path, "w") as f:
+        with open(instance_seg_script_path, "w", encoding="utf-8") as f:
             f.write(instance_seg_script)
 
         command = [

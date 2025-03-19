@@ -58,3 +58,5 @@ jobs:
           python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
           python -m pip install --upgrade .'[dev]'
           pylint src --disable duplicate-code --rcfile=.rcfile
+          pylint setup --disable duplicate-code --rcfile=.rcfile
+          pylint scripts --disable duplicate-code,invalid-name --rcfile=.rcfile

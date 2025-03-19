@@ -17,7 +17,7 @@ from scipy.spatial import KDTree
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str, output_dir: str, source_dir: str = "SegmentAnyTree", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -30,7 +30,7 @@ def segment_point_cloud(
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
@@ -69,11 +69,11 @@ def segment_point_cloud(
 
         # replace CRLF by LF since this is needed to run the scripts under Linux
         inference_script_path = Path(source_dir) / "run_inference.sh"
-        with open(inference_script_path, "r") as f:
+        with open(inference_script_path, "r", encoding="utf-8") as f:
             inference_script = f.read()
 
         eval_config_path = Path(source_dir) / "conf/eval.yaml"
-        with open(eval_config_path, "r") as f:
+        with open(eval_config_path, "r", encoding="utf-8") as f:
             eval_config = f.read()
 
         eval_config = eval_config.replace(
@@ -81,7 +81,7 @@ def segment_point_cloud(
             f'checkpoint_dir: "{str(Path(source_dir) / "model_file")}"',
         )
         eval_config_path = tmp_input_dir_path / "eval.yaml"
-        with open(eval_config_path, "w") as f:
+        with open(eval_config_path, "w", encoding="utf-8") as f:
             f.write(eval_config)
 
         inference_script = inference_script.replace('"$SCRIPT_DIR/conf/eval.yaml"', str(eval_config_path.resolve()))
@@ -91,7 +91,7 @@ def segment_point_cloud(
         )
         inference_script = inference_script.replace("\r\n", "\n")
         inference_script_path = tmp_input_dir_path / "run_inference.sh"
-        with open(inference_script_path, "w") as f:
+        with open(inference_script_path, "w", encoding="utf-8") as f:
             f.write(inference_script)
 
         st = os.stat(inference_script_path)
