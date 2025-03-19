@@ -16,7 +16,7 @@ import yaml
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str, output_dir: str, source_dir: str = "TreeLearn", performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -30,7 +30,7 @@ def segment_point_cloud(
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
     """
 
-    if performance_metrics_file is not None and not "linux" in sys.platform:
+    if performance_metrics_file is not None and "linux" not in sys.platform:
         raise ValueError("Measuring the performance is only supported for Linux systems.")
 
     output_dir_path = Path(output_dir)
@@ -68,11 +68,11 @@ def segment_point_cloud(
         point_cloud.to(point_cloud_path)
         del point_cloud
 
-        with open(config_target_path, "r") as file:
+        with open(config_target_path, "r", encoding="utf-8") as file:
             config = yaml.safe_load(file)
             config["forest_path"] = str(point_cloud_path.resolve())
             config["save_cfg"]["results_dir"] = str(Path(tmp_dir_path).resolve())
-        with open(config_target_path, "w") as file:
+        with open(config_target_path, "w", encoding="utf-8") as file:
             yaml.dump(config, file)
 
         command = [
