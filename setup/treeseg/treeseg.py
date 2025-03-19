@@ -162,7 +162,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
             predicted_instance_ids[neighbor_indices] = idx + 1
         input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
-        input_point_cloud.to(output_dir_path / file_name)
+        input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
     finally:
         shutil.rmtree(tmp_dir_path)
 
