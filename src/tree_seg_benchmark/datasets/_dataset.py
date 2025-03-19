@@ -215,6 +215,9 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
             file_metadata: FileMetadata = copy(file)  # type: ignore[assignment]
             file_metadata["File"] = file_metadata.pop("ID")  # type: ignore[typeddict-item]
 
+            if self._subset is not None and file_metadata["Subset"] != self._subset:
+                continue
+
             file_id = file["ID"]
 
             dataset_stats = pd.read_csv(self._metadata_dir / f"{file_id}_stats.csv")
@@ -231,11 +234,13 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                     tree_height_stats[column].iloc[0]
                 )
 
-            dbh_stats = pd.read_csv(self._metadata_dir / f"{file_id}_dbh_stats.csv")
-            assert len(dbh_stats) == 1
+            dbh_file_path = self._metadata_dir / f"{file_id}_dbh_stats.csv"
+            if dbh_file_path.exists():
+                dbh_stats = pd.read_csv(dbh_file_path)
+                assert len(dbh_stats) == 1
 
-            for column in dbh_stats.columns:
-                file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
+                for column in dbh_stats.columns:
+                    file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
 
             metadata.append(file_metadata)
 
