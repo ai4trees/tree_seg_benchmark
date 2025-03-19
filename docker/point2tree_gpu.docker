@@ -87,7 +87,7 @@ RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cach
     torch_spline_conv \
     -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
 
-RUN git clone https://github.com/SmartForest-no/Point2tree.git
+RUN git clone https://github.com/josafatburmeister/Point2tree.git --branch fix/pipeline
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
