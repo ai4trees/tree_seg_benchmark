@@ -105,7 +105,7 @@ def segment_point_cloud(input_file: str, output_dir: str, performance_metrics_fi
 
         has_instance_label = input_point_cloud["instance_id_prediction"] != 0
         kd_tree = KDTree(input_point_cloud.xyz()[has_instance_label])
-        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1, workers=-1)
         max_dist = 0.1
         mask = neighbor_dists <= max_dist
         original_point_indices = np.arange(len(input_point_cloud), dtype=np.int64)[has_instance_label]
