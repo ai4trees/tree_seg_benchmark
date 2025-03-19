@@ -43,6 +43,20 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             shutil.rmtree(tmp_dir_path)
         tmp_dir_path.mkdir(exist_ok=True, parents=True)
 
+        r_profile_path = Path.home() / ".Rprofile"
+        r_profile_path.parent.mkdir(exist_ok=True, parents=True)
+
+        modify_r_profile = True
+        if r_profile_path.exists():
+            with open(r_profile_path, "r", encoding="utf-8") as f:
+                r_profile = f.read()
+                if "options(bitmapType='cairo')" in r_profile:
+                    modify_r_profile = False
+
+        if modify_r_profile:
+            with open(r_profile_path, "a", encoding="utf-8") as f:
+                f.write("options(bitmapType='cairo')\n")
+
         file_name = Path(input_file).name
         file_stem = Path(input_file).stem
         point_cloud_path = (tmp_dir_path / file_stem).with_suffix(".laz")
