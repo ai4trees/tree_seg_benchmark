@@ -59,7 +59,7 @@ RUN . /workspace/venv_tree_learn/bin/activate && python -m pip install \
     torch==2.5.1 \
     tqdm==4.65.0
 
-RUN git clone https://github.com/ecker-lab/TreeLearn.git && \
+RUN git clone https://github.com/josafatburmeister/TreeLearn.git --branch fix/handling_no_valid_instances && \
     . /workspace/venv_tree_learn/bin/activate && python -m pip install -e TreeLearn
 # weights of model trained on "small" dataset
 RUN mkdir checkpoints && wget https://data.goettingen-research-online.de/api/access/datafile/:persistentId?persistentId=doi:10.25625/VPMPID/TYZJ4E -O "/workspace/checkpoints/model_weights.pth"
