@@ -101,6 +101,7 @@ COPY --from=builder /workspace/venv_segment_any_tree /workspace/venv_segment_any
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
+    git-lfs \
     libbz2-dev \
     libffi-dev \
     liblzma-dev \
