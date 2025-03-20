@@ -58,7 +58,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         env = os.environ.copy()
         env["PATH"] = env["PATH"].replace("/workspace/venv_utils/bin", "/workspace/venv_segment_any_tree/bin")
 
-        point_cloud_path = (tmp_point_cloud_dir_path / file_stem).with_suffix(".ply")
+        # the point cloud files name must not be "test", to ensure this, we append "input" to the name
+        point_cloud_path = (tmp_point_cloud_dir_path / f"{file_stem}_input").with_suffix(".ply")
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
