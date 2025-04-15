@@ -1,3 +1,5 @@
+""" Script to execute the treeX implementation from pointtree for a given point cloud file. """
+
 from pathlib import Path
 
 import fire
@@ -6,6 +8,7 @@ from pointtorch import read
 
 
 def tree_x(input_file: str, output_dir: str):
+    """ Script to execute the treeX implementation from pointtree for a given point cloud file. """
     output_dir_path = Path(output_dir)
     output_dir_path.mkdir(exist_ok=True, parents=True)
 

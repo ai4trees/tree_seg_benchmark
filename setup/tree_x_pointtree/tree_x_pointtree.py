@@ -11,7 +11,6 @@ import uuid
 
 import fire
 from pointtorch import read
-import yaml
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
