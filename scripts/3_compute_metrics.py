@@ -466,14 +466,14 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             output_file = (
                                 Path(output_folder)
                                 / algorithm_name
-                                / f"metrics_{dataset_name}_{file_id.replace("/", "_")}_{file_prefix}_"
+                                / f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}_"
                                 + f"{int(voxel_size * 100)}_cm.csv"
                             )
                         else:
                             output_file = (
                                 Path(output_folder)
                                 / algorithm_name
-                                / f"metrics_{dataset_name}_{file_id.replace("/", "_")}_{file_prefix}.csv"
+                                / f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}.csv"
                             )
                         output_file.parent.mkdir(exist_ok=True, parents=True)
                         metrics_df.to_csv(output_file, index=False)
