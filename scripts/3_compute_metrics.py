@@ -104,11 +104,7 @@ def group_metrics(
     ] = "Dataset",
     voxel_sizes: Union[float, List[float]] = -1,
     algorithms: Optional[
-        List[
-            Literal[
-                "ForAINet", "Point2tree", "RayCloudTools", "SegmentAnyTree", "TreeLearn", "treeX (R)", "treeseg"
-            ]
-        ]
+        List[Literal["ForAINet", "Point2tree", "RayCloudTools", "SegmentAnyTree", "TreeLearn", "treeX (R)", "treeseg"]]
     ] = None,
     datasets: Optional[
         List[Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]]
