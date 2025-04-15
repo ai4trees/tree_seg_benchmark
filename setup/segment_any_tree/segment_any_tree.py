@@ -114,6 +114,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         output_file_path = tmp_output_dir_path / f"final_results/{file_stem.replace("-", "_")}_out.laz"
 
+        if not output_file_path.exists():
+            output_file_path = output_file_path.with_suffix(".las")
+
         output_point_cloud = read(output_file_path)
         input_point_cloud = read(input_file)
 
