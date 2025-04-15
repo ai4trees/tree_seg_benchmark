@@ -253,8 +253,10 @@ def group_metrics(
                                     metrics_file_path = (
                                         Path(per_file_metrics_folder)
                                         / algorithm
-                                        / f"metrics_{group}_{file_id.replace('/', '_')}_{file_prefix}_"
-                                        + f"{int(voxel_size * 100)}_cm.csv"
+                                        / (
+                                            f"metrics_{group}_{file_id.replace('/', '_')}_{file_prefix}_"
+                                            + f"{int(voxel_size * 100)}_cm.csv"
+                                        )
                                     )
                                 else:
                                     metrics_file_path = (
@@ -466,8 +468,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             output_file = (
                                 Path(output_folder)
                                 / algorithm_name
-                                / f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}_"
-                                + f"{int(voxel_size * 100)}_cm.csv"
+                                / (
+                                    f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}_"
+                                    + f"{int(voxel_size * 100)}_cm.csv"
+                                )
                             )
                         else:
                             output_file = (
