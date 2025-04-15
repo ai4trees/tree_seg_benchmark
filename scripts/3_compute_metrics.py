@@ -87,7 +87,7 @@ def compute_total_metrics(
     return pd.DataFrame([total_metrics])
 
 
-def group_metrics(
+def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     per_file_metrics_folder: str,
     dataset_folder: str,
     output_folder: str,
@@ -111,6 +111,9 @@ def group_metrics(
     ] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
 ):
+    """
+    Computes the metrics per group for a given grouping criterion and saves them as CSV files.
+    """
 
     if algorithms is not None:
         if isinstance(algorithms, str):
@@ -371,7 +374,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     else:
         partitions = partition
 
-    for voxel_size in evaluation_voxel_sizes:
+    for voxel_size in evaluation_voxel_sizes:  # pylint: disable=too-many-nested-blocks
         if voxel_size > 0:
             resolution_str = f"voxel size {voxel_size} m"
         else:
@@ -484,6 +487,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
 
 def export_metrics_for_paper(grouped_metrics_folder: str, output_folder: str):
+    """
+    Exports metrics used in the paper as CSV file.
+    """
+
     metrics_file_path = Path(grouped_metrics_folder) / "metrics_Dataset_full.csv"
     metrics = pd.read_csv(metrics_file_path)
 
