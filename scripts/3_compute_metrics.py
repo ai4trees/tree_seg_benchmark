@@ -230,7 +230,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
 
                     for dataset in datasets_objects:
                         dataset_name = dataset.__class__.name
-                        for file_idx, (file_id, _) in enumerate(dataset.files()):
+                        for file_id, _ in dataset.files():
                             file_metadata = None
                             for metadata in dataset.metadata():
                                 if metadata["File"] == file_id:
