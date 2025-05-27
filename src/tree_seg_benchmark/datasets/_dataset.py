@@ -102,6 +102,8 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
             subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
             versions of the dataset are created. Defaults to :code:`None`.
+        drop_unlabeled_points: Whether unlabeled points should be removed from the point clouds. Defaults to
+            :code:`False`.
         tree_height_dist_interval: Bin size for computing the histogram of tree heights (in meter). Defaults to 5 m.
         tree_height_dist_max: Height at which the histogram of the tree heights is cut off (in meter). Defaults to 60 m.
         dbh_dist_interval: Bin size for computing the histogram of trunk diameters at breast height (in meter), if the
@@ -123,6 +125,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         classification_column: Optional[str] = None,
         columns_to_drop: Optional[Sequence[str]] = None,
         downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
+        drop_unlabeled_points: bool = False,
         tree_height_dist_interval: float = 5.0,
         tree_height_dist_max: float = 60.0,
         dbh_dist_interval: float = 0.02,
@@ -150,6 +153,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         self._classification_column = classification_column
         self._columns_to_drop = columns_to_drop
         self._downsampling_voxel_sizes = downsampling_voxel_sizes
+        self._drop_unlabeled_points = drop_unlabeled_points
 
         self._tree_height_dist_interval = tree_height_dist_interval
         self._tree_height_dist_max = tree_height_dist_max
@@ -343,7 +347,10 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
             point_cloud = self._initial_preprocessing_steps(point_cloud, file_id)
 
-            point_cloud = self._remove_unlabeled_points(point_cloud)
+            if self._drop_unlabeled_points:
+                point_cloud = self._remove_unlabeled_points(point_cloud)
+            else:
+                point_cloud = self._mark_unlabeled_points(point_cloud)
 
             # drop unnecessary columns
             if self._columns_to_drop is None:
@@ -422,6 +429,26 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         if "classification" in point_cloud.columns:
             filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids())
             point_cloud = point_cloud[~filter_mask].copy()  # type: ignore[assignment]
+        return point_cloud
+
+    def _mark_unlabeled_points(self, point_cloud: PointCloud) -> PointCloud:
+        """
+        Marks points whose classification label is in :code:`self.invalid_class_ids`.
+
+        Args:
+            Point cloud to be filtered.
+
+        Returns:
+            Point cloud with an added column :code:`is_labeled` indicating which points are labeled.
+        """
+
+        is_labeled = np.ones(len(point_cloud), dtype=np.uint8)
+
+        if "classification" in point_cloud.columns:
+            filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids())
+            is_labeled[filter_mask] = 0
+
+        point_cloud["is_labeled"] = is_labeled
         return point_cloud
 
     def _remap_instance_ids(self, point_cloud: PointCloud, file_id: str) -> PointCloud:

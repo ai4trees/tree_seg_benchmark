@@ -104,7 +104,18 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
     ] = "Dataset",
     voxel_sizes: Union[float, List[float]] = -1,
     algorithms: Optional[
-        List[Literal["ForAINet", "Point2tree", "RayCloudTools", "SegmentAnyTree", "TreeLearn", "treeX (R)", "treeseg"]]
+        List[
+            Literal[
+                "ForAINet",
+                "Point2tree",
+                "RayCloudTools",
+                "SegmentAnyTree",
+                "TreeLearn",
+                "treeseg",
+                "treeX (pointtree)",
+                "treeX (R)",
+            ]
+        ]
     ] = None,
     datasets: Optional[
         List[Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]]
@@ -125,8 +136,9 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "RayCloudTools",
             "SegmentAnyTree",
             "TreeLearn",
-            "treeX (R)",
             "treeseg",
+            "treeX (R)",
+            "treeX (pointtree)",
         ]
 
     for_instance_subset: Literal["dev", "test", None] = None
@@ -330,17 +342,19 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     detection_metrics_matching_method: Union[str, List[str]] = "panoptic_segmentation",
     segmentation_metrics_matching_method: Union[str, List[str]] = "for_ai_net_coverage",
     partition: Union[str, List[str]] = "full",
+    exclude_unlabeled_false_positives: bool = True,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
 
     algorithms = [
-        ("raycloudtools", "RayCloudTools"),
-        ("tree_learn", "TreeLearn"),
-        ("segment_any_tree", "SegmentAnyTree"),
-        ("point2tree", "Point2tree"),
         ("for_ai_net", "ForAINet"),
-        ("tree_x_r", "treeX (R)"),
+        ("point2tree", "Point2tree"),
+        ("raycloudtools", "RayCloudTools"),
+        ("segment_any_tree", "SegmentAnyTree"),
+        ("tree_learn", "TreeLearn"),
         ("treeseg", "treeseg"),
+        ("tree_x_pointtree", "treeX (pointtree)"),
+        ("tree_x_r", "treeX (R)"),
     ]
     for_instance_subset: Literal["dev", "test", None] = None
     if subset == "test":
@@ -427,6 +441,16 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                     )
 
                     detection_matching = detection_metrics_matching_method
+
+                    labeled_mask = None
+                    if exclude_unlabeled_false_positives:
+                        if "is_labeled" not in point_cloud:
+                            raise ValueError(
+                                "If exclude_unlabeled_false_positives is True, the point clouds must contain a column"
+                                + " 'is_labeled'."
+                            )
+                        labeled_mask = point_cloud["is_labeled"].to_numpy().astype(bool)
+
                     seg_matching = segmentation_metrics_matching_method
                     (
                         metrics_i,
@@ -442,7 +466,8 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                         detection_metrics_matching_method=detection_matching,  # type: ignore[arg-type]
                         segmentation_metrics_matching_method=seg_matching,  # type: ignore[arg-type]
                         invalid_instance_id=-1,
-                        min_precision_fp=-1,
+                        min_precision_fp=0.5,
+                        labeled_mask=labeled_mask,
                         num_partitions=10,
                         compute_partition_metrics="xy" in partitions or "z" in partitions,
                     )
@@ -496,7 +521,16 @@ def export_metrics_for_paper(grouped_metrics_folder: str, output_folder: str):
 
     metrics_overview = metrics[metrics["File"] == "Total"]
 
-    for algorithm in ["RayCloudTools", "ForAINet", "SegmentAnyTree"]:
+    for algorithm in [
+        "ForAINet",
+        "Point2tree",
+        "RayCloudTools",
+        "SegmentAnyTree",
+        "TreeLearn",
+        "treeseg",
+        "treeX (pointtree)",
+        "treeX (R)",
+    ]:
         dataset_metrics = metrics_overview[metrics_overview["Algorithm"] == algorithm].copy()
         dataset_metrics = dataset_metrics.dropna(subset=["Dataset"])
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
@@ -508,11 +542,66 @@ def export_metrics_for_paper(grouped_metrics_folder: str, output_folder: str):
         dataset_metrics.to_csv(output_file_path)
 
 
+def export_computational_metrics(instance_segmentation_folder: str, output_folder: str):
+    algorithms = [
+        ("for_ai_net", "ForAINet"),
+        ("point2tree", "Point2tree"),
+        ("raycloudtools", "RayCloudTools"),
+        ("segment_any_tree", "SegmentAnyTree"),
+        ("tree_learn", "TreeLearn"),
+        ("treeseg", "treeseg"),
+        ("tree_x_pointtree", "treeX (pointtree)"),
+        ("tree_x_r", "treeX (R)"),
+    ]
+
+    files = [
+        ("ForInstance/RMIT, test", "ForInstance/RMIT/test_metrics.csv"),
+        ("ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"),
+        ("LAUTx, plot 1", "LAUTx/p1_metrics.csv"),
+        (r"NBIO\_MLS, test, burum", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"),
+        ("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"),
+        ("WythamWoods", "WythamWoods/wytham_metrics.csv"),
+    ]
+
+    Path(output_folder).mkdir(parents=True, exist_ok=True)
+
+    for algorithm, algorithm_name in algorithms:
+        print(f"Evaluate {algorithm}...")
+        computational_metrics = []
+        for file_name, file_path in files:
+            metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
+            if not metrics_file_path.exists():
+                continue
+
+            metrics = pd.read_csv(metrics_file_path)
+            metrics["Algorithm"] = algorithm_name
+            metrics["File"] = file_name
+            metrics.rename(
+                {
+                    "Wall Clock Time [s]": "WallClockTime",
+                    "CPU Time [s]": "CPUTime",
+                    "Maximum Resident Set Size [MB]": "MaxResidentSetSize",
+                },
+                axis=1,
+                inplace=True,
+            )
+            metrics["MaxResidentSetSize"] = metrics["MaxResidentSetSize"] / 1000
+            for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
+                metrics[column] = np.round(metrics[column], 2)
+            computational_metrics.append(metrics)
+
+        if len(computational_metrics) > 0:
+            computational_metrics_df = pd.concat(computational_metrics)
+            output_file_path = Path(output_folder) / f"{algorithm_name}.csv"
+            computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
+
+
 if __name__ == "__main__":
     fire.Fire(
         {
             "compute_metrics_per_file": compute_metrics_per_file,
             "group_metrics": group_metrics,
             "export_metrics_for_paper": export_metrics_for_paper,
+            "export_computational_metrics": export_computational_metrics,
         }
     )

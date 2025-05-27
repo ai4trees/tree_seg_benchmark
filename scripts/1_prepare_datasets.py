@@ -29,6 +29,7 @@ DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "Tree
 def prepare_datasets(
     output_dir: str,
     voxel_sizes: Optional[List[float]] = None,
+    drop_unlabeled_points: bool = False,
     datasets: Optional[List[DatasetID]] = None,
     subset: Optional[str] = None,
 ):
@@ -39,6 +40,8 @@ def prepare_datasets(
         output_dir: Path of the directory in which to store the datasets.
         voxel_sizes: Voxel sizes for creating downsampled versions of the datasets using voxel-based subsampling. If not
             specified, no downsampling is performed.
+        drop_unlabeled_points: Whether unlabeled points should be removed from the point clouds. Defaults to
+            :code:`False`.
         datasets: Datasets to prepare. If not specified, all available datasets are prepared.
     """
     if datasets is not None:
@@ -54,21 +57,35 @@ def prepare_datasets(
     if datasets is None or "ForInstance" in datasets:
         datasets_list.append(
             ForInstanceDataset(
-                output_dir, downsampling_voxel_sizes=voxel_sizes, subset=subset  # type: ignore[arg-type]
+                output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points, subset=subset  # type: ignore[arg-type]
             )
         )
     if datasets is None or "ForestSemantic" in datasets:
-        datasets_list.append(ForestSemanticDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
+        datasets_list.append(
+            ForestSemanticDataset(
+                output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points
+            )
+        )
     if datasets is None or "LAUTx" in datasets:
-        datasets_list.append(LautXDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
+        datasets_list.append(
+            LautXDataset(output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points)
+        )
     if datasets is None or "NIBIO_MLS" in datasets:
         datasets_list.append(
-            NibioMlsDataset(output_dir, downsampling_voxel_sizes=voxel_sizes, subset=subset)  # type: ignore[arg-type]
+            NibioMlsDataset(output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points, subset=subset)  # type: ignore[arg-type]
         )
     if datasets is None or "TreeLearn" in datasets:
-        datasets_list.append(TreeLearnDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
+        datasets_list.append(
+            TreeLearnDataset(
+                output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points
+            )
+        )
     if datasets is None or "WythamWoods" in datasets:
-        datasets_list.append(WythamWoodsDataset(output_dir, downsampling_voxel_sizes=voxel_sizes))
+        datasets_list.append(
+            WythamWoodsDataset(
+                output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points
+            )
+        )
 
     file_paths = []
 
