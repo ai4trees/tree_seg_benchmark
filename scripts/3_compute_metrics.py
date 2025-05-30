@@ -337,6 +337,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     instance_segmentation_folder: str,
     dataset_folder: str,
     output_folder: str,
+    *,
     voxel_sizes: Union[float, List[float]] = -1,
     subset: Literal["train", "val", "dev", "test"] = "test",
     detection_metrics_matching_method: Union[str, List[str]] = "panoptic_segmentation",
@@ -542,7 +543,11 @@ def export_metrics_for_paper(grouped_metrics_folder: str, output_folder: str):
         dataset_metrics.to_csv(output_file_path)
 
 
-def export_computational_metrics(instance_segmentation_folder: str, output_folder: str):
+def export_computational_metrics(instance_segmentation_folder: str, output_folder: str) -> None:
+    """
+    Export metrics regarding the computational efficiency of the algorithms as a CSV file.
+    """
+
     algorithms = [
         ("for_ai_net", "ForAINet"),
         ("point2tree", "Point2tree"),
