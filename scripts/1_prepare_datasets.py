@@ -56,11 +56,11 @@ def prepare_datasets(
     datasets_list: List[Dataset] = []
     if datasets is None or "ForInstance" in datasets:
         datasets_list.append(
-            ForInstanceDataset(  # type: ignore[arg-type]
+            ForInstanceDataset(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
-                subset=subset,
+                subset=subset,  # type: ignore[arg-type]
             )
         )
     if datasets is None or "ForestSemantic" in datasets:
@@ -75,11 +75,11 @@ def prepare_datasets(
         )
     if datasets is None or "NIBIO_MLS" in datasets:
         datasets_list.append(
-            NibioMlsDataset(  # type: ignore[arg-type]
+            NibioMlsDataset(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
-                subset=subset,
+                subset=subset,  # type: ignore[arg-type]
             )
         )
     if datasets is None or "TreeLearn" in datasets:
