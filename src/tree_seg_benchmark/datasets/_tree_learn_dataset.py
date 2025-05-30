@@ -39,6 +39,8 @@ class TreeLearnDataset(Dataset):
         downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
             subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
             versions of the dataset are created. Defaults to :code:`None`.
+        drop_unlabeled_points: Whether unlabeled points should be removed from the point clouds. Defaults to
+            :code:`False`.
     """
 
     name = "TreeLearn"
@@ -66,7 +68,10 @@ class TreeLearnDataset(Dataset):
     ]
 
     def __init__(
-        self, data_dir: Union[str, Path], downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None
+        self,
+        data_dir: Union[str, Path],
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
+        drop_unlabeled_points: bool = False,
     ):
         super().__init__(
             data_dir,
@@ -75,6 +80,7 @@ class TreeLearnDataset(Dataset):
             classification_column="classification",
             columns_to_drop=["red", "green", "blue"],
             downsampling_voxel_sizes=downsampling_voxel_sizes,
+            drop_unlabeled_points=drop_unlabeled_points,
         )
 
     def _download(self):

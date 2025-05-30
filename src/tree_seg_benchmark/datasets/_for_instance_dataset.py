@@ -51,6 +51,8 @@ class ForInstanceDataset(Dataset):
         downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
             subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
             versions of the dataset are created. Defaults to :code:`None`.
+        drop_unlabeled_points: Whether unlabeled points should be removed from the point clouds. Defaults to
+            :code:`False`.
         subset: Subset of the dataset to download: `"dev"` | `"test"`. If set to :code:`None`, the entire dataset is
             downloaded.
     """
@@ -581,6 +583,7 @@ class ForInstanceDataset(Dataset):
         self,
         data_dir: Union[str, Path],
         downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
+        drop_unlabeled_points: bool = False,
         subset: Optional[Literal["dev", "test"]] = "test",
     ):
         super().__init__(
@@ -591,6 +594,7 @@ class ForInstanceDataset(Dataset):
             classification_column="classification",
             columns_to_drop=["red", "green", "blue", "treeSP"],
             downsampling_voxel_sizes=downsampling_voxel_sizes,
+            drop_unlabeled_points=drop_unlabeled_points,
         )
 
     def _download(self) -> None:
