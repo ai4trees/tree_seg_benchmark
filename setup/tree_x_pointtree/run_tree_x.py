@@ -27,7 +27,7 @@ def tree_x(input_file: str, output_dir: str, config_file: Optional[str] = None, 
         kwargs = dict(TreeXPresetULS())
 
     if config_file is not None:
-        with open(config_file, "r") as f:
+        with open(config_file, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f)
         for key, value in config.items():
             kwargs[key] = value
