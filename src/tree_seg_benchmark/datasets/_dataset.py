@@ -298,7 +298,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         """
         return None
 
-    def prepare(self):
+    def prepare(self):  # pylint: disable=too-many-branches
         """
         Downloads and preprocesses the dataset if it does not yet exist in the target directory.
 
