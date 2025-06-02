@@ -114,7 +114,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tzdata \
     unzip \
     wget \
-    zlib1g-dev
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 ######################## Python installation ########################
 
@@ -140,10 +141,10 @@ COPY --from=builder /usr/lib/x86_64-linux-gnu/libGLX.so.0 /usr/lib/x86_64-linux-
 ########################## Install TreeX ###########################
 
 RUN . /workspace/venv_tree_x_pointtree/bin/activate && \
-    python -m pip install git+https://github.com/ai4trees/pointtorch.git && \
-    git clone https://github.com/ai4trees/pointtree --branch feat/tree_x_algorithm && \
-    python -m pip install --force-reinstall git+https://github.com/josafatburmeister/circle_detection.git && \
-    python -m pip install ./pointtree[dev,docs]
+    python -m pip install --no-cache-dir git+https://github.com/ai4trees/pointtorch.git && \
+    git clone https://github.com/ai4trees/pointtree && \
+    python -m pip install --no-cache-dir --force-reinstall git+https://github.com/josafatburmeister/circle_detection.git && \
+    python -m pip install --no-cache-dir ./pointtree[dev,docs]
 
 ##### Create Virtual Environment With Dependencies of Utility Scripts ######
 
