@@ -10,7 +10,7 @@ from pointtorch import read
 import yaml
 
 
-def tree_x(input_file: str, output_dir: str, config_file: Optional[str] = None, preset: Optional[str] = None):
+def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, preset: Optional[str] = None):
     """Script to execute the treeX implementation from pointtree for a given point cloud file."""
     output_dir_path = Path(output_dir)
     output_dir_path.mkdir(exist_ok=True, parents=True)
@@ -26,10 +26,10 @@ def tree_x(input_file: str, output_dir: str, config_file: Optional[str] = None, 
     if preset == "ULS":
         kwargs = dict(TreeXPresetULS())
 
-    if config_file is not None:
-        with open(config_file, "r", encoding="utf-8") as f:
-            config = yaml.safe_load(f)
-        for key, value in config.items():
+    if config is not None:
+        with open(config, "r", encoding="utf-8") as f:
+            config_dict = yaml.safe_load(f)
+        for key, value in config_dict.items():
             kwargs[key] = value
 
     algorithm = TreeXAlgorithm(**kwargs)
