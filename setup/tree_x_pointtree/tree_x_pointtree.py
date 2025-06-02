@@ -16,7 +16,11 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
-    input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None
+    input_file: str,
+    output_dir: str,
+    performance_metrics_file: Optional[str] = None,
+    config_file: Optional[str] = None,
+    preset: Optional[str] = None,
 ) -> None:
     """
     Script to process point cloud files with TreeX.
@@ -24,9 +28,11 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     Args:
         input_file: Path of the point cloud file to process.
         output_dir: Path of the directory in which to store the processing results.
-        source_dir: Path of the directory containing the TreeLearn source code. Defaults to :code:`./TreeLearn`
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
+        config_file: Path to a YAML file containing keyword arguments to pass to the TreeXAlgorithm class.
+        preset: Preset of the TreeXAlgorithm to be used: `"Original"` | `"TLS"` | `"ULS"`. If both a config file and a
+            preset are provided, the entries from the config file overwrite the preset.
     """
 
     if performance_metrics_file is not None and "linux" not in sys.platform:
@@ -59,10 +65,14 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         command = [
             "/workspace/venv_tree_x_pointtree/bin/python",
-            "/workspace/run_tree_x.py",  # code/tree_seg_benchmark/setup/tree_x_pointtree/
+            "/workspace/run_tree_x.py",
             str(point_cloud_path.resolve()),
             str(tmp_dir_path.resolve()),
         ]
+        if config_file is not None:
+            command.extend(["--cofig-file", config_file])
+        if preset is not None:
+            command.extend(["--preset", preset])
 
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
