@@ -77,7 +77,6 @@ class ForestSemanticDataset(Dataset):
     _files = [
         {
             "ID": "Plot_1",
-            "Size": 275894618,
             "Subset": "test",
             "Country": "Finland",
             "Platform": "TLS",
@@ -93,7 +92,6 @@ class ForestSemanticDataset(Dataset):
         },
         {
             "ID": "Plot_3",
-            "Size": 315143402,
             "Subset": "test",
             "Country": "Finland",
             "Platform": "TLS",

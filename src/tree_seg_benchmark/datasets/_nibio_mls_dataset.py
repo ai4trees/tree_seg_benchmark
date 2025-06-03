@@ -12,7 +12,7 @@ from pointtorch.io import download_file, unzip
 
 from ._dataset import Dataset
 
-DownloadFileInfo = TypedDict("DownloadFileInfo", {"name": str, "url": str, "Size": int})
+DownloadFileInfo = TypedDict("DownloadFileInfo", {"name": str, "url": str, "size": int})
 
 
 class NibioMlsDataset(Dataset):
@@ -55,13 +55,12 @@ class NibioMlsDataset(Dataset):
     _zip_file: DownloadFileInfo = {
         "name": "NIBIO_MLS.zip",
         "url": "https://zenodo.org/records/12754726/files/NIBIO_MLS.zip?download=1",
-        "Size": 1346283965,
+        "size": 1346283965,
     }
 
     _files = [
         {
             "ID": "train/burum2_tile_-75_0",
-            "Size": 4771424,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -77,7 +76,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/burum2_tile_-75_-25",
-            "Size": 1279763,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -93,7 +91,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot56_tile_0_0",
-            "Size": 9032603,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -109,7 +106,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot56_tile_0_-25",
-            "Size": 5260454,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -125,7 +121,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot57_tile_0_0",
-            "Size": 11677231,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -141,7 +136,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot57_tile_0_-25",
-            "Size": 8512064,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -157,7 +151,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot67_tile_0_0",
-            "Size": 35065714,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -173,7 +166,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot67_tile_0_-25",
-            "Size": 26380935,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -189,7 +181,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot70_tile_0_0",
-            "Size": 5666873,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -205,7 +196,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot70_tile_0_-25",
-            "Size": 3752740,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -221,7 +211,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot71_tile_0_0",
-            "Size": 41031050,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -237,7 +226,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot71_tile_0_-25",
-            "Size": 35688963,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -253,7 +241,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot72_tile_0_0",
-            "Size": 5840453,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -269,7 +256,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot72_tile_0_-25",
-            "Size": 5838079,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -285,7 +271,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot73_tile_0_0",
-            "Size": 34658867,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -301,7 +286,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot73_tile_0_-25",
-            "Size": 18332562,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -317,7 +301,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot82_tile_0_0",
-            "Size": 1593224,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -333,7 +316,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot82_tile_0_-25",
-            "Size": 1326803,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -349,7 +331,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot83_tile_0_0",
-            "Size": 3437564,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -365,7 +346,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot83_tile_0_-25",
-            "Size": 2702017,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -381,7 +361,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot84_tile_0_0",
-            "Size": 44935598,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -397,7 +376,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot84_tile_0_-25",
-            "Size": 62530321,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -413,7 +391,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot85_tile_0_0",
-            "Size": 5930717,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -429,7 +406,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot85_tile_0_-25",
-            "Size": 2688471,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -445,7 +421,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot86_tile_0_0",
-            "Size": 4862954,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -461,7 +436,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot86_tile_0_-25",
-            "Size": 5617484,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -477,7 +451,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot89_tile_0_0",
-            "Size": 2662136,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -493,7 +466,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot89_tile_0_-25",
-            "Size": 2498957,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -509,7 +481,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot104_tile_0_0",
-            "Size": 4269192,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -525,7 +496,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot104_tile_0_-25",
-            "Size": 3173504,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -541,7 +511,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot107_tile_0_0",
-            "Size": 5007955,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -557,7 +526,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "train/plot107_tile_0_-25",
-            "Size": 4942045,
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -573,7 +541,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/burum2_tile_-100_0",
-            "Size": 1691418,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -589,7 +556,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot56_tile_-25_0",
-            "Size": 8647238,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -605,7 +571,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot57_tile_-25_0",
-            "Size": 9821154,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -621,7 +586,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot67_tile_-25_0",
-            "Size": 37508685,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -637,7 +601,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot70_tile_-25_0",
-            "Size": 5924443,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -653,7 +616,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot71_tile_-25_0",
-            "Size": 39613859,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -669,7 +631,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot72_tile_-25_0",
-            "Size": 2696254,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -685,7 +646,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot73_tile_-25_0",
-            "Size": 30141762,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -701,7 +661,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot82_tile_-25_0",
-            "Size": 2035812,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -717,7 +676,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot83_tile_-25_0",
-            "Size": 7000596,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -733,7 +691,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot84_tile_-25_0",
-            "Size": 48062350,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -749,7 +706,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot85_tile_-25_0",
-            "Size": 4666585,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -765,7 +721,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot86_tile_-25_0",
-            "Size": 3499120,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -781,7 +736,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot89_tile_-25_0",
-            "Size": 2820673,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -797,7 +751,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot104_tile_-25_0",
-            "Size": 4366301,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -813,7 +766,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "val/plot107_tile_-25_0",
-            "Size": 4909471,
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -829,7 +781,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/burum2_tile_-100_-25",
-            "Size": 439906,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -845,7 +796,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot56_tile_-25_-25",
-            "Size": 6798840,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -861,7 +811,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot57_tile_-25_-25",
-            "Size": 6322758,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -877,7 +826,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot67_tile_-25_-25",
-            "Size": 36997114,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -893,7 +841,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot70_tile_-25_-25",
-            "Size": 7019101,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -909,7 +856,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot71_tile_-25_-25",
-            "Size": 43939242,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -925,7 +871,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot72_tile_-25_-25",
-            "Size": 4168559,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -941,7 +886,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot73_tile_-25_-25",
-            "Size": 24912984,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -957,7 +901,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot82_tile_-25_-25",
-            "Size": 2822889,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -973,7 +916,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot83_tile_-25_-25",
-            "Size": 5546149,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -989,7 +931,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot84_tile_-25_-25",
-            "Size": 53598736,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1005,7 +946,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot85_tile_-25_-25",
-            "Size": 2715564,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1021,7 +961,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot86_tile_-25_-25",
-            "Size": 6299883,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1037,7 +976,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot89_tile_-25_-25",
-            "Size": 2437964,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1053,7 +991,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot104_tile_-25_-25",
-            "Size": 3703114,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1069,7 +1006,6 @@ class NibioMlsDataset(Dataset):
         },
         {
             "ID": "test/plot107_tile_-25_-25",
-            "Size": 4336005,
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1112,7 +1048,7 @@ class NibioMlsDataset(Dataset):
 
         zip_file_path = self._tmp_dir / NibioMlsDataset._zip_file["name"]
 
-        if not zip_file_path.exists() or os.path.getsize(zip_file_path) != NibioMlsDataset._zip_file["Size"]:
+        if not zip_file_path.exists() or os.path.getsize(zip_file_path) != NibioMlsDataset._zip_file["size"]:
             download_file(
                 NibioMlsDataset._zip_file["url"],
                 zip_file_path,

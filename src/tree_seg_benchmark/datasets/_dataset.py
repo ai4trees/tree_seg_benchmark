@@ -5,11 +5,11 @@ __all__ = ["Dataset"]
 import abc
 from copy import copy
 import logging
-import os
 from pathlib import Path
 import shutil
 from typing import Dict, List, Optional, Union, Sequence, TypedDict, Tuple, cast
 
+import h5py
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
@@ -26,7 +26,6 @@ FileInfo = TypedDict(
     "FileInfo",
     {
         "ID": str,
-        "Size": int,
         "Subset": str,
         "Country": str,
         "Platform": str,
@@ -45,7 +44,6 @@ FileMetadata = TypedDict(
     "FileMetadata",
     {
         "File": str,
-        "Size": int,
         "Subset": str,
         "Country": str,
         "Platform": str,
@@ -137,6 +135,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         self._tmp_dir = data_dir / self.name / "tmp"
         self._data_dir = data_dir / self.name / "data"
         self._metadata_dir = data_dir / self.name / "metadata"
+        self._processing_status_file = self._data_dir / "processing_status.h5"
 
         self._tmp_dir.mkdir(parents=True, exist_ok=True)
         self._data_dir.mkdir(parents=True, exist_ok=True)
@@ -269,14 +268,18 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 file for file in self.__class__._files if file["ID"] == file_id  # pylint: disable=protected-access
             ]
 
-        for file in files:
-            if self._subset is not None and file["Subset"] != self._subset:
-                continue
+        if not self._processing_status_file.exists():
+            return False
 
-            file_path = (self._data_dir / file["ID"]).with_suffix(".laz")
+        with h5py.File(self._processing_status_file, "r") as status_file:
+            for file in files:
+                if self._subset is not None and file["Subset"] != self._subset:
+                    continue
 
-            if not file_path.exists() or os.path.getsize(file_path) != file["Size"]:
-                return False
+                file_path = (self._data_dir / file["ID"]).with_suffix(".laz")
+
+                if not file_path.exists() or not status_file.attrs.get(file["ID"]):
+                    return False
 
         return True
 
@@ -339,6 +342,9 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
             if self.exists(file_id=str(file_id)):
                 continue
 
+            with h5py.File(self._processing_status_file, "a") as status_file:
+                status_file.attrs[file_id] = False
+
             logger.info("Preprocess %s, %s...", self.__class__.name, file_id)
 
             preprocessed_file_path = (self._data_dir / file_id).with_suffix(".laz")
@@ -398,6 +404,9 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
             preprocessed_file_path.parent.mkdir(exist_ok=True, parents=True)
             point_cloud.to(preprocessed_file_path)
+
+            with h5py.File(self._processing_status_file, "a") as status_file:
+                status_file.attrs[file_id] = True
 
         shutil.rmtree(self._tmp_dir)
 
