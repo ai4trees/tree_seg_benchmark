@@ -51,7 +51,6 @@ class TreeLearnDataset(Dataset):
     _files = [
         {
             "ID": "L1W",
-            "Size": 212470458,
             "Subset": "test",
             "Country": "Germany",
             "Platform": "PLS",

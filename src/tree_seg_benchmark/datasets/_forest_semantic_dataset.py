@@ -55,29 +55,24 @@ class ForestSemanticDataset(Dataset):
         {
             "name": "Plot_1.zip",
             "url": "https://zenodo.org/records/13846786/files/Plot_1.zip?download=1",
-            "size": 802306514,
         },
         {
             "name": "Plot_1_Tree_Reference.xlsx",
             "url": "https://zenodo.org/records/13846786/files/Plot_1_Tree_Reference.xlsx?download=1",
-            "size": 23409,
         },
         {
             "name": "Plot_3.zip",
             "url": "https://zenodo.org/records/13846786/files/Plot_3.zip?download=1",
-            "size": 898525090,
         },
         {
             "name": "Plot_3_Tree_Reference.xlsx",
             "url": "https://zenodo.org/records/13846786/files/Plot_3_Tree_Reference.xlsx?download=1",
-            "size": 29568,
         },
     ]
 
     _files = [
         {
             "ID": "Plot_1",
-            "Size": 275894618,
             "Subset": "test",
             "Country": "Finland",
             "Platform": "TLS",
@@ -93,7 +88,6 @@ class ForestSemanticDataset(Dataset):
         },
         {
             "ID": "Plot_3",
-            "Size": 315143402,
             "Subset": "test",
             "Country": "Finland",
             "Platform": "TLS",

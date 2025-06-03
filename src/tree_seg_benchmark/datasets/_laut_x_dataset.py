@@ -60,32 +60,26 @@ class LautXDataset(Dataset):
         {
             "name": "p1.laz",
             "url": "https://bokubox.boku.ac.at/get/4ab20556a97f37dc6859325ebaf8fe60/1.laz",
-            "size": 580397519,
         },
         {
             "name": "p2.laz",
             "url": "https://bokubox.boku.ac.at/get/0c903483892d8d705c4050adb33e7fc2/2.laz",
-            "size": 405148468,
         },
         {
             "name": "p4.laz",
             "url": "https://bokubox.boku.ac.at/get/90f4b247d453d59e53d0406736bb10c6/4.laz",
-            "size": 847361538,
         },
         {
             "name": "p10.laz",
             "url": "https://bokubox.boku.ac.at/get/ed8a8b857fa77226105dd1df48201b67/10.laz",
-            "size": 460233472,
         },
         {
             "name": "p12.laz",
             "url": "https://bokubox.boku.ac.at/get/16b4dc66f275acf09d46f8eaec0bbf01/12.laz",
-            "size": 498608927,
         },
         {
             "name": "p14.laz",
             "url": "https://bokubox.boku.ac.at/get/fd35fd7e64aada19416e321d520eb284/14.laz",
-            "size": 338185867,
         },
     ]
 
@@ -93,32 +87,26 @@ class LautXDataset(Dataset):
         {
             "name": "p1.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119258?gbrecs=true",
-            "size": 378085897,
         },
         {
             "name": "p2.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119262?gbrecs=true",
-            "size": 249878613,
         },
         {
             "name": "p4.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119263?gbrecs=true",
-            "size": 535338082,
         },
         {
             "name": "p10.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119259?gbrecs=true",
-            "size": 283169405,
         },
         {
             "name": "p12.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119260?gbrecs=true",
-            "size": 318511020,
         },
         {
             "name": "p14.laz",
             "url": "https://data.goettingen-research-online.de/api/access/datafile/119261?gbrecs=true",
-            "size": 203429504,
         },
     ]
 
@@ -131,7 +119,6 @@ class LautXDataset(Dataset):
     _files = [
         {
             "ID": "p1",
-            "Size": 606467062,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -147,7 +134,6 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p2",
-            "Size": 420726108,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -163,7 +149,6 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p4",
-            "Size": 878703168,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -179,7 +164,6 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p10",
-            "Size": 469377440,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -195,7 +179,6 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p12",
-            "Size": 520734999,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -211,7 +194,6 @@ class LautXDataset(Dataset):
         },
         {
             "ID": "p14",
-            "Size": 344775180,
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
