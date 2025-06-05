@@ -92,6 +92,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         input_point_cloud.to(output_dir_path / file_name)
         os.remove(output_file_path)
+        shutil.move(
+            tmp_dir_path / f"{file_stem}_performance_metrics.csv",
+            output_dir_path / f"{file_stem}_performance_metrics.csv",
+        )
 
     finally:
         shutil.rmtree(tmp_dir_path)
