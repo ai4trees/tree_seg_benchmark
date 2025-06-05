@@ -32,11 +32,14 @@ def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, prese
         for key, value in config_dict.items():
             kwargs[key] = value
 
-    algorithm = TreeXAlgorithm(**kwargs)
+    algorithm = TreeXAlgorithm(**kwargs, invalid_tree_id=0)
     point_cloud = read(input_file)
     instance_ids, _, _ = algorithm(point_cloud.xyz())
     point_cloud["instance_id_prediction"] = instance_ids
     point_cloud.to(output_dir_path / f"{file_stem}.laz")
+
+    performance_metrics = algorithm.performance_metrics()
+    performance_metrics.to_csv(output_dir_path / f"{file_stem}_performance_metrics.csv")
 
 
 if __name__ == "__main__":
