@@ -39,7 +39,7 @@ def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, prese
     point_cloud.to(output_dir_path / f"{file_stem}.laz")
 
     performance_metrics = algorithm.performance_metrics()
-    performance_metrics.to_csv(output_dir_path / f"{file_stem}_performance_metrics.csv")
+    performance_metrics.to_csv(output_dir_path / f"{file_stem}_detailed_performance_metrics.csv", index=False)
 
 
 if __name__ == "__main__":
