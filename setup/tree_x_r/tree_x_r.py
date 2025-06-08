@@ -12,6 +12,7 @@ import uuid
 import fire
 import numpy as np
 from pointtorch import read
+from pointtorch.operations.numpy import make_labels_consecutive
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
@@ -130,7 +131,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         instance_ids = np.zeros(len(tree_point_cloud) + len(non_tree_point_cloud), dtype=np.uint32)
 
-        instance_ids[: len(tree_point_cloud)] = tree_point_cloud["StemID"]
+        instance_ids[: len(tree_point_cloud)] = make_labels_consecutive(
+            tree_point_cloud["StemID"].to_numpy(), start_id=1
+        )
         instance_ids[len(tree_point_cloud) :] = 0
 
         # to map the tree IDs of the merged predicted point cloud to the original point cloud, both point clouds are
