@@ -1,4 +1,4 @@
-"""Script for computing the evaluation metrics for each dataset and algorithm."""
+"""Script for computing the evaluation metrics for each dataset and algorithm."""  # pylint: disable=too-many-lines
 
 from pathlib import Path
 from typing import Dict, List, Literal, Optional, Union, cast
@@ -132,6 +132,7 @@ def _get_metrics_file_path(
     file_id: str,
     description: str,
     voxel_size: float,
+    *,
     prefix: str = "metrics",
     suffix: str = "csv",
 ) -> Path:
@@ -159,6 +160,7 @@ def _get_metrics_file_path(
 
 def compute_total_metrics(
     group_by: str,
+    *,
     metrics_per_file: Optional[pd.DataFrame] = None,
     metrics_per_file_per_instance: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
@@ -232,6 +234,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
     dataset_folder: str,
     per_file_metrics_folder: str,
     output_folder: str,
+    *,
     group_by: Literal[
         "All",
         "Dataset",
@@ -716,13 +719,14 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             metrics_df.to_csv(output_file, index=False)
 
 
-def export_metrics_for_paper(
+def export_metrics_for_paper(  # pylint: disable=too-many-locals
     grouped_metrics_folder: str,
     output_folder: str,
     group_by: str,
     partition: str,
     detection_metrics_matching_method: str,
     segmentation_metrics_matching_method: str,
+    *,
     algorithms: Union[str, List[str]] = None,
     voxel_size: float = -1.0,
 ):
@@ -773,17 +777,19 @@ def export_metrics_for_paper(
 
         output_file_path = (
             Path(output_folder)
-            / f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}_{resolution_str}.csv"
+            / f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
+            + f"_{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)
 
 
-def export_computational_metrics(
+def export_computational_metrics(  # pylint: disable=too-many-locals
     dataset_folder: str,
     instance_segmentation_folder: str,
     output_folder: str,
     algorithms: Optional[Union[str, List[str]]],
+    *,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
 ) -> None:
@@ -880,12 +886,13 @@ def export_computational_metrics(
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
 
-def export_point_cloud_detection_results(
+def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     dataset_folder: str,
     instance_segmentation_folder: str,
     per_file_metrics_folder: str,
     output_folder: str,
     algorithms: Optional[Union[str, List[str]]],
+    *,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
     voxel_sizes: Union[float, List[float]] = -1,
@@ -894,14 +901,14 @@ def export_point_cloud_detection_results(
 ):
     """
     Exports the processed point clouds with columns :code:`tp`, code:`fp`, and :code:`fn`, indicating which instances
-    are true positives, false positives, and false negatives, respectively.
+    are true positive, false positive, and false negative detections, respectively.
     """
 
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
     evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
 
-    for algorithm in algorithms:
+    for algorithm in algorithms:  # pylint: disable=too-many-nested-blocks
         algorithm_name = algorithm_names[algorithm]
         print("\n" + "-" * 60 + f"\nExport results of {algorithm_name}\n" + "-" * 60, "\n")
         algorithm_folder = Path(instance_segmentation_folder) / algorithm
@@ -1016,12 +1023,13 @@ def export_point_cloud_detection_results(
                     point_cloud.to(output_path)
 
 
-def export_point_cloud_segmentation_results(
+def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
     dataset_folder: str,
     instance_segmentation_folder: str,
     per_file_metrics_folder: str,
     output_folder: str,
     algorithms: Optional[Union[str, List[str]]],
+    *,
     target_ids: Optional[Union[int, List[int]]] = None,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
@@ -1029,6 +1037,11 @@ def export_point_cloud_segmentation_results(
     segmentation_metrics_matching_method: str = "for_ai_net_coverage",
     invalid_instance_id: int = 0,
 ):
+    """
+    Exports the processed point clouds with columns :code:`tp`, code:`fp`, and :code:`fn`, indicating which points
+    are true positives, false positives, and false negatives with respect to the pointwise segmentation of a given tree,
+    respectively.
+    """
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
     evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
