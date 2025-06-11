@@ -1,16 +1,22 @@
 """Script for computing the evaluation metrics for each dataset and algorithm."""
 
 from pathlib import Path
-from typing import List, Literal, Optional, Union, cast
+from typing import Dict, List, Literal, Optional, Union, cast
 
 import fire
 import numpy as np
 import pandas as pd
 from pointtorch import read
 from pointtorch.operations.numpy import make_labels_consecutive
-from pointtree.evaluation import evaluate_instance_segmentation
+from pointtree.evaluation import (
+    match_instances,
+    instance_detection_metrics,
+    instance_segmentation_metrics,
+    instance_segmentation_metrics_per_partition,
+)
 
 from tree_seg_benchmark.datasets import (
+    Dataset,
     ForInstanceDataset,
     ForestSemanticDataset,
     LautXDataset,
@@ -18,6 +24,137 @@ from tree_seg_benchmark.datasets import (
     TreeLearnDataset,
     WythamWoodsDataset,
 )
+
+
+def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> List[str]:
+    """
+    Returns:
+        : Tuple of two elements:
+            - List of names of the algorithms to be evaluated.
+            - Dictionary mapping the short names of the algorithms to longer, more descriptive names.
+    """
+    if isinstance(algorithms, str):
+        algorithms = [algorithms]
+
+    if algorithms is None:
+        algorithms = [
+            "for_ai_net",
+            "point2tree",
+            "raycloudtools",
+            "segment_any_tree",
+            "tree_learn",
+            "treeseg",
+            "tree_x_pointtree",
+            "tree_x_r",
+        ]
+
+    algorithm_names = {
+        "for_ai_net": "ForAINet",
+        "point2tree": "point2tree",
+        "raycloudtools": "RayCloudTools",
+        "segment_any_tree": "SegmentAnyTree",
+        "tree_learn": "TreeLearn",
+        "treeseg": "treeseg",
+        "tree_x_pointtree": "treeX (pointtree)",
+        "tree_x_pointtree_tls": "treeX (pointtree), TLS preset",
+        "tree_x_pointtree_uls": "treeX (pointtree), ULS preset",
+        "tree_x_pointtree_original": "treeX (pointtree), Original preset",
+        "tree_x_r": "treeX (R)",
+    }
+
+    return algorithms, algorithm_names
+
+
+def _get_datasets(
+    dataset_folder: str,
+    datasets: Optional[Union[str, List[str]]] = None,
+    subset: Literal["train", "val", "dev", "test"] = "test",
+) -> List[Dataset]:
+    """
+    Returns:
+        List of the dataset objects to be used for evluation.
+    """
+
+    if datasets is None:
+        datasets = ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+    if isinstance(datasets, str):
+        datasets = [datasets]
+
+    for_instance_subset: Literal["dev", "test", None] = None
+    if subset == "test":
+        for_instance_subset = "test"
+    elif subset is not None:
+        for_instance_subset = "dev"
+
+    nibio_mls_subset: Literal["train", "val", "test", None] = None
+    if subset in ["train", "val", "test"]:
+        nibio_mls_subset = subset  # type: ignore[assignment]
+    elif subset is not None:
+        nibio_mls_subset = "val"
+
+    dataset_objects = []
+
+    if "ForInstance" in datasets:
+        dataset_objects.append(ForInstanceDataset(dataset_folder, subset=for_instance_subset))
+    if "ForestSemantic" in datasets:
+        dataset_objects.append(ForestSemanticDataset(dataset_folder))
+    if "LAUTx" in datasets:
+        dataset_objects.append(LautXDataset(dataset_folder))
+    if "NIBIO_MLS" in datasets:
+        dataset_objects.append(NibioMlsDataset(dataset_folder, subset=nibio_mls_subset))
+    if "TreeLearn" in datasets:
+        dataset_objects.append(TreeLearnDataset(dataset_folder))
+    if "WythamWoods" in datasets:
+        dataset_objects.append(WythamWoodsDataset(dataset_folder))
+
+    return dataset_objects
+
+
+def _get_voxel_sizes(voxel_sizes: Union[float, List[float]]) -> List[float]:
+    """
+    Returns:
+        List of the downsampling voxel sizes for which to conduct the evaluation.
+    """
+    processed_voxel_sizes: List[float] = []
+    if isinstance(voxel_sizes, (int, float)):
+        processed_voxel_sizes.append(voxel_sizes)
+    else:
+        processed_voxel_sizes.extend(voxel_sizes)
+
+    return processed_voxel_sizes
+
+
+def _get_metrics_file_path(
+    metrics_folder: Union[str, Path],
+    matching_method: str,
+    algorithm: str,
+    dataset: str,
+    file_id: str,
+    description: str,
+    voxel_size: float,
+    prefix: str = "metrics",
+    suffix: str = "csv",
+) -> Path:
+    """
+    Returns:
+        Path of the file in which the metrics for the given evaluation settings are stored.
+    """
+    if voxel_size > 0:
+        resolution_str = f"_{int(voxel_size * 100)}_cm"
+    else:
+        resolution_str = ""
+    if len(description) > 0:
+        description = f"_{description}"
+
+    if not isinstance(metrics_folder, Path):
+        metrics_folder = Path(metrics_folder)
+
+    return (
+        metrics_folder
+        / matching_method
+        / algorithm
+        / f"{prefix}_{dataset}_{file_id.replace('/', '_')}{description}{resolution_str}.{suffix}"
+    )
 
 
 def compute_total_metrics(
@@ -77,19 +214,23 @@ def compute_total_metrics(
         )
 
     if metrics_per_file_per_instance is not None:
-        if "IoU" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanIoU"] = metrics_per_file_per_instance["IoU"].to_numpy().mean()
-        if "Precision" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanPrecision"] = metrics_per_file_per_instance["Precision"].to_numpy().mean()
-        if "Recall" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanRecall"] = metrics_per_file_per_instance["Recall"].to_numpy().mean()
+        if "SegmentationIoU" in metrics_per_file_per_instance.columns:
+            total_metrics["SegmentationMeanIoU"] = metrics_per_file_per_instance["SegmentationIoU"].to_numpy().mean()
+        if "SegmentationPrecision" in metrics_per_file_per_instance.columns:
+            total_metrics["SegmentationMeanPrecision"] = (
+                metrics_per_file_per_instance["SegmentationPrecision"].to_numpy().mean()
+            )
+        if "SegmentationRecall" in metrics_per_file_per_instance.columns:
+            total_metrics["SegmentationMeanRecall"] = (
+                metrics_per_file_per_instance["SegmentationRecall"].to_numpy().mean()
+            )
 
     return pd.DataFrame([total_metrics])
 
 
 def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
-    per_file_metrics_folder: str,
     dataset_folder: str,
+    per_file_metrics_folder: str,
     output_folder: str,
     group_by: Literal[
         "All",
@@ -102,78 +243,31 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         "CrownClosure",
         "Understorey",
     ] = "Dataset",
-    voxel_sizes: Union[float, List[float]] = -1,
-    algorithms: Optional[
-        List[
-            Literal[
-                "ForAINet",
-                "Point2tree",
-                "RayCloudTools",
-                "SegmentAnyTree",
-                "TreeLearn",
-                "treeseg",
-                "treeX (pointtree)",
-                "treeX (R)",
-            ]
-        ]
-    ] = None,
-    datasets: Optional[
-        List[Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]]
-    ] = None,
+    algorithms: Optional[Union[str, List[str]]] = None,
+    datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
+    voxel_sizes: Union[float, List[float]] = -1,
+    detection_metrics_matching_methods: Union[str, List[str]] = "panoptic_segmentation",
+    segmentation_metrics_matching_methods: Union[str, List[str]] = "for_ai_net_coverage",
+    partitions: Union[str, List[str]] = "full",
 ):
     """
     Computes the metrics per group for a given grouping criterion and saves them as CSV files.
     """
 
-    if algorithms is not None:
-        if isinstance(algorithms, str):
-            algorithms = [algorithms]
-    else:
-        algorithms = [
-            "ForAINet",
-            "Point2tree",
-            "RayCloudTools",
-            "SegmentAnyTree",
-            "TreeLearn",
-            "treeseg",
-            "treeX (R)",
-            "treeX (pointtree)",
-        ]
+    algorithms, _ = _get_algorithms(algorithms=algorithms)
+    datasets_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
+    evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
 
-    for_instance_subset: Literal["dev", "test", None] = None
-    if subset == "test":
-        for_instance_subset = "test"
-    elif subset is not None:
-        for_instance_subset = "dev"
+    if isinstance(detection_metrics_matching_methods, str):
+        detection_metrics_matching_methods = [detection_metrics_matching_methods]
 
-    nibio_mls_subset: Literal["train", "val", "test", None] = None
-    if subset in ["train", "val", "test"]:
-        nibio_mls_subset = subset  # type: ignore[assignment]
-    elif subset is not None:
-        nibio_mls_subset = "val"
+    if isinstance(segmentation_metrics_matching_methods, str):
+        segmentation_metrics_matching_methods = [segmentation_metrics_matching_methods]
+    seg_metrics_matching_methods = segmentation_metrics_matching_methods
 
-    dataset_dict = {
-        "ForInstance": ForInstanceDataset(dataset_folder, subset=for_instance_subset),
-        "ForestSemantic": ForestSemanticDataset(dataset_folder),
-        "LAUTx": LautXDataset(dataset_folder),
-        "NIBIO_MLS": NibioMlsDataset(dataset_folder, subset=nibio_mls_subset),
-        "TreeLearn": TreeLearnDataset(dataset_folder),
-        "WythamWoods": WythamWoodsDataset(dataset_folder),
-    }
-
-    if datasets is None:
-        datasets_objects = list(dataset_dict.values())
-    else:
-        if isinstance(datasets, str):
-            datasets = [datasets]
-        datasets_objects = [dataset_dict[dataset_name] for dataset_name in datasets]
-
-    evaluation_voxel_sizes: List[float] = []
-    if isinstance(voxel_sizes, list):
-        evaluation_voxel_sizes.extend(voxel_sizes)
-    else:
-        evaluation_voxel_sizes.append(voxel_sizes)
+    if isinstance(partitions, str):
+        partitions = [partitions]
 
     groupings: List[
         Literal[
@@ -207,7 +301,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         if group_by == "Dataset":
             groups = ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
         elif group_by == "Platform":
-            groups = ["tls", "pls", "uls"]
+            groups = ["TLS", "PLS", "ULS"]
         elif group_by == "Season":
             groups = ["leaf-on", "leaf-off"]
         elif group_by == "StandType":
@@ -228,17 +322,27 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                 "\n" + "-" * 60 + f"\nEvaluation with voxel size {voxel_size} m, grouped by {group_by}\n" + "-" * 60,
                 "\n",
             )
-            metrics: List[pd.DataFrame] = []
-            metrics_per_xy_partition: List[pd.DataFrame] = []
-            metrics_per_z_partition: List[pd.DataFrame] = []
+            detection_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in detection_metrics_matching_methods}
+            seg_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in segmentation_metrics_matching_methods}
+            seg_metrics_per_xy_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
+            seg_metrics_per_z_partition: Dict[List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             for algorithm in algorithms:
                 print(f"Evaluate {algorithm}...")
                 for group in groups:
-                    metrics_per_file: List[pd.DataFrame] = []
-                    metrics_per_file_per_instance: List[pd.DataFrame] = []
-                    metrics_per_file_per_instance_per_xy_partition: List[pd.DataFrame] = []
-                    metrics_per_file_per_instance_per_z_partition: List[pd.DataFrame] = []
-                    print(f"    {group}")  # '└'  '├'
+                    detection_metrics_per_file: Dict[str, List[pd.DataFrame]] = {
+                        m: [] for m in detection_metrics_matching_methods
+                    }
+                    seg_metrics_per_file: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
+                    seg_metrics_per_file_per_instance: Dict[str, List[pd.DataFrame]] = {
+                        m: [] for m in seg_metrics_matching_methods
+                    }
+                    seg_metrics_per_file_per_instance_per_xy_partition: Dict[str, List[pd.DataFrame]] = {
+                        m: [] for m in seg_metrics_matching_methods
+                    }
+                    seg_metrics_per_file_per_instance_per_z_partition: Dict[str, List[pd.DataFrame]] = {
+                        m: [] for m in seg_metrics_matching_methods
+                    }
+                    print(f"    {group}")
 
                     for dataset in datasets_objects:
                         dataset_name = dataset.__class__.name
@@ -255,139 +359,142 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             if group_by != "Dataset" and file_metadata[group_by] != group:
                                 continue
 
-                            for file_prefix, metrics_list in [
-                                ("full", metrics),
-                                ("full", metrics_per_file),
-                                ("per_instance", metrics_per_file_per_instance),
-                                ("xy_partition", metrics_per_xy_partition),
-                                ("xy_partition_per_instance", metrics_per_file_per_instance_per_xy_partition),
-                                ("z_partition", metrics_per_z_partition),
-                                ("z_partition_per_instance", metrics_per_file_per_instance_per_z_partition),
-                            ]:
-                                if voxel_size > 0:
-                                    metrics_file_path = (
-                                        Path(per_file_metrics_folder)
-                                        / algorithm
-                                        / (
-                                            f"metrics_{group}_{file_id.replace('/', '_')}_{file_prefix}_"
-                                            + f"{int(voxel_size * 100)}_cm.csv"
-                                        )
+                            for matching_method in detection_metrics_matching_methods:
+                                metrics_file_path = _get_metrics_file_path(
+                                    Path(per_file_metrics_folder) / "instance_detection",
+                                    matching_method,
+                                    algorithm,
+                                    dataset_name,
+                                    file_id,
+                                    "",
+                                    voxel_size,
+                                )
+                                current_metrics = pd.read_csv(metrics_file_path)
+                                detection_metrics[matching_method].append(current_metrics)
+                                detection_metrics_per_file[matching_method].append(current_metrics)
+
+                            for matching_method in segmentation_metrics_matching_methods:
+                                for description, metrics_dict in [
+                                    ("", seg_metrics),
+                                    ("", seg_metrics_per_file),
+                                    ("per_instance", seg_metrics_per_file_per_instance),
+                                    ("xy_partition", seg_metrics_per_xy_partition),
+                                    ("xy_partition_per_instance", seg_metrics_per_file_per_instance_per_xy_partition),
+                                    ("z_partition", seg_metrics_per_z_partition),
+                                    ("z_partition_per_instance", seg_metrics_per_file_per_instance_per_z_partition),
+                                ]:
+                                    if description == "" and "full" not in partitions:
+                                        continue
+                                    if "xy_partition" in description and "xy" not in partitions:
+                                        continue
+                                    if "z_partition" in description and "z" not in partitions:
+                                        continue
+
+                                    metrics_file_path = _get_metrics_file_path(
+                                        Path(per_file_metrics_folder) / "instance_segmentation",
+                                        matching_method,
+                                        algorithm,
+                                        dataset_name,
+                                        file_id,
+                                        description,
+                                        voxel_size,
                                     )
-                                else:
-                                    metrics_file_path = (
-                                        Path(per_file_metrics_folder)
-                                        / algorithm
-                                        / f"metrics_{group}_{file_id.replace('/', '_')}_{file_prefix}.csv"
-                                    )
+                                    metrics_dict[matching_method].append(pd.read_csv(metrics_file_path))
 
-                                if metrics_file_path.exists():
-                                    metrics_i = pd.read_csv(metrics_file_path)
-                                    metrics_list.append(metrics_i)
+                    for matching_method in detection_metrics_matching_methods:
+                        if len(detection_metrics_per_file[matching_method]) > 0:
+                            metrics_per_file_df = pd.concat(detection_metrics_per_file[matching_method])
 
-                    if len(metrics_per_file) > 0:
-                        metrics_per_file_df = pd.concat(metrics_per_file)
-                        metrics_per_file_per_instance_df = pd.concat(metrics_per_file_per_instance)
+                            total_metrics = compute_total_metrics(
+                                group_by,
+                                metrics_per_file=metrics_per_file_df,
+                            )
+                            detection_metrics[matching_method].append(total_metrics)
 
-                        total_metrics = compute_total_metrics(
-                            group_by,
-                            metrics_per_file=metrics_per_file_df,
-                            metrics_per_file_per_instance=metrics_per_file_per_instance_df,
-                        )
-                        metrics.append(total_metrics)
+                    for matching_method in segmentation_metrics_matching_methods:
+                        if len(seg_metrics_per_file[matching_method]) > 0:
+
+                            metrics_per_file_df = pd.concat(seg_metrics_per_file[matching_method])
+                            metrics_per_file_per_instance_df = pd.concat(
+                                seg_metrics_per_file_per_instance[matching_method]
+                            )
+
+                            total_metrics = compute_total_metrics(
+                                group_by,
+                                metrics_per_file=metrics_per_file_df,
+                                metrics_per_file_per_instance=metrics_per_file_per_instance_df,
+                            )
+                            seg_metrics[matching_method].append(total_metrics)
 
                         for metrics_per_file_per_instance_i, metrics_per_partition_i in [
-                            (metrics_per_file_per_instance_per_xy_partition, metrics_per_xy_partition),
-                            (metrics_per_file_per_instance_per_z_partition, metrics_per_z_partition),
+                            (seg_metrics_per_file_per_instance_per_xy_partition, seg_metrics_per_xy_partition),
+                            (seg_metrics_per_file_per_instance_per_z_partition, seg_metrics_per_z_partition),
                         ]:
-                            if len(metrics_per_file_per_instance_i) > 0:
+                            if len(metrics_per_file_per_instance_i[matching_method]) > 0:
                                 total_metrics = compute_total_metrics(
-                                    group_by, metrics_per_file_per_instance=pd.concat(metrics_per_file_per_instance_i)
+                                    group_by,
+                                    metrics_per_file_per_instance=pd.concat(
+                                        metrics_per_file_per_instance_i[matching_method]
+                                    ),
                                 )
-                                metrics_per_partition_i.append(total_metrics)
+                                metrics_per_partition_i[matching_method].append(total_metrics)
 
-            for file_prefix, metrics_j in [
-                ("full", metrics),
-                ("xy_partition", metrics_per_xy_partition),
-                ("z_partition", metrics_per_z_partition),
+            for metric_type, description, metrics_j in [
+                ("instance_detection", "", detection_metrics),
+                ("instance_segmentation", "", seg_metrics),
+                ("instance_segmentation", "xy_partition", seg_metrics_per_xy_partition),
+                ("instance_segmentation", "z_partition", seg_metrics_per_z_partition),
             ]:
+                for matching_method in metrics_j.keys():
+                    if len(metrics_j[matching_method]) > 0:
+                        metrics_df = pd.concat(metrics_j[matching_method])
+                        ordered_columns = ["Algorithm", group_by, "File"]
+                        for column in metrics_df.columns:
+                            if column not in ordered_columns:
+                                ordered_columns.append(column)
+                        metrics_df = metrics_df[ordered_columns]
+                        for column in metrics_df.columns:
+                            if metrics_df[column].dtype in (np.float32, np.float64):
+                                metrics_df[column] = np.round(metrics_df[column], 2)
 
-                if len(metrics_j) > 0:
-                    metrics_df = pd.concat(metrics_j)
-                    ordered_columns = ["Algorithm", group_by, "File"]
-                    for column in metrics_df.columns:
-                        if column not in ordered_columns:
-                            ordered_columns.append(column)
-                    metrics_df = metrics_df[ordered_columns]
-                    for column in metrics_df.columns:
-                        if metrics_df[column].dtype in (np.float32, np.float64):
-                            metrics_df[column] = np.round(metrics_df[column], 2)
-                    metrics_df.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
-
-                    if voxel_size is not None:
-                        output_file = (
-                            Path(output_folder) / f"metrics_{group_by}_{file_prefix}_{int(voxel_size * 100)}_cm.csv"
-                        )
-                    else:
-                        output_file = Path(output_folder) / f"metrics_{group_by}_{file_prefix}.csv"
-                    output_file.parent.mkdir(exist_ok=True, parents=True)
-                    metrics_df.to_csv(output_file, index=False)
+                        if len(description) > 0:
+                            description = f"_{description}"
+                        if voxel_size > 0:
+                            file_name = f"metrics_{group_by}{description}_{int(voxel_size * 100)}_cm.csv"
+                        else:
+                            file_name = f"metrics_{group_by}{description}.csv"
+                        output_file = Path(output_folder) / metric_type / matching_method / file_name
+                        output_file.parent.mkdir(exist_ok=True, parents=True)
+                        metrics_df.to_csv(output_file, index=False)
 
 
 def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statements,too-many-branches
-    instance_segmentation_folder: str,
     dataset_folder: str,
+    instance_segmentation_folder: str,
     output_folder: str,
     *,
-    voxel_sizes: Union[float, List[float]] = -1,
+    algorithms: Optional[Union[str, List[str]]] = None,
+    datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
-    detection_metrics_matching_method: Union[str, List[str]] = "panoptic_segmentation",
-    segmentation_metrics_matching_method: Union[str, List[str]] = "for_ai_net_coverage",
-    partition: Union[str, List[str]] = "full",
+    voxel_sizes: Union[float, List[float]] = -1.0,
+    detection_metrics_matching_methods: Union[str, List[str]] = "panoptic_segmentation",
+    segmentation_metrics_matching_methods: Union[str, List[str]] = "for_ai_net_coverage",
+    compute_partition_metrics: bool = True,
     exclude_unlabeled_false_positives: bool = True,
+    min_tree_height_fp: float = 4.0,
+    invalid_instance_id: int = 0,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
 
-    algorithms = [
-        ("for_ai_net", "ForAINet"),
-        ("point2tree", "Point2tree"),
-        ("raycloudtools", "RayCloudTools"),
-        ("segment_any_tree", "SegmentAnyTree"),
-        ("tree_learn", "TreeLearn"),
-        ("treeseg", "treeseg"),
-        ("tree_x_pointtree", "treeX (pointtree)"),
-        ("tree_x_r", "treeX (R)"),
-    ]
-    for_instance_subset: Literal["dev", "test", None] = None
-    if subset == "test":
-        for_instance_subset = "test"
-    elif subset is not None:
-        for_instance_subset = "dev"
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+    datasets_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
+    evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes)
 
-    nibio_mls_subset: Literal["train", "val", "test", None] = None
-    if subset in ["train", "val", "test"]:
-        nibio_mls_subset = subset  # type: ignore[assignment]
-    elif subset is not None:
-        nibio_mls_subset = "val"
+    if isinstance(detection_metrics_matching_methods, str):
+        detection_metrics_matching_methods = [detection_metrics_matching_methods]
 
-    datasets = [
-        ForInstanceDataset(dataset_folder, subset=for_instance_subset),
-        ForestSemanticDataset(dataset_folder),
-        LautXDataset(dataset_folder),
-        NibioMlsDataset(dataset_folder, subset=nibio_mls_subset),
-        TreeLearnDataset(dataset_folder),
-        WythamWoodsDataset(dataset_folder),
-    ]
-
-    evaluation_voxel_sizes: List[float] = []
-    if isinstance(voxel_sizes, list):
-        evaluation_voxel_sizes.extend(voxel_sizes)
-    else:
-        evaluation_voxel_sizes.append(voxel_sizes)
-
-    if isinstance(partition, str):
-        partitions = [partition]
-    else:
-        partitions = partition
+    if isinstance(segmentation_metrics_matching_methods, str):
+        segmentation_metrics_matching_methods = [segmentation_metrics_matching_methods]
 
     for voxel_size in evaluation_voxel_sizes:  # pylint: disable=too-many-nested-blocks
         if voxel_size > 0:
@@ -395,10 +502,11 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
         else:
             resolution_str = "full resolution"
         print("\n" + "-" * 60 + f"\nEvaluation with {resolution_str}\n" + "-" * 60, "\n")
-        for algorithm, algorithm_name in algorithms:
+        for algorithm in algorithms:
+            algorithm_name = algorithm_names[algorithm]
             print(f"Evaluate {algorithm}...")
 
-            for dataset in datasets:
+            for dataset in datasets_objects:
                 dataset_name = dataset.__class__.name
                 print(f"    {dataset_name}")
 
@@ -413,8 +521,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                     file_path = (
                         Path(instance_segmentation_folder) / algorithm / dataset.__class__.name / file_id
                     ).with_suffix(".laz")
-                    if not file_path.exists():
-                        continue
+
                     point_cloud = read(file_path)
 
                     if voxel_size > 0:
@@ -425,23 +532,23 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             / f"{file_id}_downsampling_{int(voxel_size * 100)}_cm_indices.npy"
                         )
                         downsampling_indices = np.load(downsampling_indices_path)
-                        point_cloud = point_cloud.iloc[downsampling_indices]
-
-                    invalid_instance_id = 0
+                        point_cloud = point_cloud.iloc[downsampling_indices].copy()
 
                     target_instance_ids = point_cloud["instance_id"].to_numpy().astype(np.int64)
-                    target_instance_ids[target_instance_ids == invalid_instance_id] = -1
-                    target_instance_ids = make_labels_consecutive(
-                        target_instance_ids, ignore_id=-1  # type: ignore[assignment]
+                    consecutive_target_instance_ids = make_labels_consecutive(
+                        target_instance_ids, ignore_id=invalid_instance_id  # type: ignore[assignment]
                     )
+                    if (target_instance_ids != consecutive_target_instance_ids).any():
+                        raise ValueError("Target instance IDs must be consecutive.")
+                    del consecutive_target_instance_ids
 
                     predicted_instance_ids = point_cloud["instance_id_prediction"].to_numpy().astype(np.int64)
-                    predicted_instance_ids[predicted_instance_ids == invalid_instance_id] = -1
-                    predicted_instance_ids = make_labels_consecutive(
-                        predicted_instance_ids, ignore_id=-1  # type: ignore[assignment]
+                    consecutive_predicted_instance_ids = make_labels_consecutive(
+                        predicted_instance_ids, ignore_id=invalid_instance_id  # type: ignore[assignment]
                     )
-
-                    detection_matching = detection_metrics_matching_method
+                    if (predicted_instance_ids != consecutive_predicted_instance_ids).any():
+                        raise ValueError("Predicted instance IDs must be consecutive.")
+                    del consecutive_predicted_instance_ids
 
                     labeled_mask = None
                     if exclude_unlabeled_false_positives:
@@ -452,114 +559,242 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             )
                         labeled_mask = point_cloud["is_labeled"].to_numpy().astype(bool)
 
-                    seg_matching = segmentation_metrics_matching_method
-                    (
-                        metrics_i,
-                        segmentation_metrics_per_instance,
-                        segmentation_metrics_per_xy_partition,
-                        segmentation_metrics_per_instance_per_xy_partition,
-                        segmentation_metrics_per_z_partition,
-                        segmentation_metrics_per_instance_per_z_partition,
-                    ) = evaluate_instance_segmentation(
-                        point_cloud.xyz(),
-                        target_instance_ids,
-                        predicted_instance_ids,
-                        detection_metrics_matching_method=detection_matching,  # type: ignore[arg-type]
-                        segmentation_metrics_matching_method=seg_matching,  # type: ignore[arg-type]
-                        invalid_instance_id=-1,
-                        min_precision_fp=0.5,
-                        labeled_mask=labeled_mask,
-                        num_partitions=10,
-                        compute_partition_metrics="xy" in partitions or "z" in partitions,
-                    )
+                    for matching_method in detection_metrics_matching_methods:
+                        matched_target_ids, matched_predicted_ids = match_instances(
+                            point_cloud.xyz(),
+                            target_instance_ids,
+                            predicted_instance_ids,
+                            method=matching_method,
+                            invalid_instance_id=invalid_instance_id,
+                        )
 
-                    for file_prefix, metrics_df in [
-                        ("full", metrics_i),
-                        ("per_instance", segmentation_metrics_per_instance),
-                        ("xy_partition", segmentation_metrics_per_xy_partition),
-                        ("xy_partition_per_instance", segmentation_metrics_per_instance_per_xy_partition),
-                        ("z_partition", segmentation_metrics_per_z_partition),
-                        ("z_partition_per_instance", segmentation_metrics_per_instance_per_z_partition),
-                    ]:
-                        if "partition" in file_prefix and metrics_df is None:
-                            continue
-                        metrics_df = cast(pd.DataFrame, metrics_df)
+                        detection_metrics = instance_detection_metrics(
+                            point_cloud.xyz(),
+                            target_instance_ids,
+                            predicted_instance_ids,
+                            matched_predicted_ids,
+                            matched_target_ids,
+                            invalid_instance_id=invalid_instance_id,
+                            min_tree_height_fp=min_tree_height_fp,
+                            min_precision_fp=0.5,
+                            labeled_mask=labeled_mask,
+                        )
+
+                        metrics_df = pd.DataFrame([detection_metrics])
                         metrics_df["Algorithm"] = algorithm_name
                         metrics_df["Dataset"] = dataset_name
                         metrics_df["File"] = file_id
                         ordered_columns = ["Algorithm", "Dataset", "File"]
                         for column in metrics_df.columns:
                             if column not in ordered_columns:
-                                ordered_columns.append(column)
+                                renamed_column = f"Detection{column}"
+                                metrics_df.rename({column: renamed_column}, axis=1, inplace=True)
+                                ordered_columns.append(renamed_column)
                         metrics_df = metrics_df[ordered_columns]
 
-                        if voxel_size > 0:
-                            output_file = (
-                                Path(output_folder)
-                                / algorithm_name
-                                / (
-                                    f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}_"
-                                    + f"{int(voxel_size * 100)}_cm.csv"
-                                )
-                            )
-                        else:
-                            output_file = (
-                                Path(output_folder)
-                                / algorithm_name
-                                / f"metrics_{dataset_name}_{file_id.replace('/', '_')}_{file_prefix}.csv"
-                            )
+                        path_args = [
+                            Path(output_folder) / "instance_detection",
+                            matching_method,
+                            algorithm,
+                            dataset_name,
+                            file_id,
+                            "",
+                            voxel_size,
+                        ]
+
+                        output_file = _get_metrics_file_path(*path_args)
                         output_file.parent.mkdir(exist_ok=True, parents=True)
                         metrics_df.to_csv(output_file, index=False)
 
+                        np.save(
+                            _get_metrics_file_path(*path_args, prefix="matched_target_ids", suffix="npy"),
+                            matched_target_ids,
+                        )
+                        np.save(
+                            _get_metrics_file_path(*path_args, prefix="matched_predicted_ids", suffix="npy"),
+                            matched_predicted_ids,
+                        )
 
-def export_metrics_for_paper(grouped_metrics_folder: str, output_folder: str):
+                    for matching_method in segmentation_metrics_matching_methods:
+                        matched_target_ids, matched_predicted_ids = match_instances(
+                            point_cloud.xyz(),
+                            target_instance_ids,
+                            predicted_instance_ids,
+                            method=matching_method,
+                            invalid_instance_id=invalid_instance_id,
+                        )
+
+                        path_args = [
+                            Path(output_folder) / "instance_segmentation",
+                            matching_method,
+                            algorithm,
+                            dataset_name,
+                            file_id,
+                            "",
+                            voxel_size,
+                        ]
+
+                        np.save(
+                            _get_metrics_file_path(*path_args, prefix="matched_target_ids", suffix="npy"),
+                            matched_target_ids,
+                        )
+                        np.save(
+                            _get_metrics_file_path(*path_args, prefix="matched_predicted_ids", suffix="npy"),
+                            matched_predicted_ids,
+                        )
+
+                        segmentation_metrics, segmentation_metrics_per_instance = instance_segmentation_metrics(
+                            target_instance_ids,
+                            predicted_instance_ids,
+                            matched_predicted_ids,
+                            invalid_instance_id=invalid_instance_id,
+                        )
+
+                        segmentation_metrics_per_xy_partition = None
+                        segmentation_metrics_per_instance_per_xy_partition = None
+                        segmentation_metrics_per_z_partition = None
+                        segmentation_metrics_per_instance_per_z_partition = None
+
+                        if compute_partition_metrics:
+                            (
+                                segmentation_metrics_per_xy_partition,
+                                segmentation_metrics_per_instance_per_xy_partition,
+                            ) = instance_segmentation_metrics_per_partition(
+                                point_cloud.xyz(),
+                                target_instance_ids,
+                                predicted_instance_ids,
+                                matched_predicted_ids,
+                                partition="xy",
+                                invalid_instance_id=invalid_instance_id,
+                                num_partitions=10,
+                            )
+
+                            (
+                                segmentation_metrics_per_z_partition,
+                                segmentation_metrics_per_instance_per_z_partition,
+                            ) = instance_segmentation_metrics_per_partition(
+                                point_cloud.xyz(),
+                                target_instance_ids,
+                                predicted_instance_ids,
+                                matched_predicted_ids,
+                                partition="z",
+                                invalid_instance_id=invalid_instance_id,
+                                num_partitions=10,
+                            )
+
+                        for description, metrics_df in [
+                            ("", pd.DataFrame([segmentation_metrics])),
+                            ("per_instance", segmentation_metrics_per_instance),
+                            ("xy_partition", segmentation_metrics_per_xy_partition),
+                            ("xy_partition_per_instance", segmentation_metrics_per_instance_per_xy_partition),
+                            ("z_partition", segmentation_metrics_per_z_partition),
+                            ("z_partition_per_instance", segmentation_metrics_per_instance_per_z_partition),
+                        ]:
+                            if "partition" in description and metrics_df is None:
+                                continue
+                            metrics_df["Algorithm"] = algorithm_name
+                            metrics_df["Dataset"] = dataset_name
+                            metrics_df["File"] = file_id
+                            ordered_columns = ["Algorithm", "Dataset", "File"]
+                            for column in metrics_df.columns:
+                                if column not in ordered_columns:
+                                    renamed_column = f"Segmentation{column}"
+                                    metrics_df.rename({column: renamed_column}, axis=1, inplace=True)
+                                    ordered_columns.append(renamed_column)
+                            metrics_df = metrics_df[ordered_columns]
+
+                            output_file = _get_metrics_file_path(
+                                Path(output_folder) / "instance_segmentation",
+                                matching_method,
+                                algorithm,
+                                dataset_name,
+                                file_id,
+                                description,
+                                voxel_size,
+                            )
+                            output_file.parent.mkdir(exist_ok=True, parents=True)
+                            metrics_df.to_csv(output_file, index=False)
+
+
+def export_metrics_for_paper(
+    grouped_metrics_folder: str,
+    output_folder: str,
+    group_by: str,
+    partition: str,
+    detection_metrics_matching_method: str,
+    segmentation_metrics_matching_method: str,
+    algorithms: Union[str, List[str]] = None,
+    voxel_size: float = -1.0,
+):
     """
     Exports metrics used in the paper as CSV file.
     """
 
-    metrics_file_path = Path(grouped_metrics_folder) / "metrics_Dataset_full.csv"
-    metrics = pd.read_csv(metrics_file_path)
+    partition_str = ""
+    if partition != "full":
+        partition_str = f"_{partition}_partition"
 
+    resolution_str = ""
+    if voxel_size > 0:
+        resolution_str = f"_{int(voxel_size * 100)}_cm"
+
+    detection_metrics_file_path = (
+        Path(grouped_metrics_folder)
+        / "instance_detection"
+        / detection_metrics_matching_method
+        / f"metrics_{group_by}{resolution_str}.csv"
+    )
+    detection_metrics = pd.read_csv(detection_metrics_file_path)
+
+    seg_metrics_file_path = (
+        Path(grouped_metrics_folder)
+        / "instance_segmentation"
+        / segmentation_metrics_matching_method
+        / f"metrics_{group_by}{partition_str}{resolution_str}.csv"
+    )
+    seg_metrics = pd.read_csv(seg_metrics_file_path)
+
+    metrics = pd.merge(detection_metrics, seg_metrics, on=["Algorithm", "Dataset", "File"], how="inner")
     metrics_overview = metrics[metrics["File"] == "Total"]
 
-    for algorithm in [
-        "ForAINet",
-        "Point2tree",
-        "RayCloudTools",
-        "SegmentAnyTree",
-        "TreeLearn",
-        "treeseg",
-        "treeX (pointtree)",
-        "treeX (R)",
-    ]:
-        dataset_metrics = metrics_overview[metrics_overview["Algorithm"] == algorithm].copy()
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+
+    for algorithm in algorithms:
+        algorithm_name = algorithm_names[algorithm]
+        dataset_metrics = metrics_overview[metrics_overview["Algorithm"] == algorithm_name].copy()
         dataset_metrics = dataset_metrics.dropna(subset=["Dataset"])
+        if len(dataset_metrics) == 0:
+            continue
+
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO\-MLS")
+        dataset_metrics.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
 
-        output_file_path = Path(output_folder) / f"dataset/{algorithm}.csv"
+        output_file_path = (
+            Path(output_folder)
+            / f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}_{resolution_str}.csv"
+        )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
-        dataset_metrics.to_csv(output_file_path)
+        dataset_metrics.to_csv(output_file_path, sep=";", index=False)
 
 
-def export_computational_metrics(instance_segmentation_folder: str, output_folder: str) -> None:
+def export_computational_metrics(
+    dataset_folder: str,
+    instance_segmentation_folder: str,
+    output_folder: str,
+    algorithms: Optional[Union[str, List[str]]],
+    datasets: Optional[Union[str, List[str]]] = None,
+    subset: Literal["train", "val", "dev", "test"] = "test",
+) -> None:
     """
     Export metrics regarding the computational efficiency of the algorithms as a CSV file.
     """
 
-    algorithms = [
-        ("for_ai_net", "ForAINet"),
-        ("point2tree", "Point2tree"),
-        ("raycloudtools", "RayCloudTools"),
-        ("segment_any_tree", "SegmentAnyTree"),
-        ("tree_learn", "TreeLearn"),
-        ("treeseg", "treeseg"),
-        ("tree_x_pointtree", "treeX (pointtree)"),
-        ("tree_x_r", "treeX (R)"),
-    ]
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+    datasets = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
 
-    files = [
+    example_files = [
         ("ForInstance/RMIT, test", "ForInstance/RMIT/test_metrics.csv"),
         ("ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"),
         ("LAUTx, plot 1", "LAUTx/p1_metrics.csv"),
@@ -570,10 +805,12 @@ def export_computational_metrics(instance_segmentation_folder: str, output_folde
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
 
-    for algorithm, algorithm_name in algorithms:
+    print("Export computational metrics for example files...")
+    for algorithm in algorithms:
         print(f"Evaluate {algorithm}...")
+        algorithm_name = algorithm_names[algorithm]
         computational_metrics = []
-        for file_name, file_path in files:
+        for file_name, file_path in example_files:
             metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
             if not metrics_file_path.exists():
                 continue
@@ -597,8 +834,292 @@ def export_computational_metrics(instance_segmentation_folder: str, output_folde
 
         if len(computational_metrics) > 0:
             computational_metrics_df = pd.concat(computational_metrics)
-            output_file_path = Path(output_folder) / f"{algorithm_name}.csv"
+            output_file_path = Path(output_folder) / f"{algorithm}_example_files.csv"
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
+
+    print("Export computational metrics for entire datasets...")
+    for algorithm in algorithms:
+        print(f"Evaluate {algorithm}...")
+        algorithm_name = algorithm_names[algorithm]
+        computational_metrics = []
+
+        for dataset in datasets:
+            dataset_name = dataset.__class__.name
+
+            metrics_per_dataset = []
+            for file_id, _ in dataset.files():
+                metrics_file_path = (
+                    Path(instance_segmentation_folder) / algorithm / dataset_name / f"{file_id}_metrics.csv"
+                )
+                metrics = pd.read_csv(metrics_file_path)
+                metrics["Algorithm"] = algorithm_name
+                metrics["File"] = file_name
+                metrics.rename(
+                    {
+                        "Wall Clock Time [s]": "WallClockTime",
+                        "CPU Time [s]": "CPUTime",
+                        "Maximum Resident Set Size [MB]": "MaxResidentSetSize",
+                    },
+                    axis=1,
+                    inplace=True,
+                )
+                metrics_per_dataset.append(metrics)
+            metrics_per_dataset_df = pd.concat(metrics_per_dataset)
+            total_metrics = {
+                "Dataset": dataset_name,
+                "Algorithm": algorithm,
+                "WallClockTime": metrics_per_dataset_df["WallClockTime"].sum(),
+                "CPUTime": metrics_per_dataset_df["CPUTime"].sum(),
+                "MaxResidentSetSize": metrics_per_dataset_df["MaxResidentSetSize"].max(),
+            }
+            computational_metrics.append(total_metrics)
+
+        if len(computational_metrics) > 0:
+            computational_metrics_df = pd.DataFrame(computational_metrics)
+            output_file_path = Path(output_folder) / f"{algorithm}_datasets.csv"
+            computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
+
+
+def export_point_cloud_detection_results(
+    dataset_folder: str,
+    instance_segmentation_folder: str,
+    per_file_metrics_folder: str,
+    output_folder: str,
+    algorithms: Optional[Union[str, List[str]]],
+    datasets: Optional[Union[str, List[str]]] = None,
+    subset: Literal["train", "val", "dev", "test"] = "test",
+    voxel_sizes: Union[float, List[float]] = -1,
+    detection_metrics_matching_method: str = "panoptic_segmentation",
+    invalid_instance_id: int = 0,
+):
+    """
+    Exports the processed point clouds with columns :code:`tp`, code:`fp`, and :code:`fn`, indicating which instances
+    are true positives, false positives, and false negatives, respectively.
+    """
+
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+    dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
+    evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
+
+    for algorithm in algorithms:
+        algorithm_name = algorithm_names[algorithm]
+        print("\n" + "-" * 60 + f"\nExport results of {algorithm_name}\n" + "-" * 60, "\n")
+        algorithm_folder = Path(instance_segmentation_folder) / algorithm
+        for voxel_size in evaluation_voxel_sizes:
+            if voxel_size > 0:
+                resolution_str = f"_{int(voxel_size * 100)}_cm"
+            else:
+                resolution_str = ""
+
+            for dataset in dataset_objects:
+                dataset_name = dataset.__class__.name
+                print(dataset_name)
+                dataset_folder = Path(algorithm_folder) / dataset_name
+                for file_id, _ in dataset.files():
+                    print(f"  {file_id}")
+
+                    matched_target_ids_file = _get_metrics_file_path(
+                        Path(per_file_metrics_folder) / "instance_detection",
+                        detection_metrics_matching_method,
+                        algorithm,
+                        dataset_name,
+                        file_id,
+                        "",
+                        voxel_size,
+                        prefix="matched_target_ids",
+                        suffix="npy",
+                    )
+                    matched_predicted_ids_file = _get_metrics_file_path(
+                        Path(per_file_metrics_folder) / "instance_detection",
+                        detection_metrics_matching_method,
+                        algorithm,
+                        dataset_name,
+                        file_id,
+                        "",
+                        voxel_size,
+                        prefix="matched_predicted_ids",
+                        suffix="npy",
+                    )
+
+                    matched_target_ids = np.load(matched_target_ids_file)
+                    matched_predicted_ids = np.load(matched_predicted_ids_file)
+
+                    point_cloud = read((dataset_folder / file_id).with_suffix(".laz"))
+
+                    target_instance_ids = point_cloud["instance_id"]
+                    consecutive_target_instance_ids = make_labels_consecutive(
+                        target_instance_ids, ignore_id=invalid_instance_id
+                    )
+                    if (target_instance_ids != consecutive_target_instance_ids).any():
+                        raise ValueError("Target instance IDs must be consecutive.")
+                    del consecutive_target_instance_ids
+
+                    prediction_instance_ids = point_cloud["instance_id_prediction"]
+                    consecutive_prediction_instance_ids = make_labels_consecutive(
+                        prediction_instance_ids, ignore_id=invalid_instance_id
+                    )
+                    if (prediction_instance_ids != consecutive_prediction_instance_ids).any():
+                        raise ValueError("Predicted instance IDs must be consecutive.")
+                    del consecutive_prediction_instance_ids
+
+                    unique_target_instance_ids = np.unique(target_instance_ids)
+                    unique_target_instance_ids = unique_target_instance_ids[
+                        unique_target_instance_ids != invalid_instance_id
+                    ]
+                    unique_prediction_instance_ids = np.unique(prediction_instance_ids)
+                    unique_prediction_instance_ids = unique_prediction_instance_ids[
+                        unique_prediction_instance_ids != invalid_instance_id
+                    ]
+
+                    if len(unique_target_instance_ids) > 0:
+                        start_instance_id_target = unique_target_instance_ids.min()
+                    else:
+                        start_instance_id_target = None
+                    if len(unique_prediction_instance_ids) > 0:
+                        start_instance_id_prediction = unique_prediction_instance_ids.min()
+                    else:
+                        start_instance_id_prediction = None
+
+                    if (
+                        start_instance_id_target is not None
+                        and start_instance_id_prediction is not None
+                        and start_instance_id_target != start_instance_id_prediction
+                    ):
+                        raise ValueError("Start instance IDs for target and prediction must be identical.")
+
+                    point_cloud["tp"] = 0
+                    point_cloud["fp"] = 0
+                    point_cloud["fn"] = 0
+
+                    for target_idx, target_id in enumerate(unique_target_instance_ids):
+                        instance_mask = target_instance_ids == target_id
+
+                        if matched_predicted_ids[target_idx] == invalid_instance_id:
+                            point_cloud.loc[instance_mask, "fn"] = 1
+
+                    for prediction_idx, predicted_id in enumerate(unique_prediction_instance_ids):
+                        instance_mask = prediction_instance_ids == predicted_id
+
+                        if matched_target_ids[prediction_idx] == invalid_instance_id:
+                            point_cloud.loc[instance_mask, "fp"] = 1
+                        else:
+                            point_cloud.loc[instance_mask, "tp"] = 1
+
+                    output_path = (
+                        Path(output_folder)
+                        / detection_metrics_matching_method
+                        / algorithm
+                        / dataset_name
+                        / f"{file_id}{resolution_str}.laz"
+                    )
+                    output_path.parent.mkdir(exist_ok=True, parents=True)
+                    point_cloud.to(output_path)
+
+
+def export_point_cloud_segmentation_results(
+    dataset_folder: str,
+    instance_segmentation_folder: str,
+    per_file_metrics_folder: str,
+    output_folder: str,
+    algorithms: Optional[Union[str, List[str]]],
+    target_ids: Optional[Union[int, List[int]]] = None,
+    datasets: Optional[Union[str, List[str]]] = None,
+    subset: Literal["train", "val", "dev", "test"] = "test",
+    voxel_sizes: Union[float, List[float]] = -1,
+    segmentation_metrics_matching_method: str = "for_ai_net_coverage",
+    invalid_instance_id: int = 0,
+):
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+    dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
+    evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
+
+    for algorithm in algorithms:
+        algorithm_name = algorithm_names[algorithm]
+        print("\n" + "-" * 60 + f"\nExport results of {algorithm_name}\n" + "-" * 60, "\n")
+        algorithm_folder = Path(instance_segmentation_folder) / algorithm
+        for voxel_size in evaluation_voxel_sizes:
+            if voxel_size > 0:
+                resolution_str = f"_{int(voxel_size * 100)}_cm"
+            else:
+                resolution_str = ""
+
+            for dataset in dataset_objects:
+                dataset_name = dataset.__class__.name
+                print(dataset_name)
+                dataset_folder = Path(algorithm_folder) / dataset_name
+                for file_id, _ in dataset.files():
+                    print(f"  {file_id}")
+
+                    matched_predicted_ids_file = _get_metrics_file_path(
+                        Path(per_file_metrics_folder) / "instance_segmentation",
+                        segmentation_metrics_matching_method,
+                        algorithm,
+                        dataset_name,
+                        file_id,
+                        "",
+                        voxel_size,
+                        prefix="matched_predicted_ids",
+                        suffix="npy",
+                    )
+
+                    matched_predicted_ids = np.load(matched_predicted_ids_file)
+
+                    point_cloud = read((dataset_folder / file_id).with_suffix(".laz"))
+
+                    target_instance_ids = point_cloud["instance_id"]
+                    consecutive_target_instance_ids = make_labels_consecutive(
+                        target_instance_ids, ignore_id=invalid_instance_id
+                    )
+                    if (target_instance_ids != consecutive_target_instance_ids).any():
+                        raise ValueError("Target instance IDs must be consecutive.")
+                    del consecutive_target_instance_ids
+
+                    prediction_instance_ids = point_cloud["instance_id_prediction"]
+                    consecutive_prediction_instance_ids = make_labels_consecutive(
+                        prediction_instance_ids, ignore_id=invalid_instance_id
+                    )
+                    if (prediction_instance_ids != consecutive_prediction_instance_ids).any():
+                        raise ValueError("Predicted instance IDs must be consecutive.")
+                    del consecutive_prediction_instance_ids
+
+                    unique_target_ids = np.unique(target_instance_ids)
+                    unique_target_ids = unique_target_ids[unique_target_ids != invalid_instance_id]
+
+                    if target_ids is None:
+                        target_ids = unique_target_ids
+
+                    for target_id in target_ids:
+                        target_idx = np.argwhere(unique_target_ids == target_id)
+                        assert len(target_idx) == 1
+                        predicted_id = matched_predicted_ids[target_idx].reshape(1)[0]
+
+                        tp_mask = np.logical_and(
+                            target_instance_ids == target_id, prediction_instance_ids == predicted_id
+                        )
+                        fp_mask = np.logical_and(
+                            target_instance_ids != target_id, prediction_instance_ids == predicted_id
+                        )
+                        fn_mask = np.logical_and(
+                            target_instance_ids == target_id, prediction_instance_ids != predicted_id
+                        )
+
+                        point_cloud["tp"] = 0
+                        point_cloud["fp"] = 0
+                        point_cloud["fn"] = 0
+
+                        point_cloud.loc[tp_mask, "tp"] = 1
+                        point_cloud.loc[fp_mask, "fp"] = 1
+                        point_cloud.loc[fn_mask, "fn"] = 1
+
+                        output_path = (
+                            Path(output_folder)
+                            / segmentation_metrics_matching_method
+                            / algorithm
+                            / dataset_name
+                            / f"{file_id}_tree_{target_id}_{resolution_str}.laz"
+                        )
+                        output_path.parent.mkdir(exist_ok=True, parents=True)
+                        point_cloud.to(output_path)
 
 
 if __name__ == "__main__":
@@ -608,5 +1129,7 @@ if __name__ == "__main__":
             "group_metrics": group_metrics,
             "export_metrics_for_paper": export_metrics_for_paper,
             "export_computational_metrics": export_computational_metrics,
+            "export_point_cloud_detection_results": export_point_cloud_detection_results,
+            "export_point_cloud_segmentation_results": export_point_cloud_segmentation_results,
         }
     )
