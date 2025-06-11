@@ -31,8 +31,9 @@ def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, prese
             config_dict = yaml.safe_load(f)
         for key, value in config_dict.items():
             kwargs[key] = value
+    kwargs["invalid_tree_id"] = 0
 
-    algorithm = TreeXAlgorithm(**kwargs, invalid_tree_id=0)
+    algorithm = TreeXAlgorithm(**kwargs)
     point_cloud = read(input_file)
     instance_ids, _, _ = algorithm(point_cloud.xyz())
     point_cloud["instance_id_prediction"] = instance_ids
