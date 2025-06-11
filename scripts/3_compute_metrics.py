@@ -1,7 +1,7 @@
 """Script for computing the evaluation metrics for each dataset and algorithm."""  # pylint: disable=too-many-lines
 
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Union, cast
+from typing import Dict, List, Literal, Optional, Tuple, Union, cast
 
 import fire
 import numpy as np
@@ -26,7 +26,7 @@ from tree_seg_benchmark.datasets import (
 )
 
 
-def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> List[str]:
+def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> Tuple[List[str], Dict[str, str]]:
     """
     Returns:
         : Tuple of two elements:
@@ -92,7 +92,7 @@ def _get_datasets(
     elif subset is not None:
         nibio_mls_subset = "val"
 
-    dataset_objects = []
+    dataset_objects: List[Dataset] = []
 
     if "ForInstance" in datasets:
         dataset_objects.append(ForInstanceDataset(dataset_folder, subset=for_instance_subset))
@@ -328,7 +328,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             detection_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in detection_metrics_matching_methods}
             seg_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in segmentation_metrics_matching_methods}
             seg_metrics_per_xy_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
-            seg_metrics_per_z_partition: Dict[List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
+            seg_metrics_per_z_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             for algorithm in algorithms:
                 print(f"Evaluate {algorithm}...")
                 for group in groups:
@@ -539,7 +539,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                     target_instance_ids = point_cloud["instance_id"].to_numpy().astype(np.int64)
                     consecutive_target_instance_ids = make_labels_consecutive(
-                        target_instance_ids, ignore_id=invalid_instance_id  # type: ignore[assignment]
+                        target_instance_ids, ignore_id=invalid_instance_id
                     )
                     if (target_instance_ids != consecutive_target_instance_ids).any():
                         raise ValueError("Target instance IDs must be consecutive.")
@@ -547,7 +547,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                     predicted_instance_ids = point_cloud["instance_id_prediction"].to_numpy().astype(np.int64)
                     consecutive_predicted_instance_ids = make_labels_consecutive(
-                        predicted_instance_ids, ignore_id=invalid_instance_id  # type: ignore[assignment]
+                        predicted_instance_ids, ignore_id=invalid_instance_id
                     )
                     if (predicted_instance_ids != consecutive_predicted_instance_ids).any():
                         raise ValueError("Predicted instance IDs must be consecutive.")
@@ -567,7 +567,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             point_cloud.xyz(),
                             target_instance_ids,
                             predicted_instance_ids,
-                            method=matching_method,
+                            method=matching_method,  # type: ignore[arg-type]
                             invalid_instance_id=invalid_instance_id,
                         )
 
@@ -605,16 +605,20 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             voxel_size,
                         ]
 
-                        output_file = _get_metrics_file_path(*path_args)
+                        output_file = _get_metrics_file_path(*path_args)  # type: ignore[arg-type]
                         output_file.parent.mkdir(exist_ok=True, parents=True)
                         metrics_df.to_csv(output_file, index=False)
 
                         np.save(
-                            _get_metrics_file_path(*path_args, prefix="matched_target_ids", suffix="npy"),
+                            _get_metrics_file_path(
+                                *path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
+                            ),
                             matched_target_ids,
                         )
                         np.save(
-                            _get_metrics_file_path(*path_args, prefix="matched_predicted_ids", suffix="npy"),
+                            _get_metrics_file_path(
+                                *path_args, prefix="matched_predicted_ids", suffix="npy"  # type: ignore[arg-type]
+                            ),
                             matched_predicted_ids,
                         )
 
@@ -623,7 +627,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             point_cloud.xyz(),
                             target_instance_ids,
                             predicted_instance_ids,
-                            method=matching_method,
+                            method=matching_method,  # type: ignore[arg-type]
                             invalid_instance_id=invalid_instance_id,
                         )
 
@@ -638,11 +642,15 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                         ]
 
                         np.save(
-                            _get_metrics_file_path(*path_args, prefix="matched_target_ids", suffix="npy"),
+                            _get_metrics_file_path(
+                                *path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
+                            ),
                             matched_target_ids,
                         )
                         np.save(
-                            _get_metrics_file_path(*path_args, prefix="matched_predicted_ids", suffix="npy"),
+                            _get_metrics_file_path(
+                                *path_args, prefix="matched_predicted_ids", suffix="npy"  # type: ignore[arg-type]
+                            ),
                             matched_predicted_ids,
                         )
 
@@ -685,7 +693,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 num_partitions=10,
                             )
 
-                        for description, metrics_df in [
+                        for description, metrics_df in [  # type: ignore[assignment]
                             ("", pd.DataFrame([segmentation_metrics])),
                             ("per_instance", segmentation_metrics_per_instance),
                             ("xy_partition", segmentation_metrics_per_xy_partition),
@@ -727,7 +735,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
     detection_metrics_matching_method: str,
     segmentation_metrics_matching_method: str,
     *,
-    algorithms: Union[str, List[str]] = None,
+    algorithms: Optional[Union[str, List[str]]] = None,
     voxel_size: float = -1.0,
 ):
     """
@@ -775,9 +783,8 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO\-MLS")
         dataset_metrics.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
 
-        output_file_path = (
-            Path(output_folder)
-            / f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
+        output_file_path = Path(output_folder) / (
+            f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
             + f"_{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
@@ -798,7 +805,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     """
 
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
-    datasets = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
+    dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
 
     example_files = [
         ("ForInstance/RMIT, test", "ForInstance/RMIT/test_metrics.csv"),
@@ -815,7 +822,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     for algorithm in algorithms:
         print(f"Evaluate {algorithm}...")
         algorithm_name = algorithm_names[algorithm]
-        computational_metrics = []
+        example_computational_metrics = []
         for file_name, file_path in example_files:
             metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
             if not metrics_file_path.exists():
@@ -836,10 +843,10 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
             metrics["MaxResidentSetSize"] = metrics["MaxResidentSetSize"] / 1000
             for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
                 metrics[column] = np.round(metrics[column], 2)
-            computational_metrics.append(metrics)
+            example_computational_metrics.append(metrics)
 
-        if len(computational_metrics) > 0:
-            computational_metrics_df = pd.concat(computational_metrics)
+        if len(example_computational_metrics) > 0:
+            computational_metrics_df = pd.concat(example_computational_metrics)
             output_file_path = Path(output_folder) / f"{algorithm}_example_files.csv"
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
@@ -849,7 +856,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
         algorithm_name = algorithm_names[algorithm]
         computational_metrics = []
 
-        for dataset in datasets:
+        for dataset in dataset_objects:
             dataset_name = dataset.__class__.name
 
             metrics_per_dataset = []
@@ -921,7 +928,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
             for dataset in dataset_objects:
                 dataset_name = dataset.__class__.name
                 print(dataset_name)
-                dataset_folder = Path(algorithm_folder) / dataset_name
+                dataset_folder_path = Path(algorithm_folder) / dataset_name
                 for file_id, _ in dataset.files():
                     print(f"  {file_id}")
 
@@ -951,9 +958,9 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                     matched_target_ids = np.load(matched_target_ids_file)
                     matched_predicted_ids = np.load(matched_predicted_ids_file)
 
-                    point_cloud = read((dataset_folder / file_id).with_suffix(".laz"))
+                    point_cloud = read((dataset_folder_path / file_id).with_suffix(".laz"))
 
-                    target_instance_ids = point_cloud["instance_id"]
+                    target_instance_ids = point_cloud["instance_id"].to_numpy()
                     consecutive_target_instance_ids = make_labels_consecutive(
                         target_instance_ids, ignore_id=invalid_instance_id
                     )
@@ -961,7 +968,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                         raise ValueError("Target instance IDs must be consecutive.")
                     del consecutive_target_instance_ids
 
-                    prediction_instance_ids = point_cloud["instance_id_prediction"]
+                    prediction_instance_ids = point_cloud["instance_id_prediction"].to_numpy()
                     consecutive_prediction_instance_ids = make_labels_consecutive(
                         prediction_instance_ids, ignore_id=invalid_instance_id
                     )
@@ -1059,7 +1066,7 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
             for dataset in dataset_objects:
                 dataset_name = dataset.__class__.name
                 print(dataset_name)
-                dataset_folder = Path(algorithm_folder) / dataset_name
+                dataset_folder_path = Path(algorithm_folder) / dataset_name
                 for file_id, _ in dataset.files():
                     print(f"  {file_id}")
 
@@ -1077,9 +1084,9 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
 
                     matched_predicted_ids = np.load(matched_predicted_ids_file)
 
-                    point_cloud = read((dataset_folder / file_id).with_suffix(".laz"))
+                    point_cloud = read((dataset_folder_path / file_id).with_suffix(".laz"))
 
-                    target_instance_ids = point_cloud["instance_id"]
+                    target_instance_ids = point_cloud["instance_id"].to_numpy()
                     consecutive_target_instance_ids = make_labels_consecutive(
                         target_instance_ids, ignore_id=invalid_instance_id
                     )
@@ -1087,7 +1094,7 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
                         raise ValueError("Target instance IDs must be consecutive.")
                     del consecutive_target_instance_ids
 
-                    prediction_instance_ids = point_cloud["instance_id_prediction"]
+                    prediction_instance_ids = point_cloud["instance_id_prediction"].to_numpy()
                     consecutive_prediction_instance_ids = make_labels_consecutive(
                         prediction_instance_ids, ignore_id=invalid_instance_id
                     )
@@ -1100,6 +1107,9 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
 
                     if target_ids is None:
                         target_ids = unique_target_ids
+                    elif isinstance(target_ids, int):
+                        target_ids = [target_ids]
+                    target_ids = cast(List[int], target_ids)
 
                     for target_id in target_ids:
                         target_idx = np.argwhere(unique_target_ids == target_id)
