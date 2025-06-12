@@ -70,7 +70,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             str(tmp_dir_path.resolve()),
         ]
         if config is not None:
-            command.extend(["--cofig", config])
+            command.extend(["--config", config])
         if preset is not None:
             command.extend(["--preset", preset])
 
