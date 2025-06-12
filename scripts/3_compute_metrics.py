@@ -640,11 +640,13 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             "",
                             voxel_size,
                         ]
+                        matched_target_ids_file = _get_metrics_file_path(
+                            *path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
+                        )
+                        matched_target_ids_file.parent.mkdir(exist_ok=True, parents=True)
 
                         np.save(
-                            _get_metrics_file_path(
-                                *path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
-                            ),
+                            matched_target_ids_file,
                             matched_target_ids,
                         )
                         np.save(
