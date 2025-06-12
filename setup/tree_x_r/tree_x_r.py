@@ -124,34 +124,39 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             / f"{file_stem}.laz_blanks.laz"
         )
 
-        tree_point_cloud = read(crowns_output_path)
-        tree_point_cloud[["x", "y", "z"]] = tree_point_cloud.xyz() + offset
-        non_tree_point_cloud = read(blanks_output_path)
-        non_tree_point_cloud[["x", "y", "z"]] = non_tree_point_cloud.xyz() + offset
+        if crowns_output_path.exists():
+            tree_point_cloud = read(crowns_output_path)
+            tree_point_cloud[["x", "y", "z"]] = tree_point_cloud.xyz() + offset
+            non_tree_point_cloud = read(blanks_output_path)
+            non_tree_point_cloud[["x", "y", "z"]] = non_tree_point_cloud.xyz() + offset
 
-        instance_ids = np.zeros(len(tree_point_cloud) + len(non_tree_point_cloud), dtype=np.uint32)
+            instance_ids = np.zeros(len(tree_point_cloud) + len(non_tree_point_cloud), dtype=np.uint32)
 
-        instance_ids[: len(tree_point_cloud)] = make_labels_consecutive(
-            tree_point_cloud["StemID"].to_numpy(), start_id=1
-        )
-        instance_ids[len(tree_point_cloud) :] = 0
-
-        # to map the tree IDs of the merged predicted point cloud to the original point cloud, both point clouds are
-        # sorted by the xyz coordinates, the instance IDs are mapped and the sorting is reversed afterwards
-        sorting_indices_predicted = np.lexsort(
-            (
-                np.concatenate((tree_point_cloud["x"], non_tree_point_cloud["x"])),
-                np.concatenate((tree_point_cloud["y"], non_tree_point_cloud["y"])),
-                np.concatenate((tree_point_cloud["z"], non_tree_point_cloud["z"])),
+            instance_ids[: len(tree_point_cloud)] = make_labels_consecutive(
+                tree_point_cloud["StemID"].to_numpy(), start_id=1
             )
-        )
-        sorting_indices_original = np.lexsort((input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"]))
+            instance_ids[len(tree_point_cloud) :] = 0
 
-        input_point_cloud["instance_id_prediction"] = instance_ids[sorting_indices_predicted][
-            np.argsort(sorting_indices_original)
-        ]
+            # to map the tree IDs of the merged predicted point cloud to the original point cloud, both point clouds are
+            # sorted by the xyz coordinates, the instance IDs are mapped and the sorting is reversed afterwards
+            sorting_indices_predicted = np.lexsort(
+                (
+                    np.concatenate((tree_point_cloud["x"], non_tree_point_cloud["x"])),
+                    np.concatenate((tree_point_cloud["y"], non_tree_point_cloud["y"])),
+                    np.concatenate((tree_point_cloud["z"], non_tree_point_cloud["z"])),
+                )
+            )
+            sorting_indices_original = np.lexsort(
+                (input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"])
+            )
 
-        input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
+            input_point_cloud["instance_id_prediction"] = instance_ids[sorting_indices_predicted][
+                np.argsort(sorting_indices_original)
+            ]
+
+            input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
+        else:
+            input_point_cloud["instance_id_prediction"] = np.zeros(len(input_point_cloud), dtype=np.uint32)
     finally:
         shutil.rmtree(tmp_dir_path)
 
