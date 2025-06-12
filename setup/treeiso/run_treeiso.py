@@ -18,7 +18,7 @@ def tree_iso(  # pylint: disable=too-many-locals
     *,
     voxel_size: Optional[float] = 0.02,
     outlier_removal_k: int = 10,
-    outlier_removal_std_multiplier: float = 1.0,
+    outlier_removal_std_multiplier: float = 3.0,
     csf_terrain_classification_threshold: float = 0.5,
     csf_correct_steep_slope: bool = False,
     csf_iterations: int = 500,
@@ -40,7 +40,7 @@ def tree_iso(  # pylint: disable=too-many-locals
         outlier_removal_k: Number of neighboring points to consider in statistical outlier removal. Defaults to
             :code:`10`.
         outlier_removal_std_multiplier: Multiplier for the standard deviation in the calculation of the distance
-            threshold in statistical outlier removal. Defaults to :code:`1.0`
+            threshold in statistical outlier removal. Defaults to :code:`3.0`
         csf_terrain_classification_threshold: Maximum height above the cloth a point can have in the CSF algorithm in
             order to be classified as terrain point (in meters). All points whose distance to the cloth is equal or
             below this threshold are classified as terrain points.
@@ -99,7 +99,7 @@ def tree_iso(  # pylint: disable=too-many-locals
         instance_ids_downsampled[terrain_classification == 1] = make_labels_consecutive(
             result["final_segs"].to_numpy(), start_id=1
         )
-        instance_ids[selected_indices] = instance_ids_downsampled[inverse_indices] + 1
+        instance_ids[selected_indices] = instance_ids_downsampled[inverse_indices]
     else:
         instance_ids[selected_indices[terrain_classification == 1]] = make_labels_consecutive(
             result["final_segs"].to_numpy(), start_id=1
