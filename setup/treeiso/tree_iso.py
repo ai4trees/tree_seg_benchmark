@@ -20,7 +20,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals
     output_dir: str,
     performance_metrics_file: Optional[str] = None,
     voxel_size: Optional[float] = 0.02,
-    source_dir: str = "/workspace/treeiso/Python",
+    source_dir: str = "/workspace/treeiso/PythonCpp",
 ) -> None:
     """
     Script to process point cloud files with treeiso (C++ accelerated Python implementation).
