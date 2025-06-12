@@ -103,7 +103,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals
         max_dist = 0.1
         mask = neighbor_dists <= max_dist
 
-        instance_ids[interpolation_indices[mask]] = instance_ids[has_instance_label][neighbor_indices[mask]]
+        interpolated_instance_ids = instance_ids[has_instance_label][neighbor_indices[mask]]  # type: ignore[index]
+        instance_ids[interpolation_indices[mask]] = interpolated_instance_ids
         input_point_cloud["instance_id_prediction"] = instance_ids
 
         input_point_cloud.to(output_dir_path / file_name)
