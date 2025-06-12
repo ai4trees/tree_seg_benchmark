@@ -146,7 +146,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
                     np.concatenate((tree_point_cloud["z"], non_tree_point_cloud["z"])),
                 )
             )
-            sorting_indices_original = np.lexsort((input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"]))
+            sorting_indices_original = np.lexsort(
+                (input_point_cloud["x"], input_point_cloud["y"], input_point_cloud["z"])
+            )
 
             input_point_cloud["instance_id_prediction"] = instance_ids[sorting_indices_predicted][
                 np.argsort(sorting_indices_original)
