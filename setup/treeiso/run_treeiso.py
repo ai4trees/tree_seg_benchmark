@@ -9,12 +9,13 @@ import numpy as np
 from pointtorch import read
 from pointtorch.operations.numpy import voxel_downsampling, make_labels_consecutive
 from pointtree.operations import cloth_simulation_filtering, statistical_outlier_removal
-from treeiso import process_las_file  # type: ignore [import-not-found], pylint: disable=no-name-in-module
+from treeiso import process_las_file  # type: ignore [import-not-found] # pylint: disable=no-name-in-module
 
 
 def tree_iso(  # pylint: disable=too-many-locals
     input_file: str,
     output_dir: str,
+    *,
     voxel_size: Optional[float] = 0.02,
     outlier_removal_k: int = 10,
     outlier_removal_std_multiplier: float = 1.0,
