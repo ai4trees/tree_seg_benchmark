@@ -18,7 +18,7 @@ def tree_iso(  # pylint: disable=too-many-locals
     *,
     voxel_size: Optional[float] = 0.02,
     outlier_removal_k: int = 10,
-    outlier_removal_std_multiplier: float = 3.0,
+    outlier_removal_std_multiplier: float = 4.0,
     csf_terrain_classification_threshold: float = 0.5,
     csf_correct_steep_slope: bool = False,
     csf_iterations: int = 500,
@@ -40,7 +40,7 @@ def tree_iso(  # pylint: disable=too-many-locals
         outlier_removal_k: Number of neighboring points to consider in statistical outlier removal. Defaults to
             :code:`10`.
         outlier_removal_std_multiplier: Multiplier for the standard deviation in the calculation of the distance
-            threshold in statistical outlier removal. Defaults to :code:`3.0`
+            threshold in statistical outlier removal. Defaults to :code:`4.0`
         csf_terrain_classification_threshold: Maximum height above the cloth a point can have in the CSF algorithm in
             order to be classified as terrain point (in meters). All points whose distance to the cloth is equal or
             below this threshold are classified as terrain points.
