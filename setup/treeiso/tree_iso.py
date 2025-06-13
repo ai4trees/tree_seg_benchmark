@@ -100,7 +100,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals
         neighbor_dists, neighbor_indices = kd_tree.query(
             input_point_cloud.xyz()[interpolation_indices], k=1, workers=-1
         )
-        max_dist = 0.2
+        max_dist = 0.15
         mask = neighbor_dists <= max_dist
 
         interpolated_instance_ids = instance_ids[has_instance_label][neighbor_indices[mask]]  # type: ignore[index]
