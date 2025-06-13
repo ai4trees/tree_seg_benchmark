@@ -171,6 +171,7 @@ cython_debug/
 .pypirc
 
 data
+*.csv
 
 # Slurm output files
 *.out
