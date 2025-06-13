@@ -19,7 +19,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str,
     output_dir: str,
     performance_metrics_file: Optional[str] = None,
-    config_file: Optional[str] = None,
+    config: Optional[str] = None,
     preset: Optional[str] = None,
 ) -> None:
     """
@@ -30,7 +30,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         output_dir: Path of the directory in which to store the processing results.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
-        config_file: Path to a YAML file containing keyword arguments to pass to the TreeXAlgorithm class.
+        config: Path to a YAML file containing keyword arguments to pass to the TreeXAlgorithm class.
         preset: Preset of the TreeXAlgorithm to be used: `"Original"` | `"TLS"` | `"ULS"`. If both a config file and a
             preset are provided, the entries from the config file overwrite the preset.
     """
@@ -69,8 +69,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             str(point_cloud_path.resolve()),
             str(tmp_dir_path.resolve()),
         ]
-        if config_file is not None:
-            command.extend(["--cofig-file", config_file])
+        if config is not None:
+            command.extend(["--config", config])
         if preset is not None:
             command.extend(["--preset", preset])
 
@@ -92,6 +92,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         input_point_cloud.to(output_dir_path / file_name)
         os.remove(output_file_path)
+        shutil.move(
+            tmp_dir_path / f"{file_stem}_detailed_performance_metrics.csv",
+            output_dir_path / f"{file_stem}_detailed_performance_metrics.csv",
+        )
 
     finally:
         shutil.rmtree(tmp_dir_path)

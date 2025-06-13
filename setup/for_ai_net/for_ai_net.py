@@ -11,6 +11,7 @@ import uuid
 
 import fire
 from pointtorch import read
+from pointtorch.operations.numpy import make_labels_consecutive
 import torch
 import yaml
 from scipy.spatial import KDTree
@@ -122,9 +123,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_point_cloud["classification_prediction"] = output_point_cloud_sem_seg["preds"].to_numpy()[
             neighbor_indices
         ]
-        input_point_cloud["instance_id_prediction"] = output_point_cloud_instance_seg["preds"].to_numpy()[
-            neighbor_indices
-        ]
+        input_point_cloud["instance_id_prediction"] = make_labels_consecutive(
+            output_point_cloud_instance_seg["preds"].to_numpy()[neighbor_indices] + 1, ignore_id=0, start_id=1
+        )
 
         input_point_cloud.to(output_dir_path / file_name)
 
