@@ -18,7 +18,10 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
-    input_file: str, output_dir: str, source_dir: str = "treeX", performance_metrics_file: Optional[str] = None
+    input_file: str,
+    output_dir: str,
+    source_dir: str = "/workspace/treeX",
+    performance_metrics_file: Optional[str] = None,
 ) -> None:
     """
     Script to process point cloud files with R implementation of TreeX.
@@ -153,10 +156,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             input_point_cloud["instance_id_prediction"] = instance_ids[sorting_indices_predicted][
                 np.argsort(sorting_indices_original)
             ]
-
-            input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
         else:
             input_point_cloud["instance_id_prediction"] = np.zeros(len(input_point_cloud), dtype=np.uint32)
+
+        input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
     finally:
         shutil.rmtree(tmp_dir_path)
 
