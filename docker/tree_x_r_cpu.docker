@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV R_VERSION=4.3.2
 ENV PYTHON_VERSION=3.12.9
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     dirmngr \
     gfortran \
     git \

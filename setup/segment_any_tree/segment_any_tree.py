@@ -19,7 +19,10 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
-    input_file: str, output_dir: str, source_dir: str = "SegmentAnyTree", performance_metrics_file: Optional[str] = None
+    input_file: str,
+    output_dir: str,
+    source_dir: str = "/workspace/SegmentAnyTree",
+    performance_metrics_file: Optional[str] = None,
 ) -> None:
     """
     Script to process point cloud files with SegmentAnyTree.

@@ -5,7 +5,7 @@ WORKDIR /workspace
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
     g++ \
@@ -86,6 +86,8 @@ RUN . /workspace/venv_point2tree/bin/activate && python -m pip install --no-cach
     torch_cluster \
     torch_spline_conv \
     -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+
+######################### point2tree installation ###########################
 
 RUN git clone https://github.com/josafatburmeister/Point2tree.git --branch fix/pipeline
 
