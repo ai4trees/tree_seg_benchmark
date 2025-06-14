@@ -60,6 +60,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         offset = point_cloud.xyz().mean(axis=0)
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
+        point_cloud[["x", "y", "z"]] = point_cloud[["x", "y", "z"]].astype(np.float32)
         point_cloud.to(point_cloud_path)
 
         min_x = point_cloud.xyz()[:, 0].min()

@@ -5,13 +5,18 @@ WORKDIR /workspace
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
-RUN apt-get update && apt-get install -y cmake git \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    cmake \
+    git \
+    g++ \
     libarmadillo-dev \
     libbz2-dev \
     libffi-dev \
     liblzma-dev \
     libpcl-dev \
-    wget
+    wget \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN git clone https://github.com/josafatburmeister/treeseg --branch fix/empty_dtm_cells && \
     cd ./treeseg && \

@@ -5,7 +5,8 @@ WORKDIR /workspace
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    ca-certificates \
     cmake \
     git \
     g++ \
@@ -39,8 +40,8 @@ RUN python3.12 -m venv $VIRTUAL_ENV
 RUN . /workspace/venv_treeiso/bin/activate && \
     git clone https://github.com/truebelief/artemis_treeiso.git treeiso && \
     cd treeiso/PythonCpp && \
-    python -m pip install -r requirements.txt && \
-    python -m pip install \
+    python -m pip install --no-cache-dir -r requirements.txt && \
+    python -m pip install --no-cache-dir \
         fire \
         torch==2.5.1 \
         git+https://github.com/ai4trees/pointtorch.git \
