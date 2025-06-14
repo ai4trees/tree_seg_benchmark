@@ -7,6 +7,8 @@ ENV R_VERSION=4.3.2
 ENV PYTHON_VERSION=3.12.9
 
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
     dirmngr \
     gfortran \
     git \
@@ -46,17 +48,6 @@ RUN wget -c https://cran.r-project.org/src/base/R-4/R-${R_VERSION}.tar.gz \
     && make install \
     && cd .. \
     && rm -rf R-${R_VERSION} R-${R_VERSION}.tar.gz
- 
-########################## Install TreeX ###################################
-
-RUN echo "options(repos=c(CRAN='https://cran.rstudio.com/'))" >> /root/.Rprofile && \
-    echo "options(bitmapType='cairo')" >> /root/.Rprofile
-RUN git clone https://github.com/anditockner/treeX.git
-
-RUN R -e "install.packages(c('devtools', 'cairo'), dependencies = TRUE)"
-RUN Rscript ./treeX/_install_for_treeX.R
-
-RUN R -e "install.packages('treeX', repos = NULL, type='source')" && R -e "library('treeX')"
 
 ########################### Python installation ############################
 
@@ -68,6 +59,25 @@ RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSIO
     cd .. && \
     rm Python-$PYTHON_VERSION.tgz && \
     rm -r Python-$PYTHON_VERSION
+
+########################## Install TreeX ###################################
+
+RUN echo "options(repos=c(CRAN='https://cran.rstudio.com/'))" >> /root/.Rprofile && \
+    echo "options(bitmapType='cairo')" >> /root/.Rprofile
+RUN git clone https://github.com/anditockner/treeX.git
+
+RUN R -e "install.packages(c('devtools', 'cairo', 'lidR'), dependencies = TRUE)"
+RUN R -e "library('devtools');  devtools::install_github('tiagodc/TreeLS')"
+RUN R -e "install.packages(c( \
+            'RANN', 'conicfit', 'alphashape3d', 'alphahull', \
+            'plotrix', 'dbscan', 'doParallel', 'data.table', \
+            'ks', 'Metrics', 'VoxR', 'RCSF', 'Morpho', \
+            'ADPclust', 'densityClust', 'mgcv', 'spatstat', \
+            'flexclust', 'matrixStats', 'Distance', 'lmfor', \
+            'geosphere', 'recexcavAAR', 'DescTools', 'foreach', \
+            'benchmarkme', 'stringi', 'raster'), dependencies = TRUE)"
+
+RUN R -e "install.packages('treeX', repos = NULL, type='source')" && R -e "library('treeX')"
 
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######
 
