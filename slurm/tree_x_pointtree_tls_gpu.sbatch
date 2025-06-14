@@ -9,12 +9,12 @@
 #SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_x_pointtree_tls_gpu/tree_x_pointtree_tls_gpu_%a.err
 #SBATCH --partition gpu
 #SBATCH --ntasks=1  # Create one task per file to process
-#SBATCH --cpus-per-task=16  # allocate 16 cores / threads for each task
+#SBATCH --cpus-per-task=32  # allocate 32 cores / threads for each task
 #SBATCH --constraint="ARCH:X86"  # ensure that the jobs run on X86 machines
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
-#SBATCH --mem=128GB  # allocate 128 GB memory for each task
-#SBATCH --gpus=1  # allocate one Nvidia A100 with 40 GB VRAM for each task
-#SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB"
+#SBATCH --mem=256GB  # allocate 256 GB memory for each task
+#SBATCH --gpus=a100:1  # allocate one Nvidia A100 with 40 GB VRAM for each task
+#SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB,GPU_GEN:AMPERE,CPU_FRQ:2.25GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:ROME,CPU_SKU:7742"
 #SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
@@ -32,7 +32,7 @@ INPUT_FILE="${DATA_DIR_CONTAINER}/${DATASET_DIR}/${INPUT_FILE}"
 
 OUTPUT_FOLDER="${DATA_DIR_CONTAINER}/${INSTANCE_SEGMENTATION_DIR}/${SUBFOLDER_PATH}"
 METRICS_FILE="${OUTPUT_FOLDER}/${FILE_NAME}_metrics.csv"
-COMMAND="/workspace/venv_utils/bin/python tree_x_pointtree.py ${INPUT_FILE} ${OUTPUT_FOLDER} --preset "TLS" --performance-metrics-file ${METRICS_FILE}"
+COMMAND="/workspace/venv_utils/bin/python tree_x_pointtree.py ${INPUT_FILE} ${OUTPUT_FOLDER} --preset TLS --performance-metrics-file ${METRICS_FILE}"
 
 echo "XDG_DATA_HOME=${XDG_DATA_HOME}"
 echo "XDG_CACHE_HOME=${XDG_CACHE_HOME}"
