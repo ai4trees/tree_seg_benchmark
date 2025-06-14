@@ -5,7 +5,7 @@ WORKDIR /workspace
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TORCH_CUDA_ARCH_LIST_VER="6.0;7.0;7.5;8.0;8.6"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
     git \
     libbz2-dev \
@@ -32,7 +32,7 @@ RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSIO
     rm Python-$PYTHON_VERSION.tgz && \
     rm -r Python-$PYTHON_VERSION
 
-########## Create Virtual Environment With TreeLearn Dependencies ##########
+###### Create Virtual Environment With SegmentAnytREE Dependencies ########
 
 ENV VIRTUAL_ENV=/workspace/venv_segment_any_tree
 RUN python3.9 -m venv $VIRTUAL_ENV
@@ -98,7 +98,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 COPY --from=builder /workspace/venv_segment_any_tree /workspace/venv_segment_any_tree
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
     git \
     git-lfs \

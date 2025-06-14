@@ -11,7 +11,7 @@ ENV PYTHON_VERSION=3.12.9
 ENV FORCE_CUDA=1
 ENV TORCH_CUDA_ARCH_LIST="5.0;6.0;6.1;7.0;7.5;8.0;8.6+PTX"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     git \
     libbz2-dev \
     libffi-dev \
@@ -22,7 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tzdata \
     unzip \
     wget \
-    zlib1g-dev
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 ######################## Python installation #########################
 
@@ -44,18 +45,17 @@ RUN python3.12 -m venv $VIRTUAL_ENV
 
 # these packages are dependencies of the other packages but not listed in their requirements
 # therefore, they have to be installed manually
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install tensorboard yapf wheel packaging
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install torch-scatter==2.1.2 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install torch-cluster==1.6.3 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install "git+https://github.com/facebookresearch/pytorch3d.git@stable"
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install spconv-cu124
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install flash-attn --no-build-isolation
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir tensorboard yapf wheel packaging
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch-scatter==2.1.2 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch-cluster==1.6.3 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir "git+https://github.com/facebookresearch/pytorch3d.git@stable"
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir spconv-cu124
+RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir flash-attn --no-build-isolation
 
 # ######################## Open3D build #################################
 
-RUN git clone https://github.com/isl-org/Open3D
-RUN git clone https://github.com/isl-org/Open3D-ML.git
+RUN git clone https://github.com/isl-org/Open3D && git clone https://github.com/isl-org/Open3D-ML.git
 
 # remove sudo from script since it is not available in Docker
 RUN sed -i 's/SUDO=${SUDO:=sudo}/SUDO=" "/g' Open3D/util/install_deps_ubuntu.sh && \
@@ -96,7 +96,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
 # include packages needed for the rclone installation / as runtime dependencies of Open3D
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     curl \
     git \
     g++ \
