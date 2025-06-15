@@ -13,7 +13,8 @@
 #SBATCH --constraint="ARCH:X86"  # ensure that the jobs run on X86 machines
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
 #SBATCH --mem=32GB  # allocate 32 GB memory for each task
-#SBATCH --gpus=2080_ti:1  # allocate one Nvidia 2080 Ti with 11 GB VRAM for each task
+#SBATCH --gpus=a100:1  # allocate one Nvidia A100 Ti with 40 GB VRAM for each task
+#SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB,GPU_GEN:AMPERE,CPU_FRQ:2.20GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:MILAN,CPU_SKU:7413"
 #SBATCH --time=0-48:00:00  # Set time limit for each task to 48 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
