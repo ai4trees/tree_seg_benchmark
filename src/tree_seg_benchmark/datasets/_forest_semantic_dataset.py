@@ -54,24 +54,34 @@ class ForestSemanticDataset(Dataset):
     _files_to_download: List[DownloadFileInfo] = [
         {
             "name": "Plot_1.zip",
-            "url": "https://zenodo.org/records/13846786/files/Plot_1.zip?download=1",
+            "url": "https://zenodo.org/records/15193973/files/Plot_1.zip?download=1",
             "size": 802306514,
         },
         {
             "name": "Plot_1_Tree_Reference.xlsx",
-            "url": "https://zenodo.org/records/13846786/files/Plot_1_Tree_Reference.xlsx?download=1",
-            "size": 23409,
+            "url": "https://zenodo.org/records/15193973/files/Plot_1_Tree_Reference.xlsx?download=1",
+            "size": 23719,
         },
         {
             "name": "Plot_3.zip",
-            "url": "https://zenodo.org/records/13846786/files/Plot_3.zip?download=1",
+            "url": "https://zenodo.org/records/15193973/files/Plot_3.zip?download=1",
             "size": 898525090,
         },
         {
             "name": "Plot_3_Tree_Reference.xlsx",
-            "url": "https://zenodo.org/records/13846786/files/Plot_3_Tree_Reference.xlsx?download=1",
-            "size": 29568,
+            "url": "https://zenodo.org/records/15193973/files/Plot_3_Tree_Reference.xlsx?download=1",
+            "size": 30316,
         },
+        {
+            "name": "Plot_5.zip",
+            "url": "https://zenodo.org/records/15193973/files/Plot_5.zip?download=1",
+            "size": 889600174,
+        },
+        {
+            "name": "Plot_5_Tree_Reference.xlsx",
+            "url": "https://zenodo.org/records/15193973/files/Plot_5_Tree_Reference.xlsx?download=1",
+            "size": 28643,
+        }
     ]
 
     _files = [
@@ -105,6 +115,21 @@ class ForestSemanticDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "moderate",
         },
+        {
+            "ID": "Plot_5",
+            "Subset": "test",
+            "Country": "Finland",
+            "Platform": "TLS",
+            "Sensor": "Leica HDS6100",
+            "Season": "leaf-on",
+            "AcquisitionDate": "April - May 2014",
+            "StandType": "coniferous",
+            "DevelopmentStage": "",
+            "Stratification": "",
+            "CrownClosure": "",
+            "CrownClosureRemark": "",
+            "Understorey": "",
+        }
     ]
 
     def __init__(
