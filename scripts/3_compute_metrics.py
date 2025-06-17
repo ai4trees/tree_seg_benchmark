@@ -484,7 +484,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     segmentation_metrics_matching_methods: Union[str, List[str]] = "for_ai_net_coverage",
     compute_partition_metrics: bool = True,
     exclude_unlabeled_false_positives: bool = True,
-    min_tree_height_fp: float = 4.0,
+    min_tree_height_fp: float = 0.0,
     invalid_instance_id: int = 0,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
@@ -506,7 +506,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
             resolution_str = "full resolution"
         print("\n" + "-" * 60 + f"\nEvaluation with {resolution_str}\n" + "-" * 60, "\n")
         for algorithm in algorithms:
-            algorithm_name = algorithm_names[algorithm]
+            algorithm_name = algorithm_names.get(algorithm, algorithm)
             print(f"Evaluate {algorithm}...")
 
             for dataset in datasets_objects:
@@ -774,7 +774,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
 
     for algorithm in algorithms:
-        algorithm_name = algorithm_names[algorithm]
+        algorithm_name = algorithm_names.get(algorithm, algorithm)
         dataset_metrics = metrics_overview[metrics_overview["Algorithm"] == algorithm_name].copy()
         dataset_metrics = dataset_metrics.dropna(subset=["Dataset"])
         if len(dataset_metrics) == 0:
@@ -823,7 +823,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     print("Export computational metrics for example files...")
     for algorithm in algorithms:
         print(f"Evaluate {algorithm}...")
-        algorithm_name = algorithm_names[algorithm]
+        algorithm_name = algorithm_names.get(algorithm, algorithm)
         example_computational_metrics = []
         for file_name, file_path in example_files:
             metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
@@ -855,7 +855,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     print("Export computational metrics for entire datasets...")
     for algorithm in algorithms:
         print(f"Evaluate {algorithm}...")
-        algorithm_name = algorithm_names[algorithm]
+        algorithm_name = algorithm_names.get(algorithm, algorithm)
         computational_metrics = []
 
         for dataset in dataset_objects:
@@ -918,7 +918,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
     evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
 
     for algorithm in algorithms:  # pylint: disable=too-many-nested-blocks
-        algorithm_name = algorithm_names[algorithm]
+        algorithm_name = algorithm_names.get(algorithm, algorithm)
         print("\n" + "-" * 60 + f"\nExport results of {algorithm_name}\n" + "-" * 60, "\n")
         algorithm_folder = Path(instance_segmentation_folder) / algorithm
         for voxel_size in evaluation_voxel_sizes:
@@ -1056,7 +1056,7 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
     evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
 
     for algorithm in algorithms:
-        algorithm_name = algorithm_names[algorithm]
+        algorithm_name = algorithm_names.get(algorithm, algorithm)
         print("\n" + "-" * 60 + f"\nExport results of {algorithm_name}\n" + "-" * 60, "\n")
         algorithm_folder = Path(instance_segmentation_folder) / algorithm
         for voxel_size in evaluation_voxel_sizes:
