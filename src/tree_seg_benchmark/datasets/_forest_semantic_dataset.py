@@ -81,7 +81,7 @@ class ForestSemanticDataset(Dataset):
             "name": "Plot_5_Tree_Reference.xlsx",
             "url": "https://zenodo.org/records/15193973/files/Plot_5_Tree_Reference.xlsx?download=1",
             "size": 28643,
-        }
+        },
     ]
 
     _files = [
@@ -129,7 +129,7 @@ class ForestSemanticDataset(Dataset):
             "CrownClosure": "",
             "CrownClosureRemark": "",
             "Understorey": "",
-        }
+        },
     ]
 
     def __init__(
