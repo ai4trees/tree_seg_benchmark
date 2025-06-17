@@ -484,7 +484,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     segmentation_metrics_matching_methods: Union[str, List[str]] = "for_ai_net_coverage",
     compute_partition_metrics: bool = True,
     exclude_unlabeled_false_positives: bool = True,
-    min_tree_height_fp: float = 4.0,
+    min_tree_height_fp: float = 0.0,
     invalid_instance_id: int = 0,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
