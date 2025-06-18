@@ -158,7 +158,7 @@ def _get_metrics_file_path(
     )
 
 
-def compute_total_metrics(
+def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-statements
     group_by: str,
     *,
     metrics_per_file: Optional[pd.DataFrame] = None,
