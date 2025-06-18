@@ -36,6 +36,7 @@ dependencies = [
     "pyyaml",
     "openpyxl",
     "scikit-image",
+    "scikit-learn",
     "scipy"
 ]
 [project.optional-dependencies]
