@@ -106,7 +106,7 @@ class TreeLearnDataset(Dataset):
 
     def invalid_class_ids(self) -> List[int]:
         """
-        IDs of classes that should be discarded during preprocessing.
+        IDs of classes that should be discarded or marked as unlabeled during preprocessing.
         """
         return [3]
 

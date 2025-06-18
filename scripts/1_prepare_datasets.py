@@ -9,6 +9,7 @@ import fire
 from tree_seg_benchmark.datasets import (
     Dataset,
     ForInstanceDataset,
+    Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
     NibioMlsDataset,
@@ -23,7 +24,7 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 
-DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+DatasetID = Literal["ForInstance", "Forest3D", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
 
 
 def prepare_datasets(
@@ -48,7 +49,7 @@ def prepare_datasets(
         if isinstance(datasets, str):
             datasets = [datasets]
         invalid_datasets = set(datasets).difference(
-            ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+            ["ForInstance", "Forest3D", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
         )
         if len(invalid_datasets) > 0:
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
@@ -61,6 +62,14 @@ def prepare_datasets(
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
                 subset=subset,  # type: ignore[arg-type]
+            )
+        )
+    if datasets is None or "Forest3D" in datasets:
+        datasets_list.append(
+            Forest3dDataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
             )
         )
     if datasets is None or "ForestSemantic" in datasets:
