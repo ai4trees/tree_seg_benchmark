@@ -194,38 +194,52 @@ def compute_total_metrics(
         and "DetectionFP" in metrics_per_file.columns
         and "DetectionFN" in metrics_per_file.columns
     ):
-        total_metrics["DetectionTP"] = metrics_per_file["DetectionTP"].to_numpy().sum()
-        total_metrics["DetectionFP"] = metrics_per_file["DetectionFP"].to_numpy().sum()
-        total_metrics["DetectionFN"] = metrics_per_file["DetectionFN"].to_numpy().sum()
-        total_metrics["DetectionPrecision"] = total_metrics["DetectionTP"] / (
-            total_metrics["DetectionTP"] + total_metrics["DetectionFP"]
-        )
-        total_metrics["DetectionRecall"] = total_metrics["DetectionTP"] / (
-            total_metrics["DetectionTP"] + total_metrics["DetectionFN"]
-        )
-        total_metrics["DetectionCommissionError"] = total_metrics["DetectionFP"] / (
-            total_metrics["DetectionTP"] + total_metrics["DetectionFP"]
-        )
-        total_metrics["DetectionOmissionError"] = total_metrics["DetectionFN"] / (
-            total_metrics["DetectionTP"] + total_metrics["DetectionFN"]
-        )
-        total_metrics["DetectionF1Score"] = (
-            2
-            * total_metrics["DetectionTP"]
-            / (2 * total_metrics["DetectionTP"] + total_metrics["DetectionFN"] + total_metrics["DetectionFP"])
-        )
+        tp = metrics_per_file["DetectionTP"].to_numpy().sum()
+        fp = metrics_per_file["DetectionFP"].to_numpy().sum()
+        fn = metrics_per_file["DetectionFN"].to_numpy().sum()
+
+        total_metrics["DetectionTP"] = tp
+        total_metrics["DetectionFP"] = fp
+        total_metrics["DetectionFN"] = fn
+
+        if (tp + fp) > 0:
+            total_metrics["DetectionPrecision"] = tp / (tp + fp)
+            total_metrics["DetectionCommissionError"] = fp / (tp + fp)
+        else:
+            total_metrics["DetectionPrecision"] = np.nan
+            total_metrics["DetectionCommissionError"] = np.nan
+
+        if (tp + fn) > 0:
+            total_metrics["DetectionRecall"] = tp / (tp + fn)
+            total_metrics["DetectionOmissionError"] = fn / (tp + fn)
+        else:
+            total_metrics["DetectionRecall"] = np.nan
+            total_metrics["DetectionOmissionError"] = np.nan
+
+        total_metrics["DetectionF1Score"] = 2 * tp / (2 * tp + fn + fp)
 
     if metrics_per_file_per_instance is not None:
         if "SegmentationIoU" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanIoU"] = metrics_per_file_per_instance["SegmentationIoU"].to_numpy().mean()
+            if len(metrics_per_file_per_instance) > 0:
+                total_metrics["SegmentationMeanIoU"] = (
+                    metrics_per_file_per_instance["SegmentationIoU"].to_numpy().mean()
+                )
+            else:
+                total_metrics["SegmentationMeanIoU"] = np.nan
         if "SegmentationPrecision" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanPrecision"] = (
-                metrics_per_file_per_instance["SegmentationPrecision"].to_numpy().mean()
-            )
+            if len(metrics_per_file_per_instance) > 0:
+                total_metrics["SegmentationMeanPrecision"] = (
+                    metrics_per_file_per_instance["SegmentationPrecision"].to_numpy().mean()
+                )
+            else:
+                total_metrics["SegmentationMeanPrecision"] = np.nan
         if "SegmentationRecall" in metrics_per_file_per_instance.columns:
-            total_metrics["SegmentationMeanRecall"] = (
-                metrics_per_file_per_instance["SegmentationRecall"].to_numpy().mean()
-            )
+            if len(metrics_per_file_per_instance) > 0:
+                total_metrics["SegmentationMeanRecall"] = (
+                    metrics_per_file_per_instance["SegmentationRecall"].to_numpy().mean()
+                )
+            else:
+                total_metrics["SegmentationMeanRecall"] = np.nan
 
     return pd.DataFrame([total_metrics])
 
