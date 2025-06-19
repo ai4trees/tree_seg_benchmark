@@ -14,7 +14,7 @@
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
 #SBATCH --mem=32GB  # allocate 32 GB memory for each task
 #SBATCH --constraint="CPU_FRQ:2.25GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:ROME,CPU_SKU:7742"
-#SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h
+#SBATCH --time=0-48:00:00  # Set time limit for each task to 48 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
 DATA_DIR="${BASE_DIR}/data/tree_seg_benchmark"
