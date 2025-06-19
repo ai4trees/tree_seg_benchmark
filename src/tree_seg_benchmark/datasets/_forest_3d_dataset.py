@@ -9,7 +9,7 @@ from typing import List, Optional, Sequence, TypedDict, Tuple, Union
 import numpy as np
 import pandas as pd
 from pointtorch import read
-from pointtorch.io import download_file, unzip
+from pointtorch.io import download_file
 from scipy.spatial import KDTree
 from sklearn.cluster import DBSCAN
 
@@ -341,7 +341,7 @@ class Forest3dDataset(Dataset):
             drop_unlabeled_points=drop_unlabeled_points,
         )
 
-    def _download(self) -> None:
+    def _download(self) -> None:  # pylint: disable=too-many-locals,too-many-statements
         """
         Downloads the dataset if it does not yet exist in the target directory.
         """
@@ -372,8 +372,7 @@ class Forest3dDataset(Dataset):
             point_cloud = read(file_path)
             point_clouds.append(point_cloud)
 
-            if "rest" in file_to_download["name"]:
-                class_id = 0
+            class_id = 0
 
             if "terrain" in file_to_download["name"]:
                 class_id = 1
@@ -389,7 +388,7 @@ class Forest3dDataset(Dataset):
                 instance_ids_list.append(np.full(len(point_cloud), fill_value=0, dtype=np.uint32))
             classification_list.append(np.full(len(point_cloud), fill_value=class_id, dtype=np.uint32))
 
-        point_cloud = pd.concat(point_clouds)
+        point_cloud = pd.concat(point_clouds)  # type: ignore[assignment]
         del point_clouds
         tree_instance_ids = np.concatenate(instance_ids_list)
         classification_1 = np.concatenate(classification_list)
@@ -404,8 +403,8 @@ class Forest3dDataset(Dataset):
         instance_ids = np.zeros(len(base_point_cloud), dtype=np.uint32)
         classification = np.full(len(base_point_cloud), fill_value=0, dtype=np.uint32)
 
-        instance_ids[mask] = tree_instance_ids[neighbor_indices[mask]]
-        classification[mask] = classification_1[neighbor_indices[mask]]
+        instance_ids[mask] = tree_instance_ids[neighbor_indices[mask]]  # type: ignore[index]
+        classification[mask] = classification_1[neighbor_indices[mask]]  # type: ignore[index]
 
         unlabeled_indices = np.flatnonzero(classification == 0)
 
@@ -415,7 +414,7 @@ class Forest3dDataset(Dataset):
         # get all points in a radius of 6.5 m around the position of the missing tree
         missing_tree_position = np.array([57.66, 574.46], dtype=np.float64)
         kd_tree = KDTree(base_point_cloud.xyz()[unlabeled_indices, :2])
-        neighbor_indices = kd_tree.query_ball_point(missing_tree_position, r=6.5)
+        neighbor_indices = kd_tree.query_ball_point(missing_tree_position, r=6.5)  # type: ignore[assignment]
         unlabeled_indices = unlabeled_indices[neighbor_indices]
 
         # filter out non-vegetation points
