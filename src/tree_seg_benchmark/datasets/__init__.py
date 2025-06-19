@@ -1,6 +1,7 @@
 """Point cloud datasets."""
 
 from ._dataset import *
+from ._forest_3d_dataset import *
 from ._forest_semantic_dataset import *
 from ._for_instance_dataset import *
 from ._laut_x_dataset import *
