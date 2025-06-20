@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=11-18 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=11-19 # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
 #SBATCH --job-name treeiso_gpu
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/treeiso_gpu/treeiso_gpu_%a.out

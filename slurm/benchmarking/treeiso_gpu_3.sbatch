@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=35 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=36 # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
 #SBATCH --job-name treeiso_gpu
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/treeiso_gpu/treeiso_gpu_%a.out
@@ -12,7 +12,7 @@
 #SBATCH --cpus-per-task=32  # allocate 32 cores / threads for each task
 #SBATCH --constraint="ARCH:X86"  # ensure that the jobs run on X86 machines
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
-#SBATCH --mem=384GB  # allocate 384 GB memory for each task
+#SBATCH --mem=512GB  # allocate 512 GB memory for each task
 #SBATCH --gpus=a100:1  # allocate one Nvidia A100 with 40 GB VRAM for each task
 #SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB,GPU_GEN:AMPERE,CPU_FRQ:2.25GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:ROME,CPU_SKU:7742"
 #SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h

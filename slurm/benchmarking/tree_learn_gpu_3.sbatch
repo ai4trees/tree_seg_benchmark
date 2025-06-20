@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=36 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=37 # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
 #SBATCH --job-name tree_learn_gpu
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_learn_gpu/tree_learn_gpu_%a.out

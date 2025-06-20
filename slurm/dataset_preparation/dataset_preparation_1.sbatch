@@ -22,7 +22,7 @@ DATA_DIR_CONTAINER="/workspace/data"
 DATASET_DIR="1_datasets"
 OUTPUT_FOLDER="${DATA_DIR_CONTAINER}/${DATASET_DIR}"
 
-DATASETS=("ForInstance" "ForestSemantic" "LAUTx" "NIBIO_MLS" "TreeLearn" "WythamWoods")
+DATASETS=("ForInstance" "ForestSemantic" "Forest3D" "LAUTx" "NIBIO_MLS" "TreeLearn" "WythamWoods")
 DATASET=${DATASETS[$SLURM_ARRAY_TASK_ID]}
 
 COMMAND="python tree_seg_benchmark/scripts/1_prepare_datasets.py ${OUTPUT_FOLDER} --datasets ${DATASET} --voxel-sizes 0.01,0.05,0.1"
