@@ -220,23 +220,23 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
 
     if metrics_per_file_per_instance is not None:
         if "SegmentationIoU" in metrics_per_file_per_instance.columns:
-            if len(metrics_per_file_per_instance) > 0:
-                total_metrics["SegmentationMeanIoU"] = (
-                    metrics_per_file_per_instance["SegmentationIoU"].to_numpy().mean()
+            if ~(metrics_per_file_per_instance["SegmentationIoU"].isna()).sum() > 0:
+                total_metrics["SegmentationMeanIoU"] = np.nanmean(
+                    metrics_per_file_per_instance["SegmentationIoU"].to_numpy()
                 )
             else:
                 total_metrics["SegmentationMeanIoU"] = np.nan
-        if "SegmentationPrecision" in metrics_per_file_per_instance.columns:
+        if ~(metrics_per_file_per_instance["SegmentationPrecision"].isna()).sum() > 0:
             if len(metrics_per_file_per_instance) > 0:
-                total_metrics["SegmentationMeanPrecision"] = (
-                    metrics_per_file_per_instance["SegmentationPrecision"].to_numpy().mean()
+                total_metrics["SegmentationMeanPrecision"] = np.nanmean(
+                    metrics_per_file_per_instance["SegmentationPrecision"].to_numpy()
                 )
             else:
                 total_metrics["SegmentationMeanPrecision"] = np.nan
-        if "SegmentationRecall" in metrics_per_file_per_instance.columns:
+        if ~(metrics_per_file_per_instance["SegmentationRecall"].isna()).sum() > 0:
             if len(metrics_per_file_per_instance) > 0:
-                total_metrics["SegmentationMeanRecall"] = (
-                    metrics_per_file_per_instance["SegmentationRecall"].to_numpy().mean()
+                total_metrics["SegmentationMeanRecall"] = np.nanmean(
+                    metrics_per_file_per_instance["SegmentationRecall"].to_numpy()
                 )
             else:
                 total_metrics["SegmentationMeanRecall"] = np.nan
@@ -359,8 +359,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                     seg_metrics_per_file_per_instance_per_z_partition: Dict[str, List[pd.DataFrame]] = {
                         m: [] for m in seg_metrics_matching_methods
                     }
-                    print(f"    {group}")
 
+                    is_first_in_group = True
                     for dataset in datasets_objects:
                         dataset_name = dataset.__class__.name
                         for file_id, _ in dataset.files():
@@ -375,6 +375,10 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                 continue
                             if group_by != "Dataset" and file_metadata[group_by] != group:
                                 continue
+
+                            if is_first_in_group:
+                                print(f"    {group}")
+                                is_first_in_group = False
 
                             for matching_method in detection_metrics_matching_methods:
                                 metrics_file_path = _get_metrics_file_path(
@@ -432,6 +436,9 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         if len(seg_metrics_per_file[matching_method]) > 0:
 
                             metrics_per_file_df = pd.concat(seg_metrics_per_file[matching_method])
+                            seg_metrics_per_file_per_instance[matching_method] = [
+                                x for x in seg_metrics_per_file_per_instance[matching_method] if len(x) > 0
+                            ]
                             metrics_per_file_per_instance_df = pd.concat(
                                 seg_metrics_per_file_per_instance[matching_method]
                             )
