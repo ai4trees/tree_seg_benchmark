@@ -2,11 +2,11 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=0-36 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=37 # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
-#SBATCH --job-name treeiso_gpu
-#SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/treeiso_gpu/treeiso_gpu_%a.out
-#SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/treeiso_gpu/treeiso_gpu_%a.err
+#SBATCH --job-name tree_x_pointtree_tls_gpu
+#SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_x_pointtree_tls_gpu/tree_x_pointtree_tls_gpu_%a.out
+#SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_x_pointtree_tls_gpu/tree_x_pointtree_tls_gpu_%a.err
 #SBATCH --partition gpu
 #SBATCH --ntasks=1  # Create one task per file to process
 #SBATCH --cpus-per-task=32  # allocate 32 cores / threads for each task
@@ -21,7 +21,7 @@ BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
 DATA_DIR="${BASE_DIR}/data/tree_seg_benchmark"
 DATA_DIR_CONTAINER="/workspace/data"
 DATASET_DIR="1_datasets"
-INSTANCE_SEGMENTATION_DIR="2_instance_segmentation/gpu/treeiso"
+INSTANCE_SEGMENTATION_DIR="2_instance_segmentation/gpu/tree_x_pointtree_tls"
 
 mapfile -t INPUT_FILES < "${DATA_DIR}/${DATASET_DIR}/input_files.txt"
 INPUT_FILE=${INPUT_FILES[$SLURM_ARRAY_TASK_ID]}
@@ -32,7 +32,7 @@ INPUT_FILE="${DATA_DIR_CONTAINER}/${DATASET_DIR}/${INPUT_FILE}"
 
 OUTPUT_FOLDER="${DATA_DIR_CONTAINER}/${INSTANCE_SEGMENTATION_DIR}/${SUBFOLDER_PATH}"
 METRICS_FILE="${OUTPUT_FOLDER}/${FILE_NAME}_metrics.csv"
-COMMAND="/workspace/venv_utils/bin/python tree_iso.py ${INPUT_FILE} ${OUTPUT_FOLDER} --performance-metrics-file ${METRICS_FILE}"
+COMMAND="/workspace/venv_utils/bin/python tree_x_pointtree.py ${INPUT_FILE} ${OUTPUT_FOLDER} --preset TLS --performance-metrics-file ${METRICS_FILE}"
 
 echo "XDG_DATA_HOME=${XDG_DATA_HOME}"
 echo "XDG_CACHE_HOME=${XDG_CACHE_HOME}"
@@ -44,7 +44,7 @@ echo "METRICS_FILE=${METRICS_FILE}"
 echo "COMMAND=${COMMAND}"
 
 srun \
-        --container-image=/sc/home/josafat-mattias.burm/images/treeiso_gpu.sqsh \
+        --container-image=/sc/home/josafat-mattias.burm/images/tree_x_pointtree_gpu.sqsh \
         --container-writable \
         --container-mounts=$DATA_DIR:$DATA_DIR_CONTAINER \
         --container-workdir=/workspace bash -c "${COMMAND}"

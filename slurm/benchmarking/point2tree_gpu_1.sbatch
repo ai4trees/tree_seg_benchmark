@@ -2,26 +2,26 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=0-36 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=0-10,20-35 # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
-#SBATCH --job-name raycloudtools_gpu
-#SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.out
-#SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.err
+#SBATCH --job-name point2tree_gpu
+#SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/point2tree_gpu/point2tree_gpu_%a.out
+#SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/point2tree_gpu/point2tree_gpu_%a.err
 #SBATCH --partition gpu
 #SBATCH --ntasks=1  # Create one task per file to process
 #SBATCH --cpus-per-task=32  # allocate 32 cores / threads for each task
 #SBATCH --constraint="ARCH:X86"  # ensure that the jobs run on X86 machines
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
-#SBATCH --mem=256GB  # allocate 256 GB memory for each task
+#SBATCH --mem=64GB  # allocate 64 GB memory for each task
 #SBATCH --gpus=a100:1  # allocate one Nvidia A100 with 40 GB VRAM for each task
 #SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB,GPU_GEN:AMPERE,CPU_FRQ:2.25GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:ROME,CPU_SKU:7742"
-#SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h
+#SBATCH --time=0-10:00:00  # Set time limit for each task to 10 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
 DATA_DIR="${BASE_DIR}/data/tree_seg_benchmark"
 DATA_DIR_CONTAINER="/workspace/data"
 DATASET_DIR="1_datasets"
-INSTANCE_SEGMENTATION_DIR="2_instance_segmentation/gpu/raycloudtools"
+INSTANCE_SEGMENTATION_DIR="2_instance_segmentation/gpu/point2tree"
 
 mapfile -t INPUT_FILES < "${DATA_DIR}/${DATASET_DIR}/input_files.txt"
 INPUT_FILE=${INPUT_FILES[$SLURM_ARRAY_TASK_ID]}
@@ -32,7 +32,7 @@ INPUT_FILE="${DATA_DIR_CONTAINER}/${DATASET_DIR}/${INPUT_FILE}"
 
 OUTPUT_FOLDER="${DATA_DIR_CONTAINER}/${INSTANCE_SEGMENTATION_DIR}/${SUBFOLDER_PATH}"
 METRICS_FILE="${OUTPUT_FOLDER}/${FILE_NAME}_metrics.csv"
-COMMAND="/workspace/venv_utils/bin/python raycloudtools.py ${INPUT_FILE} ${OUTPUT_FOLDER} --performance-metrics-file ${METRICS_FILE}"
+COMMAND="/workspace/venv_utils/bin/python point2tree.py ${INPUT_FILE} ${OUTPUT_FOLDER} --performance-metrics-file ${METRICS_FILE}"
 
 echo "XDG_DATA_HOME=${XDG_DATA_HOME}"
 echo "XDG_CACHE_HOME=${XDG_CACHE_HOME}"
@@ -44,7 +44,7 @@ echo "METRICS_FILE=${METRICS_FILE}"
 echo "COMMAND=${COMMAND}"
 
 srun \
-        --container-image=/sc/home/josafat-mattias.burm/images/raycloudtools_gpu.sqsh \
+        --container-image=/sc/home/josafat-mattias.burm/images/point2tree_gpu.sqsh \
         --container-writable \
         --container-mounts=$DATA_DIR:$DATA_DIR_CONTAINER \
         --container-workdir=/workspace bash -c "${COMMAND}"

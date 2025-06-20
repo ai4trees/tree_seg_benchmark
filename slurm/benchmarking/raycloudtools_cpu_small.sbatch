@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=0,1,7,8,10,11,13,20,35,36 # IDs of the example point cloud files used for benchmarking computational efficiency 
+#SBATCH --array=0,1,7,8,10,11,14,21,36,37 # IDs of the example point cloud files used for benchmarking computational efficiency 
 #SBATCH --account sci-doellner
 #SBATCH --job-name raycloudtools_cpu_small
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/raycloudtools_cpu_small/raycloudtools_cpu_small_%a.out
@@ -14,7 +14,7 @@
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
 #SBATCH --mem=32GB  # allocate 32 GB memory for each task
 #SBATCH --constraint="CPU_FRQ:2.25GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:ROME,CPU_SKU:7742"
-#SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h
+#SBATCH --time=0-48:00:00  # Set time limit for each task to 48 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
 DATA_DIR="${BASE_DIR}/data/tree_seg_benchmark"

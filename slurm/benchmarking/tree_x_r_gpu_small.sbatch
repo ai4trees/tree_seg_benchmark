@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=0,1,7,8,10,11,13,20,35,36 # IDs of the example point cloud files used for benchmarking computational efficiency 
+#SBATCH --array=0,1,7,8,10,11,14,21,36,37 # IDs of the example point cloud files used for benchmarking computational efficiency 
 #SBATCH --account sci-doellner
 #SBATCH --job-name tree_x_r_gpu_small
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_x_r_gpu_small/tree_x_r_gpu_small_%a.out
@@ -13,7 +13,8 @@
 #SBATCH --constraint="ARCH:X86"  # ensure that the jobs run on X86 machines
 #SBATCH --ntasks-per-core=1  # ensure that cores are not shared between tasks
 #SBATCH --mem=32GB  # allocate 32 GB memory for each task
-#SBATCH --gpus=2080_ti:1  # allocate one Nvidia 2080 Ti with 11 GB VRAM for each task
+#SBATCH --gpus=a100:1  # allocate one Nvidia A100 with 40 GB VRAM for each task
+#SBATCH --constraint="GPU_SKU:A100&GPU_MEM:40GB,GPU_GEN:AMPERE,CPU_FRQ:2.20GHz,CPU_MNF:AMD,CPU_PROD:EPYC,CPU_GEN:MILAN,CPU_SKU:7413"
 #SBATCH --time=0-20:00:00  # Set time limit for each task to 20 h
 
 BASE_DIR="/sc/projects/sci-doellner/chair/josafat-mattias.burm"
