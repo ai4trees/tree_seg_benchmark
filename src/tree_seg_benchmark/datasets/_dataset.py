@@ -25,7 +25,6 @@ DBH = TypedDict("DBH", {"TreeID": int, "DBH [m]": float})
 FileInfo = TypedDict(
     "FileInfo",
     {
-        "ID": str,
         "Subset": str,
         "Country": str,
         "Platform": str,
@@ -112,7 +111,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
     """
 
     name = "BaseDataset"
-    _files: List[FileInfo] = []
+    _files: Dict[str, FileInfo] = {}
 
     def __init__(  # pylint: disable=too-many-positional-arguments
         self,
@@ -202,37 +201,43 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         """
 
         files = []
-        for file in self.__class__._files:  # pylint: disable=protected-access
-            if self._subset is None or file["Subset"] == self._subset:
-                files.append((file["ID"], (self._data_dir / file["ID"]).with_suffix(".laz")))
+        for file_id, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+            if self._subset is None or file_info["Subset"] == self._subset:
+                files.append((file_id, (self._data_dir / file_id).with_suffix(".laz")))
 
         return files
 
-    def metadata(self) -> List[FileMetadata]:
+    def metadata(self, file_id: Optional[str] = None) -> Dict[str, FileMetadata]:
         """
+        Args:
+            file_id: ID of the file for which to return the metadata.
+
         Returns: Metadata about the point cloud files in the dataset.
         """
         if not self.exists():
             raise ValueError(f"The {self.__class__.name} dataset must be preprocessed to obtain metadata.")
 
-        metadata: List[FileMetadata] = []
+        metadata: Dict[str, FileMetadata] = {}
 
-        for file in self.__class__._files:  # pylint: disable=protected-access
-            file_metadata: FileMetadata = copy(file)  # type: ignore[assignment]
-            file_metadata["File"] = file_metadata.pop("ID")  # type: ignore[typeddict-item]
+        if file_id is not None:
+            files = [(file_id, self.__class__._files[file_id])]  # pylint: disable=protected-access
+        else:
+            files = list(self.__class__._files.items())  # pylint: disable=protected-access
+
+        for fid, file_info in files:
+            file_metadata: FileMetadata = copy(file_info)  # type: ignore[assignment]
+            file_metadata["File"] = fid
 
             if self._subset is not None and file_metadata["Subset"] != self._subset:
                 continue
 
-            file_id = file["ID"]
-
-            dataset_stats = pd.read_csv(self._metadata_dir / f"{file_id}_stats.csv")
+            dataset_stats = pd.read_csv(self._metadata_dir / f"{fid}_stats.csv")
             assert len(dataset_stats) == 1
 
             for column in dataset_stats.columns:
                 file_metadata[column] = dataset_stats[column].iloc[0]  # type: ignore[literal-required]
 
-            tree_height_stats = pd.read_csv(self._metadata_dir / f"{file_id}_tree_height_stats.csv")
+            tree_height_stats = pd.read_csv(self._metadata_dir / f"{fid}_tree_height_stats.csv")
             assert len(tree_height_stats) == 1
 
             for column in tree_height_stats.columns:
@@ -240,7 +245,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                     tree_height_stats[column].iloc[0]
                 )
 
-            dbh_file_path = self._metadata_dir / f"{file_id}_dbh_stats.csv"
+            dbh_file_path = self._metadata_dir / f"{fid}_dbh_stats.csv"
             if dbh_file_path.exists():
                 dbh_stats = pd.read_csv(dbh_file_path)
                 assert len(dbh_stats) == 1
@@ -248,7 +253,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 for column in dbh_stats.columns:
                     file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
 
-            metadata.append(file_metadata)
+            metadata[fid] = file_metadata
 
         return metadata
 
@@ -261,12 +266,14 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 that it is checked whether the entire dataset exists.
         """
 
+        files = []
         if file_id is None:
-            files = self.__class__._files  # pylint: disable=protected-access
+            for fid, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+                files.append({"ID": fid, **file_info})
         else:
-            files = [
-                file for file in self.__class__._files if file["ID"] == file_id  # pylint: disable=protected-access
-            ]
+            for fid, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+                if fid == file_id:
+                    files.append({"ID": fid, **file_info})
 
         if not self._processing_status_file.exists():
             return False
@@ -276,7 +283,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 if self._subset is not None and file["Subset"] != self._subset:
                     continue
 
-                file_path = (self._data_dir / file["ID"]).with_suffix(".laz")
+                file_path = (self._data_dir / cast(str, file["ID"])).with_suffix(".laz")
 
                 if not file_path.exists() or not status_file.attrs.get(file["ID"]):
                     return False

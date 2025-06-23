@@ -363,16 +363,12 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                     is_first_in_group = True
                     for dataset in datasets_objects:
                         dataset_name = dataset.__class__.name
-                        for file_id, _ in dataset.files():
-                            file_metadata = None
-                            for metadata in dataset.metadata():
-                                if metadata["File"] == file_id:
-                                    file_metadata = metadata
-                                    break
-                            assert file_metadata is not None
+                        if group_by == "Dataset" and dataset_name != group:
+                            continue
 
-                            if group_by == "Dataset" and dataset_name != group:
-                                continue
+                        for file_id, _ in dataset.files():
+                            file_metadata = dataset.metadata(file_id)
+
                             if group_by != "Dataset" and file_metadata[group_by] != group:
                                 continue
 
@@ -507,6 +503,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     exclude_unlabeled_false_positives: bool = True,
     min_tree_height_fp: float = 0.0,
     invalid_instance_id: int = 0,
+    failures: Optional[Union[str, List[str]]] = None,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
 
@@ -519,6 +516,9 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
     if isinstance(segmentation_metrics_matching_methods, str):
         segmentation_metrics_matching_methods = [segmentation_metrics_matching_methods]
+
+    if isinstance(failures, str):
+        failures = [failures]
 
     for voxel_size in evaluation_voxel_sizes:  # pylint: disable=too-many-nested-blocks
         if voxel_size > 0:
@@ -534,19 +534,23 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                 dataset_name = dataset.__class__.name
                 print(f"    {dataset_name}")
 
-                for file_id, _ in dataset.files():
-                    file_metadata = None
-                    for metadata in dataset.metadata():
-                        if metadata["File"] == file_id:
-                            file_metadata = metadata
-                            break
-                    assert file_metadata is not None
+                for file_id, preprocessed_file_path in dataset.files():
 
                     file_path = (
                         Path(instance_segmentation_folder) / algorithm / dataset.__class__.name / file_id
                     ).with_suffix(".laz")
 
-                    point_cloud = read(file_path)
+                    if not file_path.exists():
+                        if failures is not None and (
+                            f"{algorithm}:{dataset_name}" in failures
+                            or f"{algorithm}:{dataset_name}:{file_id}" in failures
+                        ):
+                            point_cloud = read(preprocessed_file_path)
+                            point_cloud["instance_id_prediction"] = 0
+                        else:
+                            raise ValueError("File {file_path} does not exist.")
+                    else:
+                        point_cloud = read(file_path)
 
                     if voxel_size > 0:
                         downsampling_indices_path = (
@@ -808,7 +812,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
 
         output_file_path = Path(output_folder) / (
             f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
-            + f"_{resolution_str}.csv"
+            + f"{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)

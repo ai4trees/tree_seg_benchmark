@@ -128,9 +128,8 @@ class LautXDataset(Dataset):
         "size": 137568,
     }
 
-    _files = [
-        {
-            "ID": "p1",
+    _files = {
+        "p1": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -144,8 +143,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "p2",
+        "p2": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -159,8 +157,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "sparse",
         },
-        {
-            "ID": "p4",
+        "p4": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -174,8 +171,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        {
-            "ID": "p10",
+        "p10": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -189,8 +185,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "dense",
         },
-        {
-            "ID": "p12",
+        "p12": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -204,8 +199,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "dense",
         },
-        {
-            "ID": "p14",
+        "p14": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "PLS",
@@ -219,7 +213,7 @@ class LautXDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "sparse",
         },
-    ]
+    }
 
     def __init__(
         self,
@@ -314,8 +308,8 @@ class LautXDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file, raw_file in zip(LautXDataset._files, LautXDataset._raw_files):
-            unprocessed_file_paths.append((file["ID"], self._tmp_dir / raw_file["name"]))
+        for file_id, raw_file in zip(LautXDataset._files.keys(), LautXDataset._raw_files):
+            unprocessed_file_paths.append((file_id, self._tmp_dir / raw_file["name"]))
 
         return unprocessed_file_paths
 

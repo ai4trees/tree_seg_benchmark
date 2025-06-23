@@ -55,9 +55,8 @@ class WythamWoodsDataset(Dataset):
     _file_size = 1436603523
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119270?gbrecs=true"
 
-    _files = [
-        {
-            "ID": "wytham",
+    _files = {
+        "wytham": {
             "Subset": "test",
             "Platform": "TLS",
             "Country": "United Kingdom",
@@ -71,7 +70,7 @@ class WythamWoodsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "moderate",
         }
-    ]
+    }
 
     def __init__(
         self,
@@ -138,7 +137,7 @@ class WythamWoodsDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [(file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")) for file in WythamWoodsDataset._files]
+        return [(file_id, (self._tmp_dir / file_id).with_suffix(".laz")) for file_id in WythamWoodsDataset._files]
 
     def terrain_class_id(self):
         """

@@ -58,9 +58,8 @@ class NibioMlsDataset(Dataset):
         "size": 1346283965,
     }
 
-    _files = [
-        {
-            "ID": "train/burum2_tile_-75_0",
+    _files = {
+        "train/burum2_tile_-75_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -74,8 +73,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/burum2_tile_-75_-25",
+        "train/burum2_tile_-75_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -89,8 +87,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot56_tile_0_0",
+        "train/plot56_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -104,8 +101,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot56_tile_0_-25",
+        "train/plot56_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -119,8 +115,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot57_tile_0_0",
+        "train/plot57_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -134,8 +129,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot57_tile_0_-25",
+        "train/plot57_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -149,8 +143,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot67_tile_0_0",
+        "train/plot67_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -164,8 +157,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot67_tile_0_-25",
+        "train/plot67_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -179,8 +171,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot70_tile_0_0",
+        "train/plot70_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -194,8 +185,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot70_tile_0_-25",
+        "train/plot70_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -209,8 +199,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot71_tile_0_0",
+        "train/plot71_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -224,8 +213,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot71_tile_0_-25",
+        "train/plot71_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -239,8 +227,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot72_tile_0_0",
+        "train/plot72_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -254,8 +241,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot72_tile_0_-25",
+        "train/plot72_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -269,8 +255,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot73_tile_0_0",
+        "train/plot73_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -284,8 +269,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot73_tile_0_-25",
+        "train/plot73_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -299,8 +283,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot82_tile_0_0",
+        "train/plot82_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -314,8 +297,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot82_tile_0_-25",
+        "train/plot82_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -329,8 +311,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot83_tile_0_0",
+        "train/plot83_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -344,8 +325,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot83_tile_0_-25",
+        "train/plot83_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -359,8 +339,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot84_tile_0_0",
+        "train/plot84_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -374,8 +353,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot84_tile_0_-25",
+        "train/plot84_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -389,8 +367,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot85_tile_0_0",
+        "train/plot85_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -404,8 +381,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot85_tile_0_-25",
+        "train/plot85_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -419,8 +395,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot86_tile_0_0",
+        "train/plot86_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -434,8 +409,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot86_tile_0_-25",
+        "train/plot86_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -449,8 +423,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot89_tile_0_0",
+        "train/plot89_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -464,8 +437,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot89_tile_0_-25",
+        "train/plot89_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -479,8 +451,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot104_tile_0_0",
+        "train/plot104_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -494,8 +465,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot104_tile_0_-25",
+        "train/plot104_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -509,8 +479,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot107_tile_0_0",
+        "train/plot107_tile_0_0": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -524,8 +493,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "train/plot107_tile_0_-25",
+        "train/plot107_tile_0_-25": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "PLS",
@@ -539,8 +507,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/burum2_tile_-100_0",
+        "val/burum2_tile_-100_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -554,8 +521,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot56_tile_-25_0",
+        "val/plot56_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -569,8 +535,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot57_tile_-25_0",
+        "val/plot57_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -584,8 +549,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot67_tile_-25_0",
+        "val/plot67_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -599,8 +563,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot70_tile_-25_0",
+        "val/plot70_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -614,8 +577,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot71_tile_-25_0",
+        "val/plot71_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -629,8 +591,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot72_tile_-25_0",
+        "val/plot72_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -644,8 +605,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot73_tile_-25_0",
+        "val/plot73_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -659,8 +619,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot82_tile_-25_0",
+        "val/plot82_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -674,8 +633,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot83_tile_-25_0",
+        "val/plot83_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -689,8 +647,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot84_tile_-25_0",
+        "val/plot84_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -704,8 +661,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot85_tile_-25_0",
+        "val/plot85_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -719,8 +675,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot86_tile_-25_0",
+        "val/plot86_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -734,8 +689,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot89_tile_-25_0",
+        "val/plot89_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -749,8 +703,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot104_tile_-25_0",
+        "val/plot104_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -764,8 +717,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "val/plot107_tile_-25_0",
+        "val/plot107_tile_-25_0": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "PLS",
@@ -779,8 +731,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "test/burum2_tile_-100_-25",
+        "test/burum2_tile_-100_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -794,8 +745,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot56_tile_-25_-25",
+        "test/plot56_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -809,8 +759,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot57_tile_-25_-25",
+        "test/plot57_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -824,8 +773,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot67_tile_-25_-25",
+        "test/plot67_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -839,8 +787,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "moderate",
         },
-        {
-            "ID": "test/plot70_tile_-25_-25",
+        "test/plot70_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -854,8 +801,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot71_tile_-25_-25",
+        "test/plot71_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -869,8 +815,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot72_tile_-25_-25",
+        "test/plot72_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -884,8 +829,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot73_tile_-25_-25",
+        "test/plot73_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -899,8 +843,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "test/plot82_tile_-25_-25",
+        "test/plot82_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -914,8 +857,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        {
-            "ID": "test/plot83_tile_-25_-25",
+        "test/plot83_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -929,8 +871,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "test/plot84_tile_-25_-25",
+        "test/plot84_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -944,8 +885,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "test/plot85_tile_-25_-25",
+        "test/plot85_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -959,8 +899,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "moderate",
         },
-        {
-            "ID": "test/plot86_tile_-25_-25",
+        "test/plot86_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -974,8 +913,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        {
-            "ID": "test/plot89_tile_-25_-25",
+        "test/plot89_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -989,8 +927,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "test/plot104_tile_-25_-25",
+        "test/plot104_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1004,8 +941,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "test/plot107_tile_-25_-25",
+        "test/plot107_tile_-25_-25": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "PLS",
@@ -1019,7 +955,7 @@ class NibioMlsDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-    ]
+    }
 
     def __init__(
         self,
@@ -1057,8 +993,8 @@ class NibioMlsDataset(Dataset):
 
         target_files_exist = True
 
-        for file in NibioMlsDataset._files:
-            file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"]).with_suffix(".las")
+        for file_id in NibioMlsDataset._files:
+            file_path = (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")
             if not file_path.exists():
                 target_files_exist = False
                 break
@@ -1068,9 +1004,9 @@ class NibioMlsDataset(Dataset):
 
         # some of the file paths in NIBIO_MLS dataset start with an uppercase letter
         # to make all file paths consistent, we rename them to lowercase
-        for file in NibioMlsDataset._files:
-            lowercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"]).with_suffix(".las")
-            uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file["ID"].replace("plot", "Plot")).with_suffix(".las")
+        for file_id in NibioMlsDataset._files:
+            lowercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")
+            uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file_id.replace("plot", "Plot")).with_suffix(".las")
 
             if uppercase_file_path.exists() and not lowercase_file_path.exists():
                 os.rename(uppercase_file_path, lowercase_file_path)
@@ -1108,8 +1044,7 @@ class NibioMlsDataset(Dataset):
         """
 
         return [
-            (file["ID"], (self._tmp_dir / "NIBIO_MLS" / file["ID"]).with_suffix(".las"))
-            for file in NibioMlsDataset._files
+            (file_id, (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")) for file_id in NibioMlsDataset._files
         ]
 
     def terrain_class_id(self):

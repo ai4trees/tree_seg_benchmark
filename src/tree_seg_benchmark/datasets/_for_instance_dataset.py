@@ -64,9 +64,8 @@ class ForInstanceDataset(Dataset):
         "url": "https://zenodo.org/records/8287792/files/FORinstance_dataset.zip?download=1",
         "size": 1643251814,
     }
-    _files = [
-        {
-            "ID": "CULS/plot_1_annotated",
+    _files = {
+        "CULS/plot_1_annotated": {
             "Subset": "dev",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -80,8 +79,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "CULS/plot_2_annotated",
+        "CULS/plot_2_annotated": {
             "Subset": "test",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -95,8 +93,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "CULS/plot_3_annotated",
+        "CULS/plot_3_annotated": {
             "Subset": "dev",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -110,8 +107,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_1_annotated",
+        "NIBIO/plot_1_annotated": {
             "Subset": "test",
             "Country": "Czech Republic",
             "Platform": "ULS",
@@ -125,8 +121,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_2_annotated",
+        "NIBIO/plot_2_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -140,8 +135,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_3_annotated",
+        "NIBIO/plot_3_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -155,8 +149,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_4_annotated",
+        "NIBIO/plot_4_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -170,8 +163,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_5_annotated",
+        "NIBIO/plot_5_annotated": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -185,8 +177,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_6_annotated",
+        "NIBIO/plot_6_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -200,8 +191,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_7_annotated",
+        "NIBIO/plot_7_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -215,8 +205,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_8_annotated",
+        "NIBIO/plot_8_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -230,8 +219,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_9_annotated",
+        "NIBIO/plot_9_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -245,8 +233,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_10_annotated",
+        "NIBIO/plot_10_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -260,8 +247,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_11_annotated",
+        "NIBIO/plot_11_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -275,8 +261,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_12_annotated",
+        "NIBIO/plot_12_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -290,8 +275,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_13_annotated",
+        "NIBIO/plot_13_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -305,8 +289,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_16_annotated",
+        "NIBIO/plot_16_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -320,8 +303,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_17_annotated",
+        "NIBIO/plot_17_annotated": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -335,8 +317,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_18_annotated",
+        "NIBIO/plot_18_annotated": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -350,8 +331,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_19_annotated",
+        "NIBIO/plot_19_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -365,8 +345,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_21_annotated",
+        "NIBIO/plot_21_annotated": {
             "Subset": "dev",
             "Country": "Norway",
             "Platform": "ULS",
@@ -380,8 +359,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_22_annotated",
+        "NIBIO/plot_22_annotated": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -395,8 +373,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "NIBIO/plot_23_annotated",
+        "NIBIO/plot_23_annotated": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -410,8 +387,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "sparse",
         },
-        {
-            "ID": "RMIT/train",
+        "RMIT/train": {
             "Subset": "dev",
             "Country": "Australia",
             "Platform": "ULS",
@@ -425,8 +401,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "RMIT/test",
+        "RMIT/test": {
             "Subset": "test",
             "Country": "Australia",
             "Platform": "ULS",
@@ -440,8 +415,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        {
-            "ID": "SCION/plot_31_annotated",
+        "SCION/plot_31_annotated": {
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -455,8 +429,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        {
-            "ID": "SCION/plot_35_annotated",
+        "SCION/plot_35_annotated": {
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -470,8 +443,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "SCION/plot_39_annotated",
+        "SCION/plot_39_annotated": {
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -485,8 +457,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "SCION/plot_61_annotated",
+        "SCION/plot_61_annotated": {
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -500,8 +471,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "SCION/plot_87_annotated",
+        "SCION/plot_87_annotated": {
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -515,8 +485,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        {
-            "ID": "TUWIEN/train",
+        "TUWIEN/train": {
             "Subset": "dev",
             "Country": "Austria",
             "Platform": "ULS",
@@ -530,8 +499,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        {
-            "ID": "TUWIEN/test",
+        "TUWIEN/test": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "ULS",
@@ -545,7 +513,7 @@ class ForInstanceDataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-    ]
+    }
 
     def __init__(
         self,
@@ -590,9 +558,9 @@ class ForInstanceDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file in ForInstanceDataset._files:
-            if self._subset is None or file["Subset"] == self._subset:
-                unprocessed_file_paths.append((file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".las")))
+        for file_id, file_info in ForInstanceDataset._files.items():
+            if self._subset is None or file_info["Subset"] == self._subset:
+                unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".las")))
 
         return unprocessed_file_paths
 
