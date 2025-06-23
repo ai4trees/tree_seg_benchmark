@@ -56,7 +56,7 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
     for dataset in datasets_list:
         dataset_name = dataset.__class__.name
 
-        for file_info in dataset.metadata():
+        for file_info in dataset.metadata().values():
             logging.info("Process %s / % s", file_info["File"], dataset_name)
 
             file_info["Dataset"] = file_info.replace("_", r"\_")  # type: ignore[typeddict-unknown-key]

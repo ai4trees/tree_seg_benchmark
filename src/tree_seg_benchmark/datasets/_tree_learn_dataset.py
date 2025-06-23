@@ -48,9 +48,8 @@ class TreeLearnDataset(Dataset):
     _file_size = 341686152
     _file_url = "https://data.goettingen-research-online.de/api/access/datafile/119255?gbrecs=true"
 
-    _files = [
-        {
-            "ID": "L1W",
+    _files = {
+        "L1W": {
             "Subset": "test",
             "Country": "Germany",
             "Platform": "PLS",
@@ -64,7 +63,7 @@ class TreeLearnDataset(Dataset):
             "CrownClosureRemark": "-",
             "Understorey": "moderate",
         }
-    ]
+    }
 
     def __init__(
         self,
@@ -102,7 +101,7 @@ class TreeLearnDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [(file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")) for file in TreeLearnDataset._files]
+        return [(file_id, self._tmp_dir / file_id.with_suffix(".laz")) for file_id in TreeLearnDataset._files.keys()]
 
     def invalid_class_ids(self) -> List[int]:
         """

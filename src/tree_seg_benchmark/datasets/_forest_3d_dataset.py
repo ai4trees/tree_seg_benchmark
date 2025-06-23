@@ -307,9 +307,8 @@ class Forest3dDataset(Dataset):
 
     _merged_file_size = 0
 
-    _files = [
-        {
-            "ID": "forest_3d",
+    _files = {
+        "forest_3d": {
             "Subset": "test",
             "Country": "",
             "Platform": "TLS",
@@ -323,7 +322,7 @@ class Forest3dDataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         }
-    ]
+    }
 
     def __init__(
         self,
@@ -465,8 +464,8 @@ class Forest3dDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file in Forest3dDataset._files:
-            unprocessed_file_paths.append((file["ID"], (self._tmp_dir / file["ID"]).with_suffix(".laz")))
+        for file_id in Forest3dDataset._files.keys():
+            unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".laz")))
 
         return unprocessed_file_paths
 
