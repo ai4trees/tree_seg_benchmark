@@ -25,7 +25,6 @@ DBH = TypedDict("DBH", {"TreeID": int, "DBH [m]": float})
 FileInfo = TypedDict(
     "FileInfo",
     {
-        "ID": str,
         "Subset": str,
         "Country": str,
         "Platform": str,
@@ -112,7 +111,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
     """
 
     name = "BaseDataset"
-    _files: List[FileInfo] = []
+    _files: Dict[str, FileInfo] = {}
 
     def __init__(  # pylint: disable=too-many-positional-arguments
         self,
@@ -220,14 +219,14 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         metadata: Dict[str, FileMetadata] = {}
 
-        if file_id is None:
-            files = [(file_id, self.__class__._files[file_id])]
+        if file_id is not None:
+            files = [(file_id, self.__class__._files[file_id])]  # pylint: disable=protected-access
         else:
-            files = list(self.__class__._files.items())
+            files = list(self.__class__._files.items())  # pylint: disable=protected-access
 
-        for fid, file_info in files:  # pylint: disable=protected-access
+        for fid, file_info in files:
             file_metadata: FileMetadata = copy(file_info)  # type: ignore[assignment]
-            file_metadata["File"] = fid  # type: ignore[typeddict-item]
+            file_metadata["File"] = fid
 
             if self._subset is not None and file_metadata["Subset"] != self._subset:
                 continue
@@ -254,7 +253,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 for column in dbh_stats.columns:
                     file_metadata[f"DBH{column}"] = dbh_stats[column].iloc[0]  # type: ignore[literal-required]
 
-            metadata[file_id] = file_metadata
+            metadata[fid] = file_metadata
 
         return metadata
 
@@ -284,7 +283,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
                 if self._subset is not None and file["Subset"] != self._subset:
                     continue
 
-                file_path = (self._data_dir / file["ID"]).with_suffix(".laz")
+                file_path = (self._data_dir / cast(str, file["ID"])).with_suffix(".laz")
 
                 if not file_path.exists() or not status_file.attrs.get(file["ID"]):
                     return False

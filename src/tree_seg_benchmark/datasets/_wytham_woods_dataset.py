@@ -137,9 +137,7 @@ class WythamWoodsDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [
-            (file_id, (self._tmp_dir / file_id).with_suffix(".laz")) for file_id in WythamWoodsDataset._files.keys()
-        ]
+        return [(file_id, (self._tmp_dir / file_id).with_suffix(".laz")) for file_id in WythamWoodsDataset._files]
 
     def terrain_class_id(self):
         """

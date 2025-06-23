@@ -541,7 +541,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                     ).with_suffix(".laz")
 
                     if not file_path.exists():
-                        if (
+                        if failures is not None and (
                             f"{algorithm}:{dataset_name}" in failures
                             or f"{algorithm}:{dataset_name}:{file_id}" in failures
                         ):
@@ -812,7 +812,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
 
         output_file_path = Path(output_folder) / (
             f"dataset/{algorithm}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
-            + f"_{resolution_str}.csv"
+            + f"{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)

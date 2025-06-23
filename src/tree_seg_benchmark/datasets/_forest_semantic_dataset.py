@@ -165,7 +165,7 @@ class ForestSemanticDataset(Dataset):
                 progress_bar_desc=f"Download {ForestSemanticDataset.name}, {file_to_download['name']} dataset",
             )
 
-        for file_id in ForestSemanticDataset._files.keys():
+        for file_id in ForestSemanticDataset._files:
             file_path = (self._tmp_dir / file_id).with_suffix(".zip")
             target_file_path = (self._tmp_dir / file_id).with_suffix(".las")
             if target_file_path.exists():
@@ -182,7 +182,7 @@ class ForestSemanticDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id in ForestSemanticDataset._files.keys():
+        for file_id in ForestSemanticDataset._files:
             unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".las")))
 
         return unprocessed_file_paths

@@ -464,7 +464,7 @@ class Forest3dDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id in Forest3dDataset._files.keys():
+        for file_id in Forest3dDataset._files:
             unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".laz")))
 
         return unprocessed_file_paths

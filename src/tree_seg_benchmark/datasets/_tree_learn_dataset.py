@@ -101,7 +101,7 @@ class TreeLearnDataset(Dataset):
         Returns: IDs and paths of the files to preprocess.
         """
 
-        return [(file_id, self._tmp_dir / file_id.with_suffix(".laz")) for file_id in TreeLearnDataset._files.keys()]
+        return [(file_id, self._tmp_dir / file_id.with_suffix(".laz")) for file_id in TreeLearnDataset._files]
 
     def invalid_class_ids(self) -> List[int]:
         """

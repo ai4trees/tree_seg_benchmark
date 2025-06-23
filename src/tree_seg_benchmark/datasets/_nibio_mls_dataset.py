@@ -993,7 +993,7 @@ class NibioMlsDataset(Dataset):
 
         target_files_exist = True
 
-        for file_id in NibioMlsDataset._files.keys():
+        for file_id in NibioMlsDataset._files:
             file_path = (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")
             if not file_path.exists():
                 target_files_exist = False
@@ -1004,7 +1004,7 @@ class NibioMlsDataset(Dataset):
 
         # some of the file paths in NIBIO_MLS dataset start with an uppercase letter
         # to make all file paths consistent, we rename them to lowercase
-        for file_id in NibioMlsDataset._files.keys():
+        for file_id in NibioMlsDataset._files:
             lowercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")
             uppercase_file_path = (self._tmp_dir / "NIBIO_MLS" / file_id.replace("plot", "Plot")).with_suffix(".las")
 
@@ -1044,8 +1044,7 @@ class NibioMlsDataset(Dataset):
         """
 
         return [
-            (file_id, (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las"))
-            for file_id in NibioMlsDataset._files.keys()
+            (file_id, (self._tmp_dir / "NIBIO_MLS" / file_id).with_suffix(".las")) for file_id in NibioMlsDataset._files
         ]
 
     def terrain_class_id(self):
