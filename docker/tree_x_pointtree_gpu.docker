@@ -1,23 +1,26 @@
-FROM nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04 AS builder
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
 
 WORKDIR /workspace
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHON_VERSION=3.12.9
 
-# needed to install the CUDA version of PyTorch3D
-# see https://github.com/facebookresearch/pytorch3d/blob/main/INSTALL.md
-# see https://github.com/pytorch/extension-cpp/issues/71
-ENV FORCE_CUDA=1
-ENV TORCH_CUDA_ARCH_LIST="5.0;6.0;6.1;7.0;7.5;8.0;8.6+PTX"
-
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    curl \
     git \
+    g++ \
+    gnupg \
+    libatomic1 \
+    libegl1 \
     libbz2-dev \
     libffi-dev \
+    libgl1 \
+    libgomp1 \
     liblzma-dev \
     lsb-release \
     libssl-dev \
+    libx11-xcb1 \
+    make \
     software-properties-common \
     tzdata \
     unzip \
@@ -25,7 +28,7 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-######################## Python installation #########################
+######################## Python installation ########################
 
 # Download Python source code from official site and build it
 RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
@@ -45,103 +48,14 @@ RUN python3.12 -m venv $VIRTUAL_ENV
 
 # these packages are dependencies of the other packages but not listed in their requirements
 # therefore, they have to be installed manually
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir tensorboard yapf wheel packaging
 RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
 RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch-scatter==2.1.2 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
 RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir torch-cluster==1.6.3 -f https://data.pyg.org/whl/torch-2.5.1+cu124.html
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir "git+https://github.com/facebookresearch/pytorch3d.git@stable"
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir spconv-cu124
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip install --no-cache-dir flash-attn --no-build-isolation
-
-# ######################## Open3D build #################################
-
-RUN git clone https://github.com/isl-org/Open3D && git clone https://github.com/isl-org/Open3D-ML.git
-
-# remove sudo from script since it is not available in Docker
-RUN sed -i 's/SUDO=${SUDO:=sudo}/SUDO=" "/g' Open3D/util/install_deps_ubuntu.sh && \
-    Open3D/util/install_deps_ubuntu.sh assume-yes
-
-# install latest version of cmake
-# see https://askubuntu.com/questions/355565/how-do-i-install-the-latest-version-of-cmake-from-the-command-line
-RUN wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | tee /etc/apt/trusted.gpg.d/kitware.gpg >/dev/null
-RUN apt-add-repository "deb https://apt.kitware.com/ubuntu/ $(lsb_release -cs) main"
-RUN apt update && apt install kitware-archive-keyring && rm /etc/apt/trusted.gpg.d/kitware.gpg && apt install cmake -y
-
-# first, build CPU version and then build CUDA version
-RUN mkdir /workspace/Open3D/build && cd /workspace/Open3D/build && \
-    cmake -DPYTHON3_INCLUDE_DIR=$(python -c "import sysconfig && print(sysconfig.get_path('include'))") \
-          -DPYTHON3_LIBRARY=$(python -c "import sysconfig && print(sysconfig.get_config_var('LIBDIR'))") \
-          -DBUILD_CUDA_MODULE=OFF -DGLIBCXX_USE_CXX11_ABI=OFF -DBUILD_PYTORCH_OPS=ON -DBUILD_TENSORFLOW_OPS=OFF \
-          -DBUNDLE_OPEN3D_ML=ON -DOPEN3D_ML_ROOT=/workspace/Open3D-ML .. && \
-    make -j$(nproc) && \
-    cmake -DPYTHON3_INCLUDE_DIR=$(python -c "import sysconfig && print(sysconfig.get_path('include'))") \
-          -DPYTHON3_LIBRARY=$(python -c "import sysconfig && print(sysconfig.get_config_var('LIBDIR'))") \
-          -DBUILD_CUDA_MODULE=ON -DGLIBCXX_USE_CXX11_ABI=OFF -DBUILD_PYTORCH_OPS=ON -DBUILD_TENSORFLOW_OPS=OFF \
-          -DBUNDLE_OPEN3D_ML=ON -DOPEN3D_ML_ROOT=/workspace/Open3D-ML .. && \
-    make -j$(nproc) && \
-    make install-pip-package
-
-# uninstall build dependencies from virtual environment again
-RUN . /workspace/venv_tree_x_pointtree/bin/activate && python -m pip uninstall -y yapf wheel packaging
-     
-####################################################################
-######################### Target Image #############################
-####################################################################
-
-FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
-
-WORKDIR /workspace
-
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PYTHON_VERSION=3.12.9
-
-# include packages needed for the rclone installation / as runtime dependencies of Open3D
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    curl \
-    git \
-    g++ \
-    gnupg \
-    libatomic1 \
-    libegl1 \
-    libbz2-dev \
-    libffi-dev \
-    libgl1 \
-    libgomp1 \
-    liblzma-dev \
-    libssl-dev \
-    libx11-xcb1 \
-    make \
-    tzdata \
-    unzip \
-    wget \
-    zlib1g-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-######################## Python installation ########################
-
-# Download Python source code from official site and build it
-RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
-    tar -zxvf Python-$PYTHON_VERSION.tgz && \
-    cd Python-$PYTHON_VERSION && \
-    ./configure --enable-optimizations && make && make install && \
-    cd .. && \
-    rm Python-$PYTHON_VERSION.tgz && \
-    rm -r Python-$PYTHON_VERSION
-
-#################### Copy Virtual Environment ######################
-
-COPY --from=builder /workspace/venv_tree_x_pointtree /workspace/venv_tree_x_pointtree
-
-# copy additional libs that are needed by Open3D
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libGL.so /usr/lib/x86_64-linux-gnu/libGL.so
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libGL.so.1 /usr/lib/x86_64-linux-gnu/libGL.so.1
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0 /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0
-COPY --from=builder /usr/lib/x86_64-linux-gnu/libGLX.so.0 /usr/lib/x86_64-linux-gnu/libGLX.so.0
 
 ########################## Install TreeX ###########################
 
 RUN . /workspace/venv_tree_x_pointtree/bin/activate && \
-    python -m pip install --no-cache-dir git+https://github.com/ai4trees/pointtorch.git && \
+    python -m pip install --no-cache-dir git+https://github.com/ai4trees/pointtorch.git fire && \
     git clone https://github.com/ai4trees/pointtree && \
     python -m pip install --no-cache-dir --force-reinstall git+https://github.com/josafatburmeister/circle_detection.git && \
     python -m pip install --no-cache-dir ./pointtree[dev,docs]
