@@ -96,7 +96,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         input_point_cloud = read(input_file)
 
-        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz(), k=1)
+        neighbor_dists, neighbor_indices = kd_tree.query(input_point_cloud.xyz() - offset, k=1)
 
         max_dist = 0.15
         mask = neighbor_dists <= max_dist
@@ -106,7 +106,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         )
 
         instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
-        instance_ids[mask] = consecutive_instance_ids[neighbor_indices]
+        instance_ids[mask] = consecutive_instance_ids[np.array(neighbor_indices)[mask]]
 
         input_point_cloud["instance_id_prediction"] = instance_ids
         input_point_cloud.to((output_dir_path / file_name).with_suffix(".laz"))
