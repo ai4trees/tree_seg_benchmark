@@ -846,7 +846,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)
 
 
-def export_computational_metrics(  # pylint: disable=too-many-locals
+def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
     dataset_folder: str,
     instance_segmentation_folder: str,
     output_folder: str,
@@ -936,13 +936,15 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
                 metrics = pd.read_csv(metrics_file_path)
 
                 if difference_to is not None:
-                    baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
+                    baseline_metrics_path = (
+                        Path(instance_segmentation_folder) / difference_to / dataset_name / f"{file_id}_metrics.csv"
+                    )
                     baseline_metrics = pd.read_csv(baseline_metrics_path)
 
                     metrics = metrics - baseline_metrics
 
                 metrics["Algorithm"] = algorithm_name
-                metrics["File"] = file_name
+                metrics["File"] = file_id
                 metrics.rename(
                     {
                         "Wall Clock Time [s]": "WallClockTime",
