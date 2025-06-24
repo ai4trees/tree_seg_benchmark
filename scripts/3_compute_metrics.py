@@ -220,20 +220,20 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
 
     if metrics_per_file_per_instance is not None:
         if "SegmentationIoU" in metrics_per_file_per_instance.columns:
-            if ~(metrics_per_file_per_instance["SegmentationIoU"].isna()).sum() > 0:
+            if (~metrics_per_file_per_instance["SegmentationIoU"].isna()).sum() > 0:
                 total_metrics["SegmentationMeanIoU"] = np.nanmean(
                     metrics_per_file_per_instance["SegmentationIoU"].to_numpy()
                 )
             else:
                 total_metrics["SegmentationMeanIoU"] = np.nan
-        if ~(metrics_per_file_per_instance["SegmentationPrecision"].isna()).sum() > 0:
+        if (~metrics_per_file_per_instance["SegmentationPrecision"].isna()).sum() > 0:
             if len(metrics_per_file_per_instance) > 0:
                 total_metrics["SegmentationMeanPrecision"] = np.nanmean(
                     metrics_per_file_per_instance["SegmentationPrecision"].to_numpy()
                 )
             else:
                 total_metrics["SegmentationMeanPrecision"] = np.nan
-        if ~(metrics_per_file_per_instance["SegmentationRecall"].isna()).sum() > 0:
+        if (~metrics_per_file_per_instance["SegmentationRecall"].isna()).sum() > 0:
             if len(metrics_per_file_per_instance) > 0:
                 total_metrics["SegmentationMeanRecall"] = np.nanmean(
                     metrics_per_file_per_instance["SegmentationRecall"].to_numpy()
@@ -763,7 +763,9 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
     segmentation_metrics_matching_method: str,
     *,
     algorithms: Optional[Union[str, List[str]]] = None,
+    datasets: Optional[Union[str, List[str]]] = None,
     voxel_size: float = -1.0,
+    difference_to: Optional[str] = None,
 ):
     """
     Exports metrics used in the paper as CSV file.
@@ -794,9 +796,21 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
     seg_metrics = pd.read_csv(seg_metrics_file_path)
 
     metrics = pd.merge(detection_metrics, seg_metrics, on=["Algorithm", "Dataset", "File"], how="inner")
+
+    if datasets is not None:
+        if isinstance(datasets, str):
+            datasets = [datasets]
+        metrics = metrics[metrics["Dataset"].isin(datasets)]
+
     metrics_overview = metrics[metrics["File"] == "Total"]
 
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
+
+    baseline_metrics = None
+    if difference_to is not None:
+        baseline_metrics = metrics_overview[metrics_overview["Algorithm"] == algorithm_names[difference_to]].copy()
+        baseline_metrics = baseline_metrics.dropna(subset=["Dataset"])
+        baseline_metrics = baseline_metrics.set_index("Dataset")
 
     for algorithm in algorithms:
         algorithm_name = algorithm_names.get(algorithm, algorithm)
@@ -805,9 +819,23 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
         if len(dataset_metrics) == 0:
             continue
 
+        if baseline_metrics is not None:
+            columns_to_diff = [
+                "DetectionF1Score",
+                "DetectionPrecision",
+                "DetectionRecall",
+                "SegmentationMeanIoU",
+                "SegmentationMeanPrecision",
+                "SegmentationMeanRecall",
+            ]
+            dataset_metrics = dataset_metrics.set_index("Dataset")
+            dataset_metrics[columns_to_diff] = dataset_metrics[columns_to_diff] - baseline_metrics[columns_to_diff]
+            dataset_metrics = dataset_metrics.reset_index()
+
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"For\-Instance")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO\-MLS")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO MLS")
         dataset_metrics.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
 
         output_file_path = Path(output_folder) / (
@@ -826,6 +854,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     *,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
+    difference_to: Optional[str] = None,
 ) -> None:
     """
     Export metrics regarding the computational efficiency of the algorithms as a CSV file.
@@ -834,14 +863,20 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
 
-    example_files = [
-        ("ForInstance/RMIT, test", "ForInstance/RMIT/test_metrics.csv"),
-        ("ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"),
-        ("LAUTx, plot 1", "LAUTx/p1_metrics.csv"),
-        (r"NBIO\_MLS, test, burum", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"),
-        ("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"),
-        ("WythamWoods", "WythamWoods/wytham_metrics.csv"),
-    ]
+    example_files = []
+
+    if datasets is None or "ForInstance" in datasets:
+        example_files.append((r"For\-Instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
+    if datasets is None or "ForestSemantic" in datasets:
+        example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
+    if datasets is None or "LAUTx" in datasets:
+        example_files.append(("LAUTx, plot 1", "LAUTx/p1_metrics.csv"))
+    if datasets is None or "NIBIO_MLS" in datasets:
+        example_files.append((r"NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"))
+    if datasets is None or "TreeLearn" in datasets:
+        example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
+    if datasets is None or "WythamWoods" in datasets:
+        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
 
@@ -856,6 +891,13 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
                 continue
 
             metrics = pd.read_csv(metrics_file_path)
+
+            if difference_to is not None:
+                baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
+                baseline_metrics = pd.read_csv(baseline_metrics_path)
+
+                metrics = metrics - baseline_metrics
+
             metrics["Algorithm"] = algorithm_name
             metrics["File"] = file_name
             metrics.rename(
@@ -892,6 +934,13 @@ def export_computational_metrics(  # pylint: disable=too-many-locals
                     Path(instance_segmentation_folder) / algorithm / dataset_name / f"{file_id}_metrics.csv"
                 )
                 metrics = pd.read_csv(metrics_file_path)
+
+                if difference_to is not None:
+                    baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
+                    baseline_metrics = pd.read_csv(baseline_metrics_path)
+
+                    metrics = metrics - baseline_metrics
+
                 metrics["Algorithm"] = algorithm_name
                 metrics["File"] = file_name
                 metrics.rename(
