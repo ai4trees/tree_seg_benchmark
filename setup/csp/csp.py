@@ -86,7 +86,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         with profiler:
             subprocess.run(
-                command, check=True, text=True, cwd="/workspace/code/tree_seg_benchmark/setup/csp", shell=False
+                command, check=True, text=True, cwd="/workspace", shell=False
             )
 
         processed_point_cloud_path = tmp_dir_path / "segmented.las"
