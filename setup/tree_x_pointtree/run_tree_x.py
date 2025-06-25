@@ -5,6 +5,7 @@ from typing import Optional
 
 import fire
 import numpy as np
+import numpy.typing as npt
 from pointtree.instance_segmentation import TreeXAlgorithm
 from pointtree.instance_segmentation.tree_x_presets import TreeXPresetOriginal, TreeXPresetTLS, TreeXPresetULS
 from pointtorch import read
@@ -45,7 +46,7 @@ def tree_x(  # pylint: disable=too-many-locals
     algorithm = TreeXAlgorithm(**kwargs)
     point_cloud = read(input_file)
 
-    intensities = None
+    intensities: Optional[npt.NDArray] = None
     if "intensity" in point_cloud.columns:
         intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
         # some point clouds contain intensity values with a maximum of 255 instead of 65535 (as used in the las
