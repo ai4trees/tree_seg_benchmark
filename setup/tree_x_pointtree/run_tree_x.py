@@ -10,7 +10,13 @@ from pointtorch import read
 import yaml
 
 
-def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, preset: Optional[str] = None):
+def tree_x(
+    input_file: str,
+    output_dir: str,
+    config: Optional[str] = None,
+    preset: Optional[str] = None,
+    visualization_folder: Optional[str] = None,
+):
     """Script to execute the treeX implementation from pointtree for a given point cloud file."""
     output_dir_path = Path(output_dir)
     output_dir_path.mkdir(exist_ok=True, parents=True)
@@ -32,10 +38,12 @@ def tree_x(input_file: str, output_dir: str, config: Optional[str] = None, prese
         for key, value in config_dict.items():
             kwargs[key] = value
     kwargs["invalid_tree_id"] = 0
+    if visualization_folder is not None:
+        kwargs["visualization_folder"] = visualization_folder
 
     algorithm = TreeXAlgorithm(**kwargs)
     point_cloud = read(input_file)
-    instance_ids, _, _ = algorithm(point_cloud.xyz())
+    instance_ids, _, _ = algorithm(point_cloud.xyz(), point_cloud_id=file_stem)
     point_cloud["instance_id_prediction"] = instance_ids
     point_cloud.to(output_dir_path / f"{file_stem}.laz")
 
