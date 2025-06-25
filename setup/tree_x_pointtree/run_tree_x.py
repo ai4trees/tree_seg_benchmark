@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 
 import fire
+import numpy as np
 from pointtree.instance_segmentation import TreeXAlgorithm
 from pointtree.instance_segmentation.tree_x_presets import TreeXPresetOriginal, TreeXPresetTLS, TreeXPresetULS
 from pointtorch import read
@@ -43,7 +44,16 @@ def tree_x(
 
     algorithm = TreeXAlgorithm(**kwargs)
     point_cloud = read(input_file)
-    instance_ids, _, _ = algorithm(point_cloud.xyz(), point_cloud_id=file_stem)
+
+    intensities = None
+    if "intensity" in point_cloud.columns:
+        intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+    # some point clouds contain intensity values with a maximum of 255 instead of 65535 (as used in the las
+    # specification)
+    if intensities.max() <= 255:
+        intensities = intensities / 255 * 65535
+
+    instance_ids, _, _ = algorithm(point_cloud.xyz(), intensities=intensities, point_cloud_id=file_stem)
     point_cloud["instance_id_prediction"] = instance_ids
     point_cloud.to(output_dir_path / f"{file_stem}.laz")
 
