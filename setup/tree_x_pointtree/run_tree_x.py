@@ -11,7 +11,7 @@ from pointtorch import read
 import yaml
 
 
-def tree_x(
+def tree_x(  # pylint: disable=too-many-locals
     input_file: str,
     output_dir: str,
     config: Optional[str] = None,
