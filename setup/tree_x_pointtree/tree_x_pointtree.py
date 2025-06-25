@@ -21,6 +21,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     performance_metrics_file: Optional[str] = None,
     config: Optional[str] = None,
     preset: Optional[str] = None,
+    visualization_folder: Optional[str] = None,
 ) -> None:
     """
     Script to process point cloud files with TreeX.
@@ -73,6 +74,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             command.extend(["--config", config])
         if preset is not None:
             command.extend(["--preset", preset])
+        if visualization_folder is not None:
+            command.extend(["--visualization_folder", visualization_folder])
 
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
