@@ -973,13 +973,16 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
 
-def export_detailed_computational_metrics_tree_x(
+def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
     instance_segmentation_folder: str,
     output_folder: str,
     algorithm_for_instance: str,
     algorithm_other: str,
     datasets: Optional[Union[str, List[str]]] = None,
 ):
+    """
+    Exports detailed metrics regarding the computational efficiency of the individual steps of the treeX algorithm
+    """
 
     example_files = []
     if datasets is None or "ForInstance" in datasets:
@@ -1004,10 +1007,7 @@ def export_detailed_computational_metrics_tree_x(
     ]:
         computational_metrics = []
 
-        print("metric", metric)
-
         for file_name, file_path in example_files:
-            print("file_name", file_name)
             if r"FOR\-instance" in file_name:
                 metrics_file_path = Path(instance_segmentation_folder) / algorithm_for_instance / file_path
             else:
@@ -1025,13 +1025,13 @@ def export_detailed_computational_metrics_tree_x(
                 metrics = metrics[["Description", metric]]
 
             metrics = metrics.transpose()
-            metrics.columns = metrics.iloc[0]
+            metrics.columns = metrics.iloc[0]  # type: ignore[assignment]
             metrics = metrics.drop(metrics.index[0])
             metrics["File"] = file_name
             computational_metrics.append(metrics)
 
             if (r"FOR\-instance" in file_name) and "Time" in metric:
-                # the TLS preset stops before region growing for the FOR-instance dataset
+                # the TLS preset stops before region grodwing for the FOR-instance dataset
                 column = "Segmentation of entire trees (region growing)"
                 if column not in metrics:
                     metrics[column] = 0
@@ -1056,7 +1056,8 @@ def export_detailed_computational_metrics_tree_x(
                 "Filtering of stem clusters based on intensity values": "FilteringIntensity",
                 "Filtering of stem clusters based on PCA": "FilteringPCA",
                 "Fitting of circles / ellipses to stem candidates": "CircleEllipseFitting",
-                "Filtering of stem clusters based on standard deviation of circle / ellipse diameters": "FilteringCircleStd",
+                "Filtering of stem clusters based on standard deviation of circle /"
+                + " ellipse diameters": "FilteringCircleStd",
                 "Computation of stem positions": "ComputationStemPositions",
                 "Computation of stem diameters": "ComputationStemDiameters",
                 "Detection of tree stems": "StemDetection",
