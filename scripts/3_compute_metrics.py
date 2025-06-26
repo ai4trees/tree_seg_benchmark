@@ -832,7 +832,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
             dataset_metrics[columns_to_diff] = dataset_metrics[columns_to_diff] - baseline_metrics[columns_to_diff]
             dataset_metrics = dataset_metrics.reset_index()
 
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"For\-Instance")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"FOR\-instance")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO MLS")
@@ -866,7 +866,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     example_files = []
 
     if datasets is None or "ForInstance" in datasets:
-        example_files.append((r"For\-Instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
+        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
         example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
     if datasets is None or "LAUTx" in datasets:
@@ -909,6 +909,8 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                 axis=1,
                 inplace=True,
             )
+            metrics["WallClockTime"] = metrics["WallClockTime"] / 60
+            metrics["CPUTime"] = metrics["CPUTime"] / 60
             metrics["MaxResidentSetSize"] = metrics["MaxResidentSetSize"] / 1000
             for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
                 metrics[column] = np.round(metrics[column], 2)
@@ -971,6 +973,140 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
 
+def export_detailed_computational_metrics_tree_x(
+    instance_segmentation_folder: str,
+    output_folder: str,
+    algorithm_for_instance: str,
+    algorithm_other: str,
+    datasets: Optional[Union[str, List[str]]] = None,
+):
+
+    example_files = []
+    if datasets is None or "ForInstance" in datasets:
+        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_detailed_performance_metrics.csv"))
+    if datasets is None or "ForestSemantic" in datasets:
+        example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_detailed_performance_metrics.csv"))
+    if datasets is None or "LAUTx" in datasets:
+        example_files.append(("LAUTx, plot 1", "LAUTx/p1_detailed_performance_metrics.csv"))
+    if datasets is None or "NIBIO_MLS" in datasets:
+        example_files.append(
+            (r"NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_detailed_performance_metrics.csv")
+        )
+    if datasets is None or "TreeLearn" in datasets:
+        example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_detailed_performance_metrics.csv"))
+    if datasets is None or "WythamWoods" in datasets:
+        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_detailed_performance_metrics.csv"))
+
+    for metric_name, metric in [
+        ("wallclock_time", "Wallclock Time [s]"),
+        ("cpu_time", "CPU Time [s]"),
+        ("max_rss", "Memory Usage [GB]"),
+    ]:
+        computational_metrics = []
+
+        print("metric", metric)
+
+        for file_name, file_path in example_files:
+            print("file_name", file_name)
+            if r"FOR\-instance" in file_name:
+                metrics_file_path = Path(instance_segmentation_folder) / algorithm_for_instance / file_path
+            else:
+                metrics_file_path = Path(instance_segmentation_folder) / algorithm_other / file_path
+
+            if not metrics_file_path.exists():
+                print("skip", metrics_file_path)
+                continue
+
+            metrics = pd.read_csv(metrics_file_path)
+            if metric in ["Wallclock Time [s]", "CPU Time [s]"]:
+                metrics["TimeMin"] = np.round(metrics[metric] / 60, 2)
+                metrics = metrics[["Description", "TimeMin"]]
+            else:
+                metrics = metrics[["Description", metric]]
+
+            metrics = metrics.transpose()
+            metrics.columns = metrics.iloc[0]
+            metrics = metrics.drop(metrics.index[0])
+            metrics["File"] = file_name
+            computational_metrics.append(metrics)
+
+            if (r"FOR\-instance" in file_name) and "Time" in metric:
+                # the TLS preset stops before region growing for the FOR-instance dataset
+                column = "Segmentation of entire trees (region growing)"
+                if column not in metrics:
+                    metrics[column] = 0
+            if r"TreeLearn" in file_name or r"Wytham\-Woods" in file_name and "Time" in metric:
+                # these point clouds don't include intensity values
+                column = "Filtering of stem clusters based on intensity values"
+                if column not in metrics:
+                    metrics[column] = 0
+
+        output_path = Path(output_folder) / f"detailed_{metric_name}.csv"
+        metrics_df = pd.concat(computational_metrics)
+        metrics_df.rename(
+            {
+                "Terrain classification": "TerrainClassification",
+                "DTM rasterization": "DTMRasterization",
+                "Construction of digital terrain model": "DTMConstruction",
+                "Computation of point heights above terrain": "DistToDTMComputation",
+                "2D DBSCAN": "2dDBSCAN",
+                "Filtering of stem clusters based on point count": "FilteringPointCount",
+                "Filtering of stem clusters based on vertical extent": "FilteringVerticalExtent",
+                "3D DBSCAN": "3dDBSCAN",
+                "Filtering of stem clusters based on intensity values": "FilteringIntensity",
+                "Filtering of stem clusters based on PCA": "FilteringPCA",
+                "Fitting of circles / ellipses to stem candidates": "CircleEllipseFitting",
+                "Filtering of stem clusters based on standard deviation of circle / ellipse diameters": "FilteringCircleStd",
+                "Computation of stem positions": "ComputationStemPositions",
+                "Computation of stem diameters": "ComputationStemDiameters",
+                "Detection of tree stems": "StemDetection",
+                "Segmentation of entire trees (region growing)": "RegionGrowing",
+            },
+            axis=1,
+            inplace=True,
+        )
+        metrics_df.to_csv("performance_metircs.csv", index=False, sep=";")
+
+        metrics_df["DTMConstruction"] = metrics_df["DTMConstruction"] + metrics_df["DistToDTMComputation"]
+        metrics_df["StemFiltering"] = (
+            metrics_df["FilteringPointCount"]
+            + metrics_df["FilteringVerticalExtent"]
+            + metrics_df["FilteringIntensity"]
+            + metrics_df["FilteringPCA"]
+            + metrics_df["FilteringCircleStd"]
+        )
+        metrics_df["StemDetectionOther"] = metrics_df["StemDetection"] - (
+            metrics_df["2dDBSCAN"]
+            + metrics_df["3dDBSCAN"]
+            + metrics_df["StemFiltering"]
+            + metrics_df["CircleEllipseFitting"]
+            + metrics_df["ComputationStemPositions"]
+            + metrics_df["ComputationStemDiameters"]
+        )
+        metrics_df.drop(
+            [
+                "TerrainClassification",
+                "DTMRasterization",
+                "DistToDTMComputation",
+                "FilteringPointCount",
+                "FilteringVerticalExtent",
+                "FilteringIntensity",
+                "FilteringPCA",
+                "FilteringCircleStd",
+            ],
+            axis=1,
+            inplace=True,
+        )
+
+        ordered_columns = ["File"]
+        for column in metrics_df.columns:
+            if column not in ordered_columns:
+                ordered_columns.append(column)
+        metrics_df = metrics_df[ordered_columns]
+
+        metrics_df.to_csv(output_path, index=False, sep=";")
+
+
 def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     dataset_folder: str,
     instance_segmentation_folder: str,
@@ -983,6 +1119,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
     voxel_sizes: Union[float, List[float]] = -1,
     detection_metrics_matching_method: str = "panoptic_segmentation",
     invalid_instance_id: int = 0,
+    min_precision_fp: float = 0.5,
 ):
     """
     Exports the processed point clouds with columns :code:`tp`, code:`fp`, and :code:`fn`, indicating which instances
@@ -1037,6 +1174,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                     matched_predicted_ids = np.load(matched_predicted_ids_file)
 
                     point_cloud = read((dataset_folder_path / file_id).with_suffix(".laz"))
+                    labeled_mask = point_cloud["is_labeled"].to_numpy()
 
                     target_instance_ids = point_cloud["instance_id"].to_numpy()
                     consecutive_target_instance_ids = make_labels_consecutive(
@@ -1093,7 +1231,11 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                         instance_mask = prediction_instance_ids == predicted_id
 
                         if matched_target_ids[prediction_idx] == invalid_instance_id:
-                            point_cloud.loc[instance_mask, "fp"] = 1
+                            intersection = np.logical_and(labeled_mask, instance_mask).sum()
+                            precision = intersection / instance_mask.sum()
+
+                            if precision >= min_precision_fp:
+                                point_cloud.loc[instance_mask, "fp"] = 1
                         else:
                             point_cloud.loc[instance_mask, "tp"] = 1
 
@@ -1230,6 +1372,7 @@ if __name__ == "__main__":
             "group_metrics": group_metrics,
             "export_metrics_for_paper": export_metrics_for_paper,
             "export_computational_metrics": export_computational_metrics,
+            "export_detailed_computational_metrics_tree_x": export_detailed_computational_metrics_tree_x,
             "export_point_cloud_detection_results": export_point_cloud_detection_results,
             "export_point_cloud_segmentation_results": export_point_cloud_segmentation_results,
         }
