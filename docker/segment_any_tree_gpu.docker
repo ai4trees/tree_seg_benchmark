@@ -32,7 +32,7 @@ RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSIO
     rm Python-$PYTHON_VERSION.tgz && \
     rm -r Python-$PYTHON_VERSION
 
-###### Create Virtual Environment With SegmentAnytREE Dependencies ########
+###### Create Virtual Environment With SegmentAnyTree Dependencies ########
 
 ENV VIRTUAL_ENV=/workspace/venv_segment_any_tree
 RUN python3.9 -m venv $VIRTUAL_ENV

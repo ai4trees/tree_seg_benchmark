@@ -513,10 +513,10 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         terrain_class_id = self.terrain_class_id()  # pylint: disable=assignment-from-none
 
-        dtm_resolution = 1
+        dtm_resolution = 0.5
         if terrain_class_id is None or classification is None:
             classification = cloth_simulation_filtering(
-                point_cloud.xyz(), classification_threshold=0.1, resolution=dtm_resolution, rigidness=3, iterations=500
+                point_cloud.xyz(), classification_threshold=0.1, resolution=dtm_resolution, rigidness=2, iterations=500
             )
             terrain_class_id = 0
 
