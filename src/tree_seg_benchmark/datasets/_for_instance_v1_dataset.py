@@ -1,6 +1,6 @@
-"""FOR-Instance dataset."""
+"""FOR-instanceV1 dataset."""
 
-__all__ = ["ForInstanceDataset"]
+__all__ = ["ForInstanceV1Dataset"]
 
 import os
 from pathlib import Path
@@ -15,9 +15,9 @@ from ._dataset import Dataset
 DownloadFileInfo = TypedDict("DownloadFileInfo", {"name": str, "url": str, "size": int})
 
 
-class ForInstanceDataset(Dataset):
+class ForInstanceV1Dataset(Dataset):
     """
-    FOR-Instance dataset published in `Puliti, Stefano, et al. "For-Instance: a UAV Laser Scanning Benchmark Dataset \
+    FOR-instanceV1 dataset published in `Puliti, Stefano, et al. "For-Instance: a UAV Laser Scanning Benchmark Dataset \
     for Semantic and Instance Segmentation of Individual Trees." arXiv preprint arXiv:2309.01279 (2023). \
     <https://arxiv.org/pdf/2309.01279>`__.
 
@@ -57,10 +57,10 @@ class ForInstanceDataset(Dataset):
             downloaded.
     """
 
-    name = "ForInstance"
+    name = "ForInstanceV1"
 
     _zip_file: DownloadFileInfo = {
-        "name": "FOR-Instance.zip",
+        "name": "FOR-InstanceV1.zip",
         "url": "https://zenodo.org/records/8287792/files/FORinstance_dataset.zip?download=1",
         "size": 1643251814,
     }
@@ -540,17 +540,17 @@ class ForInstanceDataset(Dataset):
         if self.exists():
             return
 
-        file_path = self._tmp_dir / ForInstanceDataset._zip_file["name"]
+        file_path = self._tmp_dir / ForInstanceV1Dataset._zip_file["name"]
 
-        if file_path.exists() and ForInstanceDataset._zip_file["size"] == os.path.getsize(file_path):
+        if file_path.exists() and ForInstanceV1Dataset._zip_file["size"] == os.path.getsize(file_path):
             return
 
         download_file(
-            ForInstanceDataset._zip_file["url"],
+            ForInstanceV1Dataset._zip_file["url"],
             file_path,
-            progress_bar_desc=f"Download {ForInstanceDataset.name} dataset",
+            progress_bar_desc=f"Download {ForInstanceV1Dataset.name} dataset",
         )
-        unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceDataset.name} dataset")
+        unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceV1Dataset.name} dataset")
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
@@ -558,7 +558,7 @@ class ForInstanceDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id, file_info in ForInstanceDataset._files.items():
+        for file_id, file_info in ForInstanceV1Dataset._files.items():
             if self._subset is None or file_info["Subset"] == self._subset:
                 unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".las")))
 
