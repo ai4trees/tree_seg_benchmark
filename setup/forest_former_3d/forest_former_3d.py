@@ -20,8 +20,8 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str,
     output_dir: str,
-    source_dir: str = "/workspace/code/ForestFormer3D",
-    checkpoint_path: str = "/workspace/ForestFormer3D/work_dirs/clean_forestformer/epoch_3000_fix.pth",
+    source_dir: str = "/workspace/ForestFormer3D",
+    checkpoint_path: str = "/workspace/clean_forestformer/epoch_3000_fix.pth",
     performance_metrics_file: Optional[str] = None,
 ) -> None:
     """
@@ -55,9 +55,13 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
     config_path = tmp_dir / "config.py"
 
+    oneformer_output_dir = Path("/workspace/work_dirs/V3")
+
     try:
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir)
+        if oneformer_output_dir.exists():
+            shutil.rmtree(oneformer_output_dir)
 
         meta_data_dir.mkdir(exist_ok=True, parents=True)
         tmp_input_dir_test.mkdir(exist_ok=True, parents=True)
@@ -104,9 +108,6 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         config = config.replace(
             "data_root_forainetv2 = 'data/ForAINetV2/'", f"data_root_forainetv2 = '{base_dir.resolve()}'"
-        )
-        config = config.replace(
-            'output_path = "/workspace/work_dirs/V3"', f'output_path = "{tmp_output_dir.resolve()}"'
         )
 
         with open(config_path, "w", encoding="utf-8") as f:
@@ -156,7 +157,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
                 inference_command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False, env=env
             )
 
-        output_file_path = tmp_output_dir / f"test_{file_stem}.ply"
+        output_file_path = oneformer_output_dir / f"test_{file_stem}.ply"
 
         output_point_cloud = read(output_file_path)
         input_point_cloud = read(input_file)

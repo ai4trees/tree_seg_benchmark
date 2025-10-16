@@ -72,6 +72,7 @@ RUN . /workspace/venv_forest_former_3d/bin/activate && python -m pip install --n
     kiwisolver==1.4.4 \
     importlib_metadata==2.1.2 \
     itsdangerous==2.1.2 \
+    jinja2==2.11.3 \
     joblib==1.2.0 \
     lark==1.1.5 \
     laspy==2.5.4 \
@@ -100,6 +101,7 @@ RUN . /workspace/venv_forest_former_3d/bin/activate && python -m pip install --n
     pycocotools==2.0.6 \
     pyquaternion==0.9.9 \
     python-dateutil==2.8.2 \
+    pytz==2022.1 \
     pyparsing==3.0.9 \
     rich==13.3.5 \
     requests-oauthlib \
@@ -114,6 +116,7 @@ RUN . /workspace/venv_forest_former_3d/bin/activate && python -m pip install --n
     terminaltables==3.1.10 \
     threadpoolctl==3.1.0 \
     trimesh==3.21.6 \
+    tqdm==4.64.1 \
     typing_extensions==4.15.0 \
     werkzeug==3.0.1 \
     yapf==0.33.0 \
@@ -126,16 +129,6 @@ RUN . /workspace/venv_forest_former_3d/bin/activate && python -m pip install --n
     torch_scatter==2.0.9 \
     torch_cluster==1.6.0 \
     -f https://data.pyg.org/whl/torch-1.13.1+cu116.html
-
-RUN . /workspace/venv_forest_former_3d/bin/activate && \ 
-    python -m pip install --no-deps \
-    mmengine==0.7.3 \
-    mmdet==3.0.0 \
-    mmsegmentation==1.0.0 \
-    git+https://github.com/open-mmlab/mmdetection3d.git@22aaa47fdb53ce1870ff92cb7e3f96ae38d17f61
-
-RUN . /workspace/venv_forest_former_3d/bin/activate && \
-     python -m pip install --no-deps mmcv==2.0.0 -f https://download.openmmlab.com/mmcv/dist/cu116/torch1.13.0/index.html
 
 RUN . /workspace/venv_forest_former_3d/bin/activate && \
     TORCH_CUDA_ARCH_LIST=${TORCH_CUDA_ARCH_LIST_VER} python -m pip install --no-cache-dir --no-deps \
@@ -170,6 +163,7 @@ WORKDIR /workspace
 ENV DEBIAN_FRONTEND=noninteractive
 
 COPY --from=builder /workspace/venv_forest_former_3d /workspace/venv_forest_former_3d
+COPY --from=builder /workspace/segmentator /workspace/venv_forest_former_3d/lib/python3.10/site-packages/segmentator/
 
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
@@ -212,13 +206,25 @@ RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSIO
     rm Python-$PYTHON_VERSION.tgz && \
     rm -r Python-$PYTHON_VERSION
  
+###########################################################################
+
+RUN . /workspace/venv_forest_former_3d/bin/activate && \ 
+    python -m pip install openmim && \
+    python -m mim install --no-deps mmengine==0.7.3 mmdet==3.0.0 mmsegmentation==1.0.0
+
+RUN . /workspace/venv_forest_former_3d/bin/activate && \
+    python -m mim install mmdet3d==1.1.0
+
+RUN . /workspace/venv_forest_former_3d/bin/activate && \
+     python -m pip install --no-deps mmcv==2.0.0 -f https://download.openmmlab.com/mmcv/dist/cu116/torch1.13.0/index.html
+
 ####################### ForestFormer3D installation #########################
 
 RUN wget -O clean_forestformer.zip "https://zenodo.org/records/16742708/files/clean_forestformer.zip?download=1" && \
     unzip clean_forestformer.zip -d . && \
     rm clean_forestformer.zip
 
-RUN git clone https://github.com/SmartForest-no/ForestFormer3D.git
+RUN git clone https://github.com/josafatburmeister/ForestFormer3D.git --branch fix/empty_train_val_set
 RUN cp /workspace/ForestFormer3D/replace_mmdetection_files/loops.py /workspace/venv_forest_former_3d/lib/python3.10/site-packages/mmengine/runner/; \
     cp /workspace/ForestFormer3D/replace_mmdetection_files/base_model.py /workspace/venv_forest_former_3d/lib/python3.10/site-packages/mmengine/model/base_model/; \
     cp /workspace/ForestFormer3D/replace_mmdetection_files/transforms_3d.py /workspace/venv_forest_former_3d/lib/python3.10/site-packages/mmdet3d/datasets/transforms/
