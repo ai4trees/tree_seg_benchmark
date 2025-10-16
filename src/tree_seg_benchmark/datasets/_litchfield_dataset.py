@@ -1,0 +1,153 @@
+"""Litchfield dataset."""
+
+__all__ = ["LitchFieldDataset"]
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+from typing import List, Optional, Sequence, Tuple, Union
+
+from pointtorch.io import download_file
+
+from ._dataset import Dataset
+
+
+class LitchFieldDataset(Dataset):
+    """
+    LitchField dataset published in `Cherlet, Wout, et al. (2025) Benchmarking tree instance segmentation of terrestrial
+    laser scanning point clouds [in review] <ToDo>`__.
+    By calling the :code:`prepare` method of the class, the following file structure is created in the given target
+    directory:
+
+    | data-dir
+    | ├── data
+    | │   └── litchfield.laz
+    | ├── downsampling
+    | │   └── litchfield_downsampling_<voxel-size>_cm_indices.npy
+    | └── metadata
+    |     ├── litchfield_tree_heights.csv
+    |     └── ...
+
+    In the :code:`data` directory, the point cloud files of the dataset are stored. The :code:`downsampling` directory
+    is created if :code:`voxel_size` is not :code:`None`. In the directory, numpy files containing the indices of the
+    points remaining after the downsampling are stored for each point cloud file. In the :code:`metadata` directory
+    several CSV files containing metadata about the dataset (e.g. distribution of tree heights and DBHs) are stored.
+
+    Args:
+        data_dir: Path of the directory in which to store the dataset.
+        downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
+            subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
+            versions of the dataset are created. Defaults to :code:`None`.
+        drop_unlabeled_points: Whether unlabeled points should be removed from the point clouds. Defaults to
+            :code:`False`.
+    """
+
+    name = "Litchfield"
+
+    _file_name = "litchfield.zip"
+    _file_size = 0
+    _file_url = "https://zenodo.org/records/16875688/files/litchfield.zip?download=1"
+
+    _files = {
+        "litchfield_train": {
+            "Subset": "train",
+            "Platform": "TLS",
+            "Country": "Australia",
+            "Sensor": "",
+            "Season": "",
+            "AcquisitionDate": "",
+            "StandType": "",
+            "DevelopmentStage": "",
+            "Stratification": "",
+            "CrownClosure": "",
+            "CrownClosureRemark": "",
+            "Understorey": "",
+        },
+        "litchfield_val": {
+            "Subset": "val",
+            "Platform": "TLS",
+            "Country": "Australia",
+            "Sensor": "",
+            "Season": "",
+            "AcquisitionDate": "",
+            "StandType": "",
+            "DevelopmentStage": "",
+            "Stratification": "",
+            "CrownClosure": "",
+            "CrownClosureRemark": "",
+            "Understorey": "",
+        },
+        "litchfield_test": {
+            "Subset": "test",
+            "Platform": "TLS",
+            "Country": "Australia",
+            "Sensor": "",
+            "Season": "",
+            "AcquisitionDate": "",
+            "StandType": "",
+            "DevelopmentStage": "",
+            "Stratification": "",
+            "CrownClosure": "",
+            "CrownClosureRemark": "",
+            "Understorey": "",
+        }
+    }
+
+    def __init__(
+        self,
+        data_dir: Union[str, Path],
+        downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
+        drop_unlabeled_points: bool = False,
+    ):
+        super().__init__(
+            data_dir,
+            instance_id_column="instance",
+            invalid_instance_id=0,
+            classification_column="semantic",
+            columns_to_drop=[],
+            downsampling_voxel_sizes=downsampling_voxel_sizes,
+            drop_unlabeled_points=drop_unlabeled_points,
+        )
+
+    def _download(self):
+        if self.exists():
+            return
+
+        shutil.rmtree(self._tmp_dir)
+        self._tmp_dir.mkdir(exist_ok=True, parents=True)
+
+        file_path = self._tmp_dir / LitchFieldDataset._file_name
+
+        if not file_path.exists() or LitchFieldDataset._file_size != os.path.getsize(file_path):
+            download_file(
+                LitchFieldDataset._file_url,
+                file_path,
+                progress_bar_desc=f"Download {LitchFieldDataset.name} dataset...",
+            )
+            # Python's zipfile module cannot handle the zip compression type used in this dataset
+            subprocess.check_call(["7z", "x", file_path.resolve(), f"-o{self._tmp_dir.resolve()}", "-y"])
+
+    def _unprocessed_files(self) -> List[Tuple[str, Path]]:
+        """
+        Returns: IDs and paths of the files to preprocess.
+        """
+
+        unprocessed_file_paths = []
+        for file_id, file_info in LitchFieldDataset._files.items():
+            if self._subset is None or file_info["Subset"] == self._subset:
+                unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".ply")))
+
+        return unprocessed_file_paths
+
+    def terrain_class_id(self):
+        """
+        ID of the terrain class in the semantic segmentation labels of the dataset.
+        """
+        return 0
+
+    def trunk_class_id(self):
+        """
+        ID of the trunk class in the semantic segmentation labels of the dataset.
+        """
+        return 1
