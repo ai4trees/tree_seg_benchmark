@@ -152,7 +152,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             subprocess.run(
                 preprocessing_command_2, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False, env=env
             )
-            env["PYTHONPATH"] = Path(source_dir).resolve()
+            env["PYTHONPATH"] = str(Path(source_dir).resolve())
             subprocess.run(
                 inference_command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False, env=env
             )
