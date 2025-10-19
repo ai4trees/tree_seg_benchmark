@@ -117,27 +117,27 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             "python",
             "data/ForAINetV2/batch_load_ForAINetV2_data.py",
             "--output_folder",
-            tmp_preprocessing_dir.resolve(),
+            str(tmp_preprocessing_dir.resolve()),
             "--train_scan_names_file",
-            train_scan_names_file.resolve(),
+            str(train_scan_names_file.resolve()),
             "--val_scan_names_file",
-            val_scan_names_file.resolve(),
+            str(val_scan_names_file.resolve()),
             "--test_scan_names_file",
-            test_scan_names_file.resolve(),
+            str(test_scan_names_file.resolve()),
             "--test_forainetv2_dir",
-            tmp_input_dir_test.resolve(),
+            str(tmp_input_dir_test.resolve()),
         ]
         preprocessing_command_2 = [
             "python",
             "tools/create_data_forainetv2.py",
             "forainetv2",
             "--root-path",
-            base_dir.resolve(),
+            str(base_dir.resolve()),
             "--out-dir",
-            base_dir.resolve(),
+            str(base_dir.resolve()),
         ]
 
-        inference_command = ["python", "tools/test.py", config_path.resolve(), checkpoint_path]
+        inference_command = ["python", "tools/test.py", str(config_path.resolve()), checkpoint_path]
 
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
