@@ -79,6 +79,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             scene_type = "mixedwood"
         if scanner_type == "als":
             scene_type = "reclamation"
+        else:
+            raise ValueError(f"Invalid scanner type: {scanner_type}.")
 
         command = [
             "/workspace/venv_treeiso_net/bin/python",
