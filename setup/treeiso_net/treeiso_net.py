@@ -12,6 +12,7 @@ import fire
 import numpy as np
 from pointtorch import read
 from pointtorch.operations.numpy import make_labels_consecutive
+import torch
 
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
@@ -90,6 +91,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             scanner_type,
             scene_type,
         ]
+        if not torch.cuda.is_available():
+            command.extend(["--use_gpu", "False"])
 
         if clean_stem_noise:
             command.append("--clean_stem_noise")
