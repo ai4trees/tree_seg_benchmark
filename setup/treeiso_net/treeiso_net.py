@@ -105,13 +105,14 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         with profiler:
             subprocess.run(
-                command, check=True, text=True, cwd=Path(source_dir).resolve(), shell=False,
+                command,
+                check=True,
+                text=True,
+                cwd=Path(source_dir).resolve(),
+                shell=False,
             )
 
         output_file_path = (tmp_results_dir_path / file_stem).with_suffix(".laz")
-
-        if not output_file_path.exists():
-            output_file_path = output_file_path.with_suffix(".las")
 
         output_point_cloud = read(output_file_path)
         input_point_cloud = read(input_file)
