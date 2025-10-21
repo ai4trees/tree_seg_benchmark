@@ -134,7 +134,7 @@ def prepare_datasets(  # pylint: disable=too-many-branches
                 subset=subset,  # type: ignore[arg-type]
             )
         )
-    if datasets is None or "RobsonCreekDataset" in datasets:
+    if datasets is None or "RobsonCreek" in datasets:
         datasets_list.append(
             RobsonCreekDataset(
                 output_dir,

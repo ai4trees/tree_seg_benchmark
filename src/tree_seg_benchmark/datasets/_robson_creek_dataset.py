@@ -105,7 +105,7 @@ class RobsonCreekDataset(Dataset):
             data_dir,
             subset=subset,
             instance_id_column="instance",
-            invalid_instance_id=0,
+            invalid_instance_id=-1,
             classification_column="semantic",
             columns_to_drop=[],
             downsampling_voxel_sizes=downsampling_voxel_sizes,
