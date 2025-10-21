@@ -127,7 +127,7 @@ class LitchfieldDataset(Dataset):
                 file_path,
                 progress_bar_desc=f"Download {LitchfieldDataset.name} dataset...",
             )
-            unzip(file_path.resolve(), self._tmp_dir.resolve())
+            unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {LitchfieldDataset.name} dataset")
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """

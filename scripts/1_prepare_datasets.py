@@ -41,7 +41,7 @@ DatasetID = Literal[
 ]
 
 
-def prepare_datasets(
+def prepare_datasets(  # pylint: disable=too-many-branches
     output_dir: str,
     voxel_sizes: Optional[List[float]] = None,
     drop_unlabeled_points: bool = False,

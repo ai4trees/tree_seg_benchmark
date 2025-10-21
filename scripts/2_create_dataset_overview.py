@@ -39,7 +39,9 @@ DatasetID = Literal[
 ]
 
 
-def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]] = None):
+def create_dataset_overview(  # pylint: disable=too-many-branches
+    output_dir: str, datasets: Optional[List[DatasetID]] = None
+):
     """Creates tables containing an overview of the dataset characteristics."""
 
     if datasets is not None:
@@ -50,7 +52,8 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
                 "ForInstance",
                 "ForestSemantic",
                 "LAUTx",
-                "Litchfield" "NIBIO_MLS",
+                "Litchfield",
+                "NIBIO_MLS",
                 "Ofental",
                 "RobsonCreek",
                 "TreeLearn",

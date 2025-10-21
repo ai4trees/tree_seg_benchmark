@@ -68,7 +68,7 @@ def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> Tuple
     return algorithms, algorithm_names
 
 
-def _get_datasets(
+def _get_datasets(  # pylint: disable=too-many-branches
     dataset_folder: str,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
