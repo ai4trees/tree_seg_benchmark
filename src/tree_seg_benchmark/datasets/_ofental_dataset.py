@@ -16,7 +16,7 @@ from ._dataset import Dataset
 class OfentalDataset(Dataset):
     """
     Ofental dataset published in `Cherlet, Wout, et al. (2025) Benchmarking tree instance segmentation of terrestrial
-    laser scanning point clouds [in review] <https://ieeexplore.ieee.org/document/10642025>`__.
+    laser scanning point clouds [in review] <https://zenodo.org/records/16875688>`__.
     By calling the :code:`prepare` method of the class, the following file structure is created in the given target
     directory:
 
