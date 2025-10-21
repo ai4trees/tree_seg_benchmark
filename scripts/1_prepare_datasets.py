@@ -113,7 +113,7 @@ def prepare_datasets(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
-                subset=subset,
+                subset=subset,  # type: ignore[arg-type]
             )
         )
     if datasets is None or "NIBIO_MLS" in datasets:
@@ -131,7 +131,7 @@ def prepare_datasets(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
-                subset=subset,
+                subset=subset,  # type: ignore[arg-type]
             )
         )
     if datasets is None or "RobsonCreekDataset" in datasets:
@@ -140,7 +140,7 @@ def prepare_datasets(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
-                subset=subset,
+                subset=subset,  # type: ignore[arg-type]
             )
         )
     if datasets is None or "TreeLearn" in datasets:

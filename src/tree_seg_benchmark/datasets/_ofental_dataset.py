@@ -5,10 +5,9 @@ __all__ = ["OfentalDataset"]
 import os
 from pathlib import Path
 import shutil
-import subprocess
 from typing import List, Literal, Optional, Sequence, Tuple, Union
 
-from pointtorch.io import download_file
+from pointtorch.io import download_file, unzip
 
 from ._dataset import Dataset
 
@@ -128,8 +127,7 @@ class OfentalDataset(Dataset):
                 file_path,
                 progress_bar_desc=f"Download {OfentalDataset.name} dataset...",
             )
-            # Python's zipfile module cannot handle the zip compression type used in this dataset
-            subprocess.check_call(["7z", "x", file_path.resolve(), f"-o{self._tmp_dir.resolve()}", "-y"])
+            unzip(file_path.resolve(), self._tmp_dir.resolve())
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
