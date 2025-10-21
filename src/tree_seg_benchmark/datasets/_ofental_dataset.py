@@ -6,12 +6,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import List, Optional, Sequence, Tuple, Union
+from typing import List, Literal, Optional, Sequence, Tuple, Union
 
-import numpy as np
-from pointtorch import PointCloud
-from pointtorch.io import download_file, unzip
-from pointtorch.operations.numpy import fit_oriented_bounding_box
+from pointtorch.io import download_file
 
 from ._dataset import Dataset
 
@@ -19,7 +16,7 @@ from ._dataset import Dataset
 class OfentalDataset(Dataset):
     """
     Ofental dataset published in `Cherlet, Wout, et al. (2025) Benchmarking tree instance segmentation of terrestrial
-    laser scanning point clouds [in review] <ToDo>`__.
+    laser scanning point clouds [in review] <https://ieeexplore.ieee.org/document/10642025>`__.
     By calling the :code:`prepare` method of the class, the following file structure is created in the given target
     directory:
 
@@ -27,9 +24,9 @@ class OfentalDataset(Dataset):
     | ├── data
     | │   └── ofental.laz
     | ├── downsampling
-    | │   └── litchfield_downsampling_<voxel-size>_cm_indices.npy
+    | │   └── ofental_downsampling_<voxel-size>_cm_indices.npy
     | └── metadata
-    |     ├── litchfield_tree_heights.csv
+    |     ├── ofental_tree_heights.csv
     |     └── ...
 
     In the :code:`data` directory, the point cloud files of the dataset are stored. The :code:`downsampling` directory
@@ -39,6 +36,7 @@ class OfentalDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
+        subset: Subset of the dataset to download. If set to :code:`None`, the entire dataset is downloaded.
         downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
             subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
             versions of the dataset are created. Defaults to :code:`None`.
@@ -100,14 +98,16 @@ class OfentalDataset(Dataset):
     def __init__(
         self,
         data_dir: Union[str, Path],
+        subset: Optional[Literal["train", "val", "test"]] = "test",
         downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         drop_unlabeled_points: bool = False,
     ):
         super().__init__(
             data_dir,
-            instance_id_column="treeID",
+            subset=subset,
+            instance_id_column="instance",
             invalid_instance_id=0,
-            classification_column="classification",
+            classification_column="semantic",
             columns_to_drop=[],
             downsampling_voxel_sizes=downsampling_voxel_sizes,
             drop_unlabeled_points=drop_unlabeled_points,

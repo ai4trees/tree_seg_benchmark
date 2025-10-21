@@ -1,22 +1,22 @@
 """Litchfield dataset."""
 
-__all__ = ["LitchFieldDataset"]
+__all__ = ["LitchfieldDataset"]
 
 import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import List, Optional, Sequence, Tuple, Union
+from typing import List, Literal, Optional, Sequence, Tuple, Union
 
 from pointtorch.io import download_file
 
 from ._dataset import Dataset
 
 
-class LitchFieldDataset(Dataset):
+class LitchfieldDataset(Dataset):
     """
-    LitchField dataset published in `Cherlet, Wout, et al. (2025) Benchmarking tree instance segmentation of terrestrial
-    laser scanning point clouds [in review] <ToDo>`__.
+    Litchfield dataset published in `Cherlet, Wout, et al. (2025) Benchmarking tree instance segmentation of terrestrial
+    laser scanning point clouds [in review] <https://ieeexplore.ieee.org/document/10642025>`__.
     By calling the :code:`prepare` method of the class, the following file structure is created in the given target
     directory:
 
@@ -36,6 +36,7 @@ class LitchFieldDataset(Dataset):
 
     Args:
         data_dir: Path of the directory in which to store the dataset.
+        subset: Subset of the dataset to download. If set to :code:`None`, the entire dataset is downloaded.
         downsampling_voxel_sizes: Voxel sizes for creating a downsampled versions of the dataset using voxel-based
             subsampling. Can be either a single value or a sequence of values. If set to :code:`None`, no downsampled
             versions of the dataset are created. Defaults to :code:`None`.
@@ -91,17 +92,19 @@ class LitchFieldDataset(Dataset):
             "CrownClosure": "",
             "CrownClosureRemark": "",
             "Understorey": "",
-        }
+        },
     }
 
     def __init__(
         self,
         data_dir: Union[str, Path],
+        subset: Optional[Literal["train", "val", "test"]] = "test",
         downsampling_voxel_sizes: Optional[Union[float, Sequence[float]]] = None,
         drop_unlabeled_points: bool = False,
     ):
         super().__init__(
             data_dir,
+            subset=subset,
             instance_id_column="instance",
             invalid_instance_id=0,
             classification_column="semantic",
@@ -117,13 +120,13 @@ class LitchFieldDataset(Dataset):
         shutil.rmtree(self._tmp_dir)
         self._tmp_dir.mkdir(exist_ok=True, parents=True)
 
-        file_path = self._tmp_dir / LitchFieldDataset._file_name
+        file_path = self._tmp_dir / LitchfieldDataset._file_name
 
-        if not file_path.exists() or LitchFieldDataset._file_size != os.path.getsize(file_path):
+        if not file_path.exists() or LitchfieldDataset._file_size != os.path.getsize(file_path):
             download_file(
-                LitchFieldDataset._file_url,
+                LitchfieldDataset._file_url,
                 file_path,
-                progress_bar_desc=f"Download {LitchFieldDataset.name} dataset...",
+                progress_bar_desc=f"Download {LitchfieldDataset.name} dataset...",
             )
             # Python's zipfile module cannot handle the zip compression type used in this dataset
             subprocess.check_call(["7z", "x", file_path.resolve(), f"-o{self._tmp_dir.resolve()}", "-y"])
@@ -134,7 +137,7 @@ class LitchFieldDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id, file_info in LitchFieldDataset._files.items():
+        for file_id, file_info in LitchfieldDataset._files.items():
             if self._subset is None or file_info["Subset"] == self._subset:
                 unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".ply")))
 

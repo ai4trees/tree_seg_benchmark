@@ -12,7 +12,10 @@ from tree_seg_benchmark.datasets import (
     Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
+    LitchfieldDataset,
     NibioMlsDataset,
+    OfentalDataset,
+    RobsonCreekDataset,
     TreeLearnDataset,
     WythamWoodsDataset,
 )
@@ -24,7 +27,18 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 
-DatasetID = Literal["ForInstance", "Forest3D", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+DatasetID = Literal[
+    "ForInstance",
+    "Forest3D",
+    "ForestSemantic",
+    "LAUTx",
+    "Litchfield",
+    "NIBIO_MLS",
+    "Ofental",
+    "RobsonCreek",
+    "TreeLearn",
+    "WythamWoods",
+]
 
 
 def prepare_datasets(
@@ -49,7 +63,18 @@ def prepare_datasets(
         if isinstance(datasets, str):
             datasets = [datasets]
         invalid_datasets = set(datasets).difference(
-            ["ForInstance", "Forest3D", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+            [
+                "ForInstance",
+                "Forest3D",
+                "ForestSemantic",
+                "LAUTx",
+                "Litchfield",
+                "Ofental",
+                "NIBIO_MLS",
+                "RobsonCreek",
+                "TreeLearn",
+                "WythamWoods",
+            ]
         )
         if len(invalid_datasets) > 0:
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
@@ -82,6 +107,15 @@ def prepare_datasets(
         datasets_list.append(
             LautXDataset(output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points)
         )
+    if datasets is None or "Litchfield" in datasets:
+        datasets_list.append(
+            LitchfieldDataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                subset=subset,
+            )
+        )
     if datasets is None or "NIBIO_MLS" in datasets:
         datasets_list.append(
             NibioMlsDataset(
@@ -89,6 +123,24 @@ def prepare_datasets(
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,
                 subset=subset,  # type: ignore[arg-type]
+            )
+        )
+    if datasets is None or "Ofental" in datasets:
+        datasets_list.append(
+            OfentalDataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                subset=subset,
+            )
+        )
+    if datasets is None or "RobsonCreekDataset" in datasets:
+        datasets_list.append(
+            RobsonCreekDataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                subset=subset,
             )
         )
     if datasets is None or "TreeLearn" in datasets:

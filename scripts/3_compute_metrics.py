@@ -20,7 +20,10 @@ from tree_seg_benchmark.datasets import (
     ForInstanceDataset,
     ForestSemanticDataset,
     LautXDataset,
+    LitchfieldDataset,
     NibioMlsDataset,
+    OfentalDataset,
+    RobsonCreekDataset,
     TreeLearnDataset,
     WythamWoodsDataset,
 )
@@ -76,7 +79,17 @@ def _get_datasets(
     """
 
     if datasets is None:
-        datasets = ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+        datasets = [
+            "ForInstance",
+            "ForestSemantic",
+            "LAUTx",
+            "Litchfield",
+            "NIBIO_MLS",
+            "Ofental",
+            "RobsonCreek",
+            "TreeLearn",
+            "WythamWoods",
+        ]
     if isinstance(datasets, str):
         datasets = [datasets]
 
@@ -86,11 +99,11 @@ def _get_datasets(
     elif subset is not None:
         for_instance_subset = "dev"
 
-    nibio_mls_subset: Literal["train", "val", "test", None] = None
+    other_subset: Literal["train", "val", "test", None] = None
     if subset in ["train", "val", "test"]:
-        nibio_mls_subset = subset  # type: ignore[assignment]
+        other_subset = subset  # type: ignore[assignment]
     elif subset is not None:
-        nibio_mls_subset = "val"
+        other_subset = "val"
 
     dataset_objects: List[Dataset] = []
 
@@ -100,8 +113,14 @@ def _get_datasets(
         dataset_objects.append(ForestSemanticDataset(dataset_folder))
     if "LAUTx" in datasets:
         dataset_objects.append(LautXDataset(dataset_folder))
+    if "Litchfield" in datasets:
+        dataset_objects.append(LitchfieldDataset(dataset_folder, subset=other_subset))
     if "NIBIO_MLS" in datasets:
-        dataset_objects.append(NibioMlsDataset(dataset_folder, subset=nibio_mls_subset))
+        dataset_objects.append(NibioMlsDataset(dataset_folder, subset=other_subset))
+    if "Ofental" in datasets:
+        dataset_objects.append(OfentalDataset(dataset_folder, subset=other_subset))
+    if "RobsonCreek" in datasets:
+        dataset_objects.append(RobsonCreekDataset(dataset_folder, subset=other_subset))
     if "TreeLearn" in datasets:
         dataset_objects.append(TreeLearnDataset(dataset_folder))
     if "WythamWoods" in datasets:
