@@ -11,7 +11,10 @@ from tree_seg_benchmark.datasets import (
     ForInstanceDataset,
     ForestSemanticDataset,
     LautXDataset,
+    LitchfieldDataset,
     NibioMlsDataset,
+    OfentalDataset,
+    RobsonCreekDataset,
     TreeLearnDataset,
     WythamWoodsDataset,
 )
@@ -23,17 +26,41 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 
-DatasetID = Literal["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+DatasetID = Literal[
+    "ForInstance",
+    "ForestSemantic",
+    "LAUTx",
+    "Litchfield",
+    "NIBIO_MLS",
+    "Ofental",
+    "RobsonCreek",
+    "TreeLearn",
+    "WythamWoodsBenchmarking",
+    "WythamWoodsTreeLearn",
+]
 
 
-def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]] = None):
+def create_dataset_overview(  # pylint: disable=too-many-branches
+    output_dir: str, datasets: Optional[List[DatasetID]] = None
+):
     """Creates tables containing an overview of the dataset characteristics."""
 
     if datasets is not None:
         if isinstance(datasets, str):
             datasets = [datasets]
         invalid_datasets = set(datasets).difference(
-            ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+            [
+                "ForInstance",
+                "ForestSemantic",
+                "LAUTx",
+                "Litchfield",
+                "NIBIO_MLS",
+                "Ofental",
+                "RobsonCreek",
+                "TreeLearn",
+                "WythamWoodsBenchmarking",
+                "WythamWoodsTreeLearn",
+            ]
         )
         if len(invalid_datasets) > 0:
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
@@ -45,12 +72,20 @@ def create_dataset_overview(output_dir: str, datasets: Optional[List[DatasetID]]
         datasets_list.append(ForestSemanticDataset(output_dir))
     if datasets is None or "LAUTx" in datasets:
         datasets_list.append(LautXDataset(output_dir))
+    if datasets is None or "Litchfield" in datasets:
+        datasets_list.append(LitchfieldDataset(output_dir))
     if datasets is None or "NIBIO_MLS" in datasets:
         datasets_list.append(NibioMlsDataset(output_dir))
+    if datasets is None or "Ofental" in datasets:
+        datasets_list.append(OfentalDataset(output_dir))
+    if datasets is None or "RobsonCreek" in datasets:
+        datasets_list.append(RobsonCreekDataset(output_dir))
     if datasets is None or "TreeLearn" in datasets:
         datasets_list.append(TreeLearnDataset(output_dir))
-    if datasets is None or "WythamWoods" in datasets:
-        datasets_list.append(WythamWoodsDataset(output_dir))
+    if datasets is None or "WythamWoodsBenchmarking" in datasets:
+        datasets_list.append(WythamWoodsDataset(output_dir, version="benchmarking"))
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
+        datasets_list.append(WythamWoodsDataset(output_dir, version="tree_learn"))
 
     file_infos = []
     for dataset in datasets_list:

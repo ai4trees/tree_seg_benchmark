@@ -18,9 +18,13 @@ from pointtree.evaluation import (
 from tree_seg_benchmark.datasets import (
     Dataset,
     ForInstanceDataset,
+    Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
+    LitchfieldDataset,
     NibioMlsDataset,
+    OfentalDataset,
+    RobsonCreekDataset,
     TreeLearnDataset,
     WythamWoodsDataset,
 )
@@ -65,7 +69,7 @@ def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> Tuple
     return algorithms, algorithm_names
 
 
-def _get_datasets(
+def _get_datasets(  # pylint: disable=too-many-branches
     dataset_folder: str,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
@@ -76,7 +80,18 @@ def _get_datasets(
     """
 
     if datasets is None:
-        datasets = ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+        datasets = [
+            "ForInstance",
+            "Forest3D",
+            "ForestSemantic",
+            "LAUTx",
+            "Litchfield",
+            "NIBIO_MLS",
+            "Ofental",
+            "RobsonCreek",
+            "TreeLearn",
+            "WythamWoodsBenchmarking",
+        ]
     if isinstance(datasets, str):
         datasets = [datasets]
 
@@ -86,26 +101,36 @@ def _get_datasets(
     elif subset is not None:
         for_instance_subset = "dev"
 
-    nibio_mls_subset: Literal["train", "val", "test", None] = None
+    other_subset: Literal["train", "val", "test", None] = None
     if subset in ["train", "val", "test"]:
-        nibio_mls_subset = subset  # type: ignore[assignment]
+        other_subset = subset  # type: ignore[assignment]
     elif subset is not None:
-        nibio_mls_subset = "val"
+        other_subset = "val"
 
     dataset_objects: List[Dataset] = []
 
     if "ForInstance" in datasets:
         dataset_objects.append(ForInstanceDataset(dataset_folder, subset=for_instance_subset))
+    if "Forest3D" in datasets:
+        dataset_objects.append(Forest3dDataset(dataset_folder))
     if "ForestSemantic" in datasets:
         dataset_objects.append(ForestSemanticDataset(dataset_folder))
     if "LAUTx" in datasets:
         dataset_objects.append(LautXDataset(dataset_folder))
+    if "Litchfield" in datasets:
+        dataset_objects.append(LitchfieldDataset(dataset_folder, subset=other_subset))
     if "NIBIO_MLS" in datasets:
-        dataset_objects.append(NibioMlsDataset(dataset_folder, subset=nibio_mls_subset))
+        dataset_objects.append(NibioMlsDataset(dataset_folder, subset=other_subset))
+    if "Ofental" in datasets:
+        dataset_objects.append(OfentalDataset(dataset_folder, subset=other_subset))
+    if "RobsonCreek" in datasets:
+        dataset_objects.append(RobsonCreekDataset(dataset_folder, subset=other_subset))
     if "TreeLearn" in datasets:
         dataset_objects.append(TreeLearnDataset(dataset_folder))
-    if "WythamWoods" in datasets:
-        dataset_objects.append(WythamWoodsDataset(dataset_folder))
+    if "WythamWoodsBenchmarking" in datasets:
+        dataset_objects.append(WythamWoodsDataset(dataset_folder, version="benchmarking"))
+    if "WythamWoodsTreeLearn" in datasets:
+        dataset_objects.append(WythamWoodsDataset(dataset_folder, version="tree_learn"))
 
     return dataset_objects
 
@@ -316,7 +341,19 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         groups = []
 
         if group_by == "Dataset":
-            groups = ["ForInstance", "ForestSemantic", "LAUTx", "NIBIO_MLS", "TreeLearn", "WythamWoods"]
+            groups = [
+                "ForInstance",
+                "Forest3D",
+                "ForestSemantic",
+                "LAUTx",
+                "Litchfield",
+                "NIBIO_MLS",
+                "Ofental",
+                "RobsonCreek",
+                "TreeLearn",
+                "WythamWoodsBenchmarking",
+                "WythamWoodsTreeLearn",
+            ]
         elif group_by == "Platform":
             groups = ["TLS", "PLS", "ULS"]
         elif group_by == "Season":
@@ -834,8 +871,10 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
 
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"FOR\-instance")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoodsBenchmarking", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO MLS")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("RobsonCreek", r"Robson Creek")
         dataset_metrics.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
 
         output_file_path = Path(output_folder) / (
@@ -867,15 +906,27 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
 
     if datasets is None or "ForInstance" in datasets:
         example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
+    if datasets is None or "Forest3D" in datasets:
+        example_files.append((r"Forest3D", "Forest3D/forest_3d_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
         example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
     if datasets is None or "LAUTx" in datasets:
         example_files.append(("LAUTx, plot 1", "LAUTx/p1_metrics.csv"))
+    if datasets is None or "Litchfield" in datasets:
+        example_files.append((r"Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
     if datasets is None or "NIBIO_MLS" in datasets:
         example_files.append((r"NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"))
+    if datasets is None or "Ofental" in datasets:
+        example_files.append((r"Ofental, test", "Ofental/ofental_test_metrics.csv"))
+    if datasets is None or "RobsonCreek" in datasets:
+        example_files.append((r"Robson Creek, test", "RobsonCreek/robsoncreek_test_metrics.csv"))
+    if datasets is None or "Litchfield" in datasets:
+        example_files.append((r"Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
     if datasets is None or "TreeLearn" in datasets:
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
-    if datasets is None or "WythamWoods" in datasets:
+    if datasets is None or "WythamWoodsBenchmarking" in datasets:
+        example_files.append((r"Wytham\-Woods, test", "WythamWoods/wytham_test_metrics.csv"))
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
         example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
@@ -981,23 +1032,33 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
     datasets: Optional[Union[str, List[str]]] = None,
 ):
     """
-    Exports detailed metrics regarding the computational efficiency of the individual steps of the treeX algorithm
+    Exports detailed metrics regarding the computational efficiency of the individual steps of the treeX algorithm.
     """
 
     example_files = []
     if datasets is None or "ForInstance" in datasets:
         example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_detailed_performance_metrics.csv"))
+    if datasets is None or "Forest3D" in datasets:
+        example_files.append((r"Forest3D, test", "Forest3D/forest3d_test_detailed_performance_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
         example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_detailed_performance_metrics.csv"))
     if datasets is None or "LAUTx" in datasets:
         example_files.append(("LAUTx, plot 1", "LAUTx/p1_detailed_performance_metrics.csv"))
+    if datasets is None or "Litchfield" in datasets:
+        example_files.append(("Litchfield, test", "Litchfield/litchfield_test_detailed_performance_metrics.csv"))
     if datasets is None or "NIBIO_MLS" in datasets:
         example_files.append(
             (r"NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_detailed_performance_metrics.csv")
         )
+    if datasets is None or "Ofental" in datasets:
+        example_files.append(("Ofental, test", "Ofental/ofental_test_detailed_performance_metrics.csv"))
+    if datasets is None or "RobsonCreek" in datasets:
+        example_files.append(("Robson Creek, test", "RobsonCreek/robsoncreek_test_detailed_performance_metrics.csv"))
     if datasets is None or "TreeLearn" in datasets:
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_detailed_performance_metrics.csv"))
-    if datasets is None or "WythamWoods" in datasets:
+    if datasets is None or "WythamWoodsBenchmarking" in datasets:
+        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_test_detailed_performance_metrics.csv"))
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
         example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_detailed_performance_metrics.csv"))
 
     for metric_name, metric in [
