@@ -84,7 +84,7 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
         datasets_list.append(TreeLearnDataset(output_dir))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
         datasets_list.append(WythamWoodsDataset(output_dir, version="benchmarking"))
-    if "WythamWoodsTreeLearn" in datasets:
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
         datasets_list.append(WythamWoodsDataset(output_dir, version="tree_learn"))
 
     file_infos = []

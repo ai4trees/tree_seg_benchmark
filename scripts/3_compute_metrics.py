@@ -926,7 +926,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
         example_files.append((r"Wytham\-Woods, test", "WythamWoods/wytham_test_metrics.csv"))
-    if "WythamWoodsTreeLearn" in datasets:
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
         example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
@@ -1058,7 +1058,7 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_detailed_performance_metrics.csv"))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
         example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_test_detailed_performance_metrics.csv"))
-    if "WythamWoodsTreeLearn" in datasets:
+    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
         example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_detailed_performance_metrics.csv"))
 
     for metric_name, metric in [

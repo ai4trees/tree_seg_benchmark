@@ -171,7 +171,7 @@ class WythamWoodsDataset(Dataset):
         Returns:
             Dictionary containing the IDs (keys) and file infos (values) of the files in the datasets.
         """
-        file_infos = self.__class__._files
+        file_infos = self.__class__._files  # pylint: disable=protected-access
         if self._version == "tree_learn":
             filtered_file_infos = {key: val for key, val in file_infos.items() if key == "wytham"}
         else:
