@@ -4,7 +4,6 @@ __all__ = ["OfentalDataset"]
 
 import os
 from pathlib import Path
-import shutil
 from typing import List, Literal, Optional, Sequence, Tuple, Union
 
 from pointtorch.io import download_file, unzip
@@ -46,7 +45,7 @@ class OfentalDataset(Dataset):
     name = "Ofental"
 
     _file_name = "ofental.zip"
-    _file_size = 0
+    _file_size = 3059548160
     _file_url = "https://zenodo.org/records/16875688/files/ofental.zip?download=1"
 
     _files = {
@@ -116,7 +115,6 @@ class OfentalDataset(Dataset):
         if self.exists():
             return
 
-        shutil.rmtree(self._tmp_dir)
         self._tmp_dir.mkdir(exist_ok=True, parents=True)
 
         file_path = self._tmp_dir / OfentalDataset._file_name
@@ -127,7 +125,16 @@ class OfentalDataset(Dataset):
                 file_path,
                 progress_bar_desc=f"Download {OfentalDataset.name} dataset...",
             )
-            unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {OfentalDataset.name} dataset")
+
+        files_to_unzip = []
+        for file_id in OfentalDataset._files:
+            if not (self._tmp_dir / file_id).with_suffix(".ply").exists():
+                files_to_unzip.append(f"{file_id}.ply")
+
+        if len(files_to_unzip) > 0:
+            unzip(
+                file_path, self._tmp_dir, items=files_to_unzip, progress_bar_desc=f"Unzip {OfentalDataset.name} dataset"
+            )
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
@@ -140,15 +147,3 @@ class OfentalDataset(Dataset):
                 unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".ply")))
 
         return unprocessed_file_paths
-
-    def terrain_class_id(self):
-        """
-        ID of the terrain class in the semantic segmentation labels of the dataset.
-        """
-        return 0
-
-    def trunk_class_id(self):
-        """
-        ID of the trunk class in the semantic segmentation labels of the dataset.
-        """
-        return 1

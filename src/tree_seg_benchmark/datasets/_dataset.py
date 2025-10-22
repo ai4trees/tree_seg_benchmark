@@ -195,13 +195,20 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         This method should be overwritten in subclasses and return the paths of the files to preprocess.
         """
 
+    def _file_infos(self) -> Dict[str, FileInfo]:
+        """
+        Returns:
+            Dictionary containing the IDs (keys) and file infos (values) of the files in the datasets.
+        """
+        return self.__class__._files  # pylint: disable=protected-access
+
     def files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the preprocessed files in the dataset.
         """
 
         files = []
-        for file_id, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+        for file_id, file_info in self._file_infos().items():
             if self._subset is None or file_info["Subset"] == self._subset:
                 files.append((file_id, (self._data_dir / file_id).with_suffix(".laz")))
 
@@ -220,10 +227,9 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         metadata: Dict[str, FileMetadata] = {}
 
         if file_id is not None:
-            files = [(file_id, self.__class__._files[file_id])]  # pylint: disable=protected-access
+            files = [(file_id, self._file_infos()[file_id])]
         else:
-            files = list(self.__class__._files.items())  # pylint: disable=protected-access
-
+            files = list(self._file_infos().items())
         for fid, file_info in files:
             file_metadata: FileMetadata = copy(file_info)  # type: ignore[assignment]
             file_metadata["File"] = fid
@@ -268,10 +274,10 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         files = []
         if file_id is None:
-            for fid, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+            for fid, file_info in self._file_infos().items():
                 files.append({"ID": fid, **file_info})
         else:
-            for fid, file_info in self.__class__._files.items():  # pylint: disable=protected-access
+            for fid, file_info in self._file_infos().items():
                 if fid == file_id:
                     files.append({"ID": fid, **file_info})
 

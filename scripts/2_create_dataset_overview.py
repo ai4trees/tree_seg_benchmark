@@ -35,7 +35,8 @@ DatasetID = Literal[
     "Ofental",
     "RobsonCreek",
     "TreeLearn",
-    "WythamWoods",
+    "WythamWoodsBenchmarking",
+    "WythamWoodsTreeLearn",
 ]
 
 
@@ -57,7 +58,8 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
                 "Ofental",
                 "RobsonCreek",
                 "TreeLearn",
-                "WythamWoods",
+                "WythamWoodsBenchmarking",
+                "WythamWoodsTreeLearn",
             ]
         )
         if len(invalid_datasets) > 0:
@@ -80,8 +82,10 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
         datasets_list.append(RobsonCreekDataset(output_dir))
     if datasets is None or "TreeLearn" in datasets:
         datasets_list.append(TreeLearnDataset(output_dir))
-    if datasets is None or "WythamWoods" in datasets:
-        datasets_list.append(WythamWoodsDataset(output_dir))
+    if datasets is None or "WythamWoodsBenchmarking" in datasets:
+        datasets_list.append(WythamWoodsDataset(output_dir, version="benchmarking"))
+    if "WythamWoodsTreeLearn" in datasets:
+        datasets_list.append(WythamWoodsDataset(output_dir, version="tree_learn"))
 
     file_infos = []
     for dataset in datasets_list:

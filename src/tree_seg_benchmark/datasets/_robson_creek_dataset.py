@@ -4,7 +4,6 @@ __all__ = ["RobsonCreekDataset"]
 
 import os
 from pathlib import Path
-import shutil
 from typing import List, Literal, Optional, Sequence, Tuple, Union
 
 from pointtorch.io import download_file, unzip
@@ -43,10 +42,10 @@ class RobsonCreekDataset(Dataset):
             :code:`False`.
     """
 
-    name = "Robson Creek"
+    name = "RobsonCreek"
 
     _file_name = "robson_creek.zip"
-    _file_size = 0
+    _file_size = 2899743168
     _file_url = "https://zenodo.org/records/16875688/files/robsoncreek.zip?download=1"
 
     _files = {
@@ -116,7 +115,6 @@ class RobsonCreekDataset(Dataset):
         if self.exists():
             return
 
-        shutil.rmtree(self._tmp_dir)
         self._tmp_dir.mkdir(exist_ok=True, parents=True)
 
         file_path = self._tmp_dir / RobsonCreekDataset._file_name
@@ -129,6 +127,19 @@ class RobsonCreekDataset(Dataset):
             )
             unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {RobsonCreekDataset.name} dataset")
 
+        files_to_unzip = []
+        for file_id in RobsonCreekDataset._files:
+            if not (self._tmp_dir / file_id).with_suffix(".ply").exists():
+                files_to_unzip.append(f"{file_id}.ply")
+
+        if len(files_to_unzip) > 0:
+            unzip(
+                file_path,
+                self._tmp_dir,
+                items=files_to_unzip,
+                progress_bar_desc=f"Unzip {RobsonCreekDataset.name} dataset",
+            )
+
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
         Returns: IDs and paths of the files to preprocess.
@@ -140,15 +151,3 @@ class RobsonCreekDataset(Dataset):
                 unprocessed_file_paths.append((file_id, (self._tmp_dir / file_id).with_suffix(".ply")))
 
         return unprocessed_file_paths
-
-    def terrain_class_id(self):
-        """
-        ID of the terrain class in the semantic segmentation labels of the dataset.
-        """
-        return 0
-
-    def trunk_class_id(self):
-        """
-        ID of the trunk class in the semantic segmentation labels of the dataset.
-        """
-        return 1

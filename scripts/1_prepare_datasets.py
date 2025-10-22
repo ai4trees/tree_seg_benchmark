@@ -37,7 +37,8 @@ DatasetID = Literal[
     "Ofental",
     "RobsonCreek",
     "TreeLearn",
-    "WythamWoods",
+    "WythamWoodsBenchmarking",
+    "WythamWoodsTreeLearn",
 ]
 
 
@@ -73,7 +74,8 @@ def prepare_datasets(  # pylint: disable=too-many-branches
                 "NIBIO_MLS",
                 "RobsonCreek",
                 "TreeLearn",
-                "WythamWoods",
+                "WythamWoodsBenchmarking",
+                "WythamWoodsTreeLearn",
             ]
         )
         if len(invalid_datasets) > 0:
@@ -149,10 +151,24 @@ def prepare_datasets(  # pylint: disable=too-many-branches
                 output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points
             )
         )
-    if datasets is None or "WythamWoods" in datasets:
+    if datasets is None or "WythamWoodsBenchmarking" in datasets:
         datasets_list.append(
             WythamWoodsDataset(
-                output_dir, downsampling_voxel_sizes=voxel_sizes, drop_unlabeled_points=drop_unlabeled_points
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                version="benchmarking",
+                subset=subset,  # type: ignore[arg-type]
+            )
+        )
+    if "WythamWoodsTreeLearn" in datasets:
+        datasets_list.append(
+            WythamWoodsDataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                version="tree_learn",
+                subset=None,
             )
         )
 
