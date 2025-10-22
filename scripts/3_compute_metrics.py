@@ -18,7 +18,7 @@ from pointtree.evaluation import (
 from tree_seg_benchmark.datasets import (
     Dataset,
     ForInstanceDataset,
-    Forest3DDataset,
+    Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
     LitchfieldDataset,
@@ -112,7 +112,7 @@ def _get_datasets(  # pylint: disable=too-many-branches
     if "ForInstance" in datasets:
         dataset_objects.append(ForInstanceDataset(dataset_folder, subset=for_instance_subset))
     if "Forest3D" in datasets:
-        dataset_objects.append(Forest3DDataset(dataset_folder))
+        dataset_objects.append(Forest3dDataset(dataset_folder))
     if "ForestSemantic" in datasets:
         dataset_objects.append(ForestSemanticDataset(dataset_folder))
     if "LAUTx" in datasets:
