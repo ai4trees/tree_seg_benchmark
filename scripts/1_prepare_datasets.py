@@ -8,7 +8,8 @@ from typing import List, Literal, Optional
 import fire
 from tree_seg_benchmark.datasets import (
     Dataset,
-    ForInstanceDataset,
+    ForInstanceV1Dataset,
+    ForInstanceV2Dataset,
     Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
@@ -28,7 +29,8 @@ logging.basicConfig(
 )
 
 DatasetID = Literal[
-    "ForInstance",
+    "ForInstanceV1",
+    "ForInstanceV2",
     "Forest3D",
     "ForestSemantic",
     "LAUTx",
@@ -65,7 +67,8 @@ def prepare_datasets(  # pylint: disable=too-many-branches
             datasets = [datasets]
         invalid_datasets = set(datasets).difference(
             [
-                "ForInstance",
+                "ForInstanceV1",
+                "ForInstanceV2",
                 "Forest3D",
                 "ForestSemantic",
                 "LAUTx",
@@ -82,9 +85,18 @@ def prepare_datasets(  # pylint: disable=too-many-branches
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
 
     datasets_list: List[Dataset] = []
-    if datasets is None or "ForInstance" in datasets:
+    if datasets is None or "ForInstanceV1" in datasets:
         datasets_list.append(
-            ForInstanceDataset(
+            ForInstanceV1Dataset(
+                output_dir,
+                downsampling_voxel_sizes=voxel_sizes,
+                drop_unlabeled_points=drop_unlabeled_points,
+                subset=subset,  # type: ignore[arg-type]
+            )
+        )
+    if datasets is None or "ForInstanceV2" in datasets:
+        datasets_list.append(
+            ForInstanceV2Dataset(
                 output_dir,
                 downsampling_voxel_sizes=voxel_sizes,
                 drop_unlabeled_points=drop_unlabeled_points,

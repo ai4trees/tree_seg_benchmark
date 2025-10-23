@@ -17,7 +17,8 @@ from pointtree.evaluation import (
 
 from tree_seg_benchmark.datasets import (
     Dataset,
-    ForInstanceDataset,
+    ForInstanceV1Dataset,
+    ForInstanceV2Dataset,
     Forest3dDataset,
     ForestSemanticDataset,
     LautXDataset,
@@ -81,7 +82,8 @@ def _get_datasets(  # pylint: disable=too-many-branches
 
     if datasets is None:
         datasets = [
-            "ForInstance",
+            "ForInstanceV1",
+            "ForInstanceV2",
             "Forest3D",
             "ForestSemantic",
             "LAUTx",
@@ -95,11 +97,11 @@ def _get_datasets(  # pylint: disable=too-many-branches
     if isinstance(datasets, str):
         datasets = [datasets]
 
-    for_instance_subset: Literal["dev", "test", None] = None
+    for_instance_v1_subset: Literal["dev", "test", None] = None
     if subset == "test":
-        for_instance_subset = "test"
+        for_instance_v1_subset = "test"
     elif subset is not None:
-        for_instance_subset = "dev"
+        for_instance_v1_subset = "dev"
 
     other_subset: Literal["train", "val", "test", None] = None
     if subset in ["train", "val", "test"]:
@@ -109,8 +111,10 @@ def _get_datasets(  # pylint: disable=too-many-branches
 
     dataset_objects: List[Dataset] = []
 
-    if "ForInstance" in datasets:
-        dataset_objects.append(ForInstanceDataset(dataset_folder, subset=for_instance_subset))
+    if "ForInstanceV1" in datasets:
+        dataset_objects.append(ForInstanceV1Dataset(dataset_folder, subset=for_instance_v1_subset))
+    if "ForInstanceV2" in datasets:
+        dataset_objects.append(ForInstanceV2Dataset(dataset_folder, subset=other_subset))
     if "Forest3D" in datasets:
         dataset_objects.append(Forest3dDataset(dataset_folder))
     if "ForestSemantic" in datasets:
@@ -342,7 +346,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
 
         if group_by == "Dataset":
             groups = [
-                "ForInstance",
+                "ForInstanceV1",
+                "ForInstanceV2",
                 "Forest3D",
                 "ForestSemantic",
                 "LAUTx",
@@ -869,7 +874,8 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
             dataset_metrics[columns_to_diff] = dataset_metrics[columns_to_diff] - baseline_metrics[columns_to_diff]
             dataset_metrics = dataset_metrics.reset_index()
 
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"FOR\-instance")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstanceV1", r"FOR\-instance V1")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstanceV2", r"FOR\-instance V2")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoodsBenchmarking", r"Wytham\-Woods")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
@@ -904,8 +910,10 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
 
     example_files = []
 
-    if datasets is None or "ForInstance" in datasets:
-        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
+    if datasets is None or "ForInstanceV1" in datasets:
+        example_files.append((r"FOR\-instance V1, RMIT, test", "ForInstanceV1/RMIT/test_metrics.csv"))
+    if datasets is None or "ForInstanceV2" in datasets:
+        example_files.append((r"FOR\-instance V2, RMIT, test", "ForInstanceV2/RMIT/test_metrics.csv"))
     if datasets is None or "Forest3D" in datasets:
         example_files.append((r"Forest3D", "Forest3D/forest_3d_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
@@ -1036,8 +1044,14 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
     """
 
     example_files = []
-    if datasets is None or "ForInstance" in datasets:
-        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_detailed_performance_metrics.csv"))
+    if datasets is None or "ForInstanceV1" in datasets:
+        example_files.append(
+            (r"FOR\-instance V1, RMIT, test", "ForInstanceV1/RMIT/test_detailed_performance_metrics.csv")
+        )
+    if datasets is None or "ForInstanceV2" in datasets:
+        example_files.append(
+            (r"FOR\-instance V2, RMIT, test", "ForInstanceV2/RMIT/test_detailed_performance_metrics.csv")
+        )
     if datasets is None or "Forest3D" in datasets:
         example_files.append((r"Forest3D, test", "Forest3D/forest3d_test_detailed_performance_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:

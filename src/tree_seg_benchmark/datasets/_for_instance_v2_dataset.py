@@ -58,12 +58,12 @@ class ForInstanceV2Dataset(Dataset):
     name = "ForInstanceV2"
 
     _zip_files: Dict[str, DownloadFileInfo] = {
-        "train_val":         {
+        "train_val": {
             "name": "FOR-InstanceV2.zip",
             "url": "https://zenodo.org/records/16742708/files/train_val_data.zip?download=1",
             "size": 0,
         },
-        "test":         {
+        "test": {
             "name": "FOR-InstanceV2-test.zip",
             "url": "https://zenodo.org/records/16742708/files/test_data.zip?download=1",
             "size": 0,

@@ -8,7 +8,8 @@ import fire
 import pandas as pd
 from tree_seg_benchmark.datasets import (
     Dataset,
-    ForInstanceDataset,
+    ForInstanceV1Dataset,
+    ForInstanceV2Dataset,
     ForestSemanticDataset,
     LautXDataset,
     LitchfieldDataset,
@@ -27,7 +28,8 @@ logging.basicConfig(
 )
 
 DatasetID = Literal[
-    "ForInstance",
+    "ForInstanceV1",
+    "ForInstanceV2",
     "ForestSemantic",
     "LAUTx",
     "Litchfield",
@@ -50,7 +52,8 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
             datasets = [datasets]
         invalid_datasets = set(datasets).difference(
             [
-                "ForInstance",
+                "ForInstanceV1",
+                "ForInstanceV2",
                 "ForestSemantic",
                 "LAUTx",
                 "Litchfield",
@@ -66,8 +69,10 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
             raise ValueError(f"Invalid datasets: {invalid_datasets}.")
 
     datasets_list: List[Dataset] = []
-    if datasets is None or "ForInstance" in datasets:
-        datasets_list.append(ForInstanceDataset(output_dir))
+    if datasets is None or "ForInstanceV1" in datasets:
+        datasets_list.append(ForInstanceV1Dataset(output_dir))
+    if datasets is None or "ForInstanceV2" in datasets:
+        datasets_list.append(ForInstanceV2Dataset(output_dir))
     if datasets is None or "ForestSemantic" in datasets:
         datasets_list.append(ForestSemanticDataset(output_dir))
     if datasets is None or "LAUTx" in datasets:
