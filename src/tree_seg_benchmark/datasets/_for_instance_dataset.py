@@ -542,15 +542,25 @@ class ForInstanceDataset(Dataset):
 
         file_path = self._tmp_dir / ForInstanceDataset._zip_file["name"]
 
-        if file_path.exists() and ForInstanceDataset._zip_file["size"] == os.path.getsize(file_path):
-            return
+        if not file_path.exists() or ForInstanceDataset._zip_file["size"] != os.path.getsize(file_path):
+            download_file(
+                ForInstanceDataset._zip_file["url"],
+                file_path,
+                progress_bar_desc=f"Download {ForInstanceDataset.name} dataset",
+            )
 
-        download_file(
-            ForInstanceDataset._zip_file["url"],
-            file_path,
-            progress_bar_desc=f"Download {ForInstanceDataset.name} dataset",
-        )
-        unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceDataset.name} dataset")
+        files_to_unzip = []
+        for file_id in ForInstanceDataset._files:
+            if not (self._tmp_dir / file_id).with_suffix(".las").exists():
+                files_to_unzip.append(f"{file_id}.las")
+
+        if len(files_to_unzip) > 0:
+            unzip(
+                file_path,
+                self._tmp_dir,
+                items=files_to_unzip,
+                progress_bar_desc=f"Unzip {ForInstanceDataset.name} dataset",
+            )
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
