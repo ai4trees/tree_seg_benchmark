@@ -26,14 +26,20 @@ class NibioMlsDataset(Dataset):
 
     | data-dir
     | ├── data
-    | │   ├── p1.laz
+    | │   ├── test
+    | │   │   ├── burum2_tile_-100_-25.laz
+    | │   │   └── ...
     | │   └── ...
     | ├── downsampling
-    | │   ├── p1_downsampling_<voxel-size>_cm_indices.npy
+    | │   ├── test
+    | │   │   ├── burum2_tile_-100_-25_downsampling_<voxel-size>_cm_indices.npy
+    | │   │   └── ...
     | │   └── ...
     | └── metadata
-    |     ├── p1_tree_heights.csv
-    |     └── ...
+    | │   ├── test
+    | │   │   ├── burum2_tile_-100_-25_tree_heights.csv
+    | │   │   └── ...
+    | │   └── ...
 
     In the :code:`data` directory, the point cloud files of the dataset are stored. The :code:`downsampling` directory
     is created if :code:`voxel_size` is not :code:`None`. In the directory, numpy files containing the indices of the
