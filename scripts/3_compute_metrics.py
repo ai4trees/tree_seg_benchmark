@@ -1187,7 +1187,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
     Exports the processed point clouds with columns :code:`tp_instance`, code:`fp_instance`, and :code:`fn_instance`,
     indicating which instances are true positive, false positive, and false negative detections, respectively.
     Additionally, the columns :code:`tp_point`, :code:`fp_point`, and :code:`fn_point` are added that represent true
-    positiv., false positive, and false negative points with regard to the point-wise segmentation.  
+    positiv., false positive, and false negative points with regard to the point-wise segmentation.
     """
 
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
