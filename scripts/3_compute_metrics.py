@@ -585,7 +585,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             point_cloud = read(preprocessed_file_path)
                             point_cloud["instance_id_prediction"] = 0
                         else:
-                            raise ValueError("File {file_path} does not exist.")
+                            raise ValueError(f"File {file_path} does not exist.")
                     else:
                         point_cloud = read(file_path)
 
@@ -869,10 +869,10 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
             dataset_metrics[columns_to_diff] = dataset_metrics[columns_to_diff] - baseline_metrics[columns_to_diff]
             dataset_metrics = dataset_metrics.reset_index()
 
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"FOR\-instance")
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham\-Woods")
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoodsBenchmarking", r"Wytham\-Woods")
-        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"Forest\-Semantic")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForInstance", r"FOR-instance")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoods", r"Wytham Woods")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("WythamWoodsBenchmarking", r"Wytham Woods")
+        dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("ForestSemantic", r"ForestSemantic")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("NIBIO_MLS", r"NIBIO MLS")
         dataset_metrics["Dataset"] = dataset_metrics["Dataset"].str.replace("RobsonCreek", r"Robson Creek")
         dataset_metrics.rename({"DetectionF1Score": "DetectionFScore"}, axis=1, inplace=True)
@@ -905,11 +905,11 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     example_files = []
 
     if datasets is None or "ForInstance" in datasets:
-        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
+        example_files.append((r"FOR-instance, RMIT, test", "ForInstance/RMIT/test_metrics.csv"))
     if datasets is None or "Forest3D" in datasets:
         example_files.append((r"Forest3D", "Forest3D/forest_3d_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
-        example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
+        example_files.append((r"ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
     if datasets is None or "LAUTx" in datasets:
         example_files.append(("LAUTx, plot 1", "LAUTx/p1_metrics.csv"))
     if datasets is None or "Litchfield" in datasets:
@@ -925,9 +925,9 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     if datasets is None or "TreeLearn" in datasets:
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
-        example_files.append((r"Wytham\-Woods, test", "WythamWoods/wytham_test_metrics.csv"))
+        example_files.append((r"Wytham Woods, test", "WythamWoods/wytham_test_metrics.csv"))
     if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
-        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_metrics.csv"))
+        example_files.append((r"Wytham Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
 
@@ -1037,11 +1037,11 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
 
     example_files = []
     if datasets is None or "ForInstance" in datasets:
-        example_files.append((r"FOR\-instance, RMIT, test", "ForInstance/RMIT/test_detailed_performance_metrics.csv"))
+        example_files.append((r"FOR-instance, RMIT, test", "ForInstance/RMIT/test_detailed_performance_metrics.csv"))
     if datasets is None or "Forest3D" in datasets:
         example_files.append((r"Forest3D, test", "Forest3D/forest3d_test_detailed_performance_metrics.csv"))
     if datasets is None or "ForestSemantic" in datasets:
-        example_files.append((r"Forest\-Semantic, plot 1", "ForestSemantic/Plot_1_detailed_performance_metrics.csv"))
+        example_files.append((r"ForestSemantic, plot 1", "ForestSemantic/Plot_1_detailed_performance_metrics.csv"))
     if datasets is None or "LAUTx" in datasets:
         example_files.append(("LAUTx, plot 1", "LAUTx/p1_detailed_performance_metrics.csv"))
     if datasets is None or "Litchfield" in datasets:
@@ -1057,9 +1057,9 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
     if datasets is None or "TreeLearn" in datasets:
         example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_detailed_performance_metrics.csv"))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
-        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_test_detailed_performance_metrics.csv"))
+        example_files.append((r"Wytham Woods", "WythamWoods/wytham_test_detailed_performance_metrics.csv"))
     if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
-        example_files.append((r"Wytham\-Woods", "WythamWoods/wytham_detailed_performance_metrics.csv"))
+        example_files.append((r"Wytham Woods", "WythamWoods/wytham_detailed_performance_metrics.csv"))
 
     for metric_name, metric in [
         ("wallclock_time", "Wallclock Time [s]"),
@@ -1091,12 +1091,12 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
             metrics["File"] = file_name
             computational_metrics.append(metrics)
 
-            if (r"FOR\-instance" in file_name) and "Time" in metric:
+            if (r"FOR-instance" in file_name) and "Time" in metric:
                 # the TLS preset stops before region grodwing for the FOR-instance dataset
                 column = "Segmentation of entire trees (region growing)"
                 if column not in metrics:
                     metrics[column] = 0
-            if r"TreeLearn" in file_name or r"Wytham\-Woods" in file_name and "Time" in metric:
+            if r"TreeLearn" in file_name or r"Wytham Woods" in file_name and "Time" in metric:
                 # these point clouds don't include intensity values
                 column = "Filtering of stem clusters based on intensity values"
                 if column not in metrics:
@@ -1184,8 +1184,10 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
     min_precision_fp: float = 0.5,
 ):
     """
-    Exports the processed point clouds with columns :code:`tp`, code:`fp`, and :code:`fn`, indicating which instances
-    are true positive, false positive, and false negative detections, respectively.
+    Exports the processed point clouds with columns :code:`tp_instance`, code:`fp_instance`, and :code:`fn_instance`,
+    indicating which instances are true positive, false positive, and false negative detections, respectively.
+    Additionally, the columns :code:`tp_point`, :code:`fp_point`, and :code:`fn_point` are added that represent true
+    positiv., false positive, and false negative points with regard to the point-wise segmentation.
     """
 
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
@@ -1279,15 +1281,17 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                     ):
                         raise ValueError("Start instance IDs for target and prediction must be identical.")
 
-                    point_cloud["tp"] = 0
-                    point_cloud["fp"] = 0
-                    point_cloud["fn"] = 0
+                    point_cloud["tp_instance"] = 0
+                    point_cloud["fp_instance"] = 0
+                    point_cloud["fn_instance"] = 0
 
                     for target_idx, target_id in enumerate(unique_target_instance_ids):
                         instance_mask = target_instance_ids == target_id
 
                         if matched_predicted_ids[target_idx] == invalid_instance_id:
-                            point_cloud.loc[instance_mask, "fn"] = 1
+                            point_cloud.loc[instance_mask, "fn_instance"] = 1
+                        else:
+                            point_cloud.loc[instance_mask, "tp_instance"] = 1
 
                     for prediction_idx, predicted_id in enumerate(unique_prediction_instance_ids):
                         instance_mask = prediction_instance_ids == predicted_id
@@ -1297,9 +1301,38 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                             precision = intersection / instance_mask.sum()
 
                             if precision >= min_precision_fp:
-                                point_cloud.loc[instance_mask, "fp"] = 1
-                        else:
-                            point_cloud.loc[instance_mask, "tp"] = 1
+                                point_cloud.loc[instance_mask, "fp_instance"] = 1
+
+                    point_cloud["tp_point"] = 0
+                    point_cloud["fp_point"] = 0
+                    point_cloud["fn_point"] = 0
+
+                    for target_idx, target_id in enumerate(unique_target_instance_ids):
+                        target_mask = target_instance_ids == target_id
+                        predicted_id = matched_predicted_ids[target_idx]
+
+                        if predicted_id == invalid_instance_id:
+                            point_cloud.loc[target_mask, "fn_point"] = 1
+                            continue
+
+                        prediction_mask = prediction_instance_ids == predicted_id
+
+                        tp_mask = np.logical_and(target_mask, prediction_mask)
+                        fn_mask = np.logical_and(target_mask, np.logical_not(prediction_mask))
+
+                        point_cloud.loc[tp_mask, "tp_point"] = 1
+                        point_cloud.loc[fn_mask, "fn_point"] = 1
+                    for prediction_idx, prediction_id in enumerate(unique_prediction_instance_ids):
+                        prediction_mask = np.logical_and(prediction_instance_ids == prediction_id, labeled_mask)
+                        target_id = matched_target_ids[prediction_idx]
+
+                        if target_id == invalid_instance_id:
+                            point_cloud.loc[prediction_mask, "fp_point"] = 1
+                            continue
+
+                        fp_mask = np.logical_and(prediction_mask, target_instance_ids != target_id)
+
+                        point_cloud.loc[fp_mask, "fp_point"] = 1
 
                     output_path = (
                         Path(output_folder)
