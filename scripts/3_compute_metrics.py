@@ -215,6 +215,34 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
         total_metrics["Algorithm"] = metrics_per_file_per_instance["Algorithm"].unique()[0]
         total_metrics[group_by] = metrics_per_file_per_instance[group_by].unique()[0]
 
+    metrics_df = metrics_per_file if metrics_per_file is not None else metrics_per_file_per_instance
+
+    if group_by != "Dataset" and "ForInstanceV1" in metrics_df["Dataset"] and "ForInstanceV2" in metrics_df["Dataset"]:
+        # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
+        duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
+        duplicate_files = []
+        for _, file_info in metrics_df.iterrows():
+            if file_info["Dataset"] == "ForInstanceV2":
+                file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_subset in duplicate_subsets:
+                    duplicate_files.append(duplicate_subsets)
+        print(
+            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total metrics"
+        )
+        metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
+
+    if "NIBIO_MLS" in metrics_df["Dataset"] and "ForInstanceV2" in metrics_df["Dataset"]:
+        # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
+        duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
+        duplicate_files = []
+        for _, file_info in metrics_df.iterrows():
+            if file_info["Dataset"] == "NIBIO_MLS":
+                file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_plot in duplicate_plots:
+                    duplicate_files.append(duplicate_subsets)
+        print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics")
+        metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
+
     total_metrics["File"] = "Total"
 
     if (

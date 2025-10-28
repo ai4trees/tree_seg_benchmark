@@ -1,4 +1,4 @@
-"""FOR-instanceV2 dataset."""
+"""FOR-instanceV2 dataset."""  # pylint: disable=too-many-lines
 
 __all__ = ["ForInstanceV2Dataset"]
 
@@ -61,12 +61,12 @@ class ForInstanceV2Dataset(Dataset):
         "train_val": {
             "name": "FOR-InstanceV2.zip",
             "url": "https://zenodo.org/records/16742708/files/train_val_data.zip?download=1",
-            "size": 0,
+            "size": 2426597147,
         },
         "test": {
             "name": "FOR-InstanceV2-test.zip",
             "url": "https://zenodo.org/records/16742708/files/test_data.zip?download=1",
-            "size": 0,
+            "size": 377105598,
         },
     }
 
@@ -547,6 +547,20 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
+        "test_data/NIBIO2_NIBIO2_plot3_annotated_test": {
+            "Subset": "test",
+            "Country": "Norway",
+            "Platform": "ULS",
+            "Sensor": "Riegl VUX-1 UAV",
+            "Season": "",
+            "AcquisitionDate": "",
+            "StandType": "",
+            "DevelopmentStage": "",
+            "Stratification": "",
+            "CrownClosure": "",
+            "CrownClosureRemark": "",
+            "Understorey": "",
+        },
         "test_data/NIBIO2_NIBIO2_plot6_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
@@ -1009,7 +1023,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "test_val_data/NIBIO2_NIBIO2_plot48_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot48_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1023,7 +1037,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot49_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot49_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1037,7 +1051,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot50_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot50_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1051,7 +1065,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot51_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot51_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1065,7 +1079,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot52_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot52_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1079,7 +1093,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot53_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot53_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1093,7 +1107,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot54_annotated_val": {
+        "train_val_data/NIBIO2_NIBIO2_plot54_annotated_val": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1107,7 +1121,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot55_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot55_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1121,7 +1135,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot56_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot56_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1135,7 +1149,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot57_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot57_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1149,7 +1163,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot58_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot58_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1163,7 +1177,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot59_annotated_val": {
+        "train_val_data/NIBIO2_NIBIO2_plot59_annotated_val": {
             "Subset": "val",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1177,7 +1191,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot60_annotated_test": {
+        "test_data/NIBIO2_NIBIO2_plot60_annotated_test": {
             "Subset": "test",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1191,7 +1205,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "NIBIO2_NIBIO2_plot61_annotated_train": {
+        "train_val_data/NIBIO2_NIBIO2_plot61_annotated_train": {
             "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
@@ -1205,7 +1219,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "RMIT_RMIT_train_train": {
+        "train_val_data/RMIT_RMIT_train_train": {
             "Subset": "train",
             "Country": "Australia",
             "Platform": "ULS",
@@ -1219,7 +1233,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "RMIT_RMIT_test_test": {
+        "test_data/RMIT_RMIT_test_test": {
             "Subset": "test",
             "Country": "Australia",
             "Platform": "ULS",
@@ -1233,7 +1247,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        "SCION_SCION_plot_31_annotated_test": {
+        "test_data/SCION_SCION_plot_31_annotated_test": {
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -1247,7 +1261,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "",
         },
-        "SCION_SCION_plot_35_annotated_val": {
+        "train_val_data/SCION_SCION_plot_35_annotated_val": {
             "Subset": "val",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -1261,7 +1275,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "SCION_SCION_plot_39_annotated_train": {
+        "train_val_data/SCION_SCION_plot_39_annotated_train": {
             "Subset": "dev",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -1275,7 +1289,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "SCION_SCION_plot_61_annotated_test": {
+        "test_data/SCION_SCION_plot_61_annotated_test": {
             "Subset": "test",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -1289,7 +1303,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "SCION_SCION_plot_87_annotated_train": {
+        "train_val_data/SCION_SCION_plot_87_annotated_train": {
             "Subset": "train",
             "Country": "New Zealand",
             "Platform": "ULS",
@@ -1303,7 +1317,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "TUWIEN_TUWIEN_train_train": {
+        "train_val_data/TUWIEN_TUWIEN_train_train": {
             "Subset": "train",
             "Country": "Austria",
             "Platform": "ULS",
@@ -1317,7 +1331,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        "TUWIEN_TUWIEN_test_test": {
+        "test_data/TUWIEN_TUWIEN_test_test": {
             "Subset": "test",
             "Country": "Austria",
             "Platform": "ULS",
@@ -1331,7 +1345,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         },
-        "Yuchen_2023_dls_merged_230209_panoptic_train": {
+        "train_val_data/Yuchen_2023_dls_merged_230209_panoptic_train": {
             "Subset": "train",
             "Country": "French Guiana",
             "Platform": "ULS",
@@ -1345,7 +1359,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "Yuchen_2023_dls_merged_230209_panoptic_val": {
+        "train_val_data/Yuchen_2023_dls_merged_230209_panoptic_val": {
             "Subset": "val",
             "Country": "French Guiana",
             "Platform": "ULS",
@@ -1359,7 +1373,7 @@ class ForInstanceV2Dataset(Dataset):
             "CrownClosureRemark": "",
             "Understorey": "",
         },
-        "Yuchen_2023_dls_merged_230209_panoptic_test": {
+        "test_data/Yuchen_2023_dls_merged_230209_panoptic_test": {
             "Subset": "test",
             "Country": "French Guiana",
             "Platform": "ULS",
@@ -1387,7 +1401,7 @@ class ForInstanceV2Dataset(Dataset):
             instance_id_column="treeID",
             invalid_instance_id=0,
             subset=subset,
-            classification_column="classification",
+            classification_column="semantic_seg",
             columns_to_drop=[],
             downsampling_voxel_sizes=downsampling_voxel_sizes,
             drop_unlabeled_points=drop_unlabeled_points,
@@ -1397,7 +1411,6 @@ class ForInstanceV2Dataset(Dataset):
         """
         Downloads the dataset if it does not yet exist in the target directory.
         """
-        return
         if self.exists():
             return
 
@@ -1413,15 +1426,32 @@ class ForInstanceV2Dataset(Dataset):
         for subset in subsets_to_download:
             file_path = self._tmp_dir / ForInstanceV2Dataset._zip_files[subset]["name"]
 
-            if file_path.exists() and ForInstanceV2Dataset._zip_files[subset]["size"] == os.path.getsize(file_path):
-                return
+            if not file_path.exists() or ForInstanceV2Dataset._zip_files[subset]["size"] != os.path.getsize(file_path):
+                download_file(
+                    ForInstanceV2Dataset._zip_files[subset]["url"],
+                    file_path,
+                    progress_bar_desc=f"Download {ForInstanceV2Dataset.name} ({subset}) dataset",
+                )
 
-            download_file(
-                ForInstanceV2Dataset._zip_files[subset]["url"],
-                file_path,
-                progress_bar_desc=f"Download {ForInstanceV2Dataset.name} dataset",
-            )
-            unzip(file_path, self._tmp_dir, progress_bar_desc=f"Unzip {ForInstanceV2Dataset.name} ({subset}) dataset")
+        for merged_subset in subsets_to_download:
+            files_to_unzip = []
+            file_path = (self._tmp_dir / ForInstanceV2Dataset._zip_files[merged_subset]["name"]).with_suffix(".zip")
+            subsets = ["train", "val"] if merged_subset == "train_val" else ["test"]
+
+            for file_id, file_info in ForInstanceV2Dataset._files.items():
+                if file_info["Subset"] not in subsets:
+                    continue
+
+                if not (self._tmp_dir / file_id).with_suffix(".ply").exists():
+                    files_to_unzip.append(f"{file_id}.ply")
+
+            if len(files_to_unzip) > 0:
+                unzip(
+                    file_path,
+                    self._tmp_dir,
+                    items=files_to_unzip,
+                    progress_bar_desc=f"Unzip {ForInstanceV2Dataset.name} ({merged_subset}) dataset",
+                )
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
@@ -1452,47 +1482,3 @@ class ForInstanceV2Dataset(Dataset):
         ID of the trunk class in the semantic segmentation labels of the dataset.
         """
         return 2
-
-    def _get_dbhs(self, point_cloud, file_id):
-        """
-        Retrieves DBH values from the measurement files included in the dataset.
-
-        Args:
-            point_cloud: Point cloud for which to retrieve the DBH values.
-            file_id: ID / name of the point cloud file.
-
-        Returns:
-            List of DBH values.
-        """
-
-        folder = file_id.split("/")[0]
-
-        if folder not in ["RMIT", "TUWIEN"]:
-            plot_number = int(file_id.split("_")[1])
-        else:
-            plot_number = None
-
-        file_path = self._tmp_dir / folder / f"tree_data_{folder}.csv"
-
-        measurements = pd.read_csv(file_path)
-
-        unique_instance_ids = np.unique(point_cloud["instance_id"])
-        unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
-        dbhs = []
-        for instance_id in unique_instance_ids:
-            original_instance_id = self._instance_id_mapping[file_id][instance_id]
-            if plot_number is not None:
-                instance_mask = np.logical_and(
-                    measurements["plotID"] == plot_number, measurements["treeID"] == original_instance_id
-                )
-            else:
-                instance_mask = measurements["treeID"] == original_instance_id
-            measurement = measurements.loc[instance_mask, "DBH"]
-            assert len(measurement) <= 1
-            if len(measurement) == 1:
-                dbh = measurement.iloc[0] / 100
-            else:
-                dbh = np.nan
-            dbhs.append({"TreeID": instance_id, "DBH [m]": dbh})
-
-        return dbhs

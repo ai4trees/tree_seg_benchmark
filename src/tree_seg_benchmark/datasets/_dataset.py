@@ -536,14 +536,18 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
             z_values = distance_to_dtm(point_cloud.xyz(), dtm, dtm_offset, dtm_resolution=dtm_resolution)
         else:
-            z_values = point_cloud.xyz()[:, 2] - point_cloud.xyz()[:, 2].min()
+            z_values = point_cloud.xyz()[:, 2]
 
         unique_instance_ids = np.unique(point_cloud["instance_id"])
         unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
         tree_heights: List[TreeHeight] = []
         for instance_id in unique_instance_ids:
-            instance_z = z_values[point_cloud["instance_id"] == instance_id]
-            tree_heights.append({"TreeID": instance_id, "Height [m]": instance_z.max()})
+            instance_mask = point_cloud["instance_id"] == instance_id
+            if has_terrain_points:
+                tree_height = z_values[instance_mask].max()
+            else:
+                tree_height = z_values[instance_mask].max() - z_values[instance_mask].min()
+            tree_heights.append({"TreeID": instance_id, "Height [m]": tree_height})
 
         return tree_heights
 
