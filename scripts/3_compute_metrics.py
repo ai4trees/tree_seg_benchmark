@@ -228,7 +228,8 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
                 if file_subset in duplicate_subsets:
                     duplicate_files.append(duplicate_subsets)
         print(
-            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total metrics"
+            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
+            "metrics"
         )
         metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
 
