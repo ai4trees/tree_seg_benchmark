@@ -324,7 +324,7 @@ class ForInstanceV2Dataset(Dataset):
             "Understorey": "",
         },
         "train_val_data/NIBIO_NIBIO_plot_7_annotated_train": {
-            "Subset": "dev",
+            "Subset": "train",
             "Country": "Norway",
             "Platform": "ULS",
             "Sensor": "Riegl miniVUX-1 UAV",
@@ -1276,7 +1276,7 @@ class ForInstanceV2Dataset(Dataset):
             "Understorey": "",
         },
         "train_val_data/SCION_SCION_plot_39_annotated_train": {
-            "Subset": "dev",
+            "Subset": "train",
             "Country": "New Zealand",
             "Platform": "ULS",
             "Sensor": "Riegl miniVUX-1 UAV",
