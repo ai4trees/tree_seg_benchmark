@@ -6,8 +6,6 @@ import os
 from pathlib import Path
 from typing import Dict, List, Literal, Optional, Sequence, TypedDict, Tuple, Union
 
-import numpy as np
-import pandas as pd
 from pointtorch.io import download_file, unzip
 
 from ._dataset import Dataset

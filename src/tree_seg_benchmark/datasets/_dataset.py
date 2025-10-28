@@ -500,7 +500,7 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
 
         return point_cloud
 
-    def _get_tree_heights(  # pylint: disable=unused-argument
+    def _get_tree_heights(  # pylint: disable=unused-argument, too-many-locals
         self, point_cloud: PointCloud, file_id: str
     ) -> List[TreeHeight]:
         """

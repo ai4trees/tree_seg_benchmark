@@ -216,6 +216,7 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
         total_metrics[group_by] = metrics_per_file_per_instance[group_by].unique()[0]
 
     metrics_df = metrics_per_file if metrics_per_file is not None else metrics_per_file_per_instance
+    metrics_df = cast(pd.DataFrame, metrics_df)
 
     if group_by != "Dataset" and "ForInstanceV1" in metrics_df["Dataset"] and "ForInstanceV2" in metrics_df["Dataset"]:
         # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
