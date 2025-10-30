@@ -5,7 +5,7 @@ on:
 
 jobs:
   black:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Clean up potential remnants of past jobs
         uses: AutoModality/action-clean@v1.1.0
@@ -23,7 +23,7 @@ jobs:
           black scripts --check --verbose --diff --color --line-length 120
           black setup --check --verbose --diff --color --line-length 120
   mypy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     container:
       image: josafatburmeister/pointtorch:latest
       volumes:
@@ -41,7 +41,7 @@ jobs:
           python -m pip install --upgrade .'[dev]'
           mypy . --warn-unused-ignores --show-error-codes --no-incremental
   pylint:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     container:
       image: josafatburmeister/pointtorch:latest
       volumes:
