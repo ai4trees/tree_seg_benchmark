@@ -69,7 +69,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         command = [
             "Rscript",
-            "csp.R",
+            "csp_tiled.R",
             f"{file_stem}.laz",
             tmp_dir_path_str,
         ]
