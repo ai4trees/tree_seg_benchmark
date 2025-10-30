@@ -93,7 +93,7 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 ########################## Install Python packages ###########################
 
-COPY ../setup/tree_learn/ .
+COPY ../setup/treeiso_net/ .
 COPY . /workspace/tree_seg_benchmark
 
 RUN python -m pip install --no-cache-dir \
