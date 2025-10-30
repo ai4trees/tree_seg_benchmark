@@ -21,6 +21,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str,
     output_dir: str,
     source_dir: str = "/workspace/ForestFormer3D",
+    batch_size: int = 1,
     checkpoint_path: str = "/workspace/clean_forestformer/epoch_3000_fix.pth",
     performance_metrics_file: Optional[str] = None,
 ) -> None:
@@ -31,6 +32,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_file: Path of the point cloud file to process.
         output_dir: Path of the directory in which to store the processing results.
         source_dir: Path of the directory containing the ForestFormer3D source code.
+        batch_size: Batch size. Defaults to 1.
         checkpoint_path: Path of the model checkpoint file.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
@@ -106,6 +108,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         with open(config_path, "r", encoding="utf-8") as f:
             config = f.read()
 
+        config = config.replace("batch_size=2", f"batch_size={batch_size}")
         config = config.replace(
             "data_root_forainetv2 = 'data/ForAINetV2/'", f"data_root_forainetv2 = '{base_dir.resolve()}'"
         )
