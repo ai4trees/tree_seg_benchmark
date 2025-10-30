@@ -75,9 +75,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         if scanner_type == "tls":
             scene_type = "boreal"
-        if scanner_type == "uav":
+        elif scanner_type == "uav":
             scene_type = "mixedwood"
-        if scanner_type == "als":
+        elif scanner_type == "als":
             scene_type = "reclamation"
         else:
             raise ValueError(f"Invalid scanner type: {scanner_type}.")
