@@ -553,6 +553,10 @@ class ForInstanceV1Dataset(Dataset):
         for file_id in ForInstanceV1Dataset._files:
             if not (self._tmp_dir / file_id).with_suffix(".las").exists():
                 files_to_unzip.append(f"{file_id}.las")
+        for subset in np.unique([f.split("/", maxsplit=1)[0] for f in ForInstanceV1Dataset._files]):
+            tree_data_file_path = self._tmp_dir / subset / f"tree_data_{subset}.csv"
+            if not tree_data_file_path.exists():
+                files_to_unzip.append(f"{subset}/tree_data_{subset}.csv")
 
         if len(files_to_unzip) > 0:
             unzip(
