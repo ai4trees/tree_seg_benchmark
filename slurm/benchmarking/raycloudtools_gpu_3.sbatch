@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# each file to process is treatet as a separate SLURM array task
+# each file to process is treated as a separate SLURM array task
 
-#SBATCH --array=37 # number of array tasks must be equal to the number of files to process
+#SBATCH --array=71  # number of array tasks must be equal to the number of files to process
 #SBATCH --account sci-doellner
 #SBATCH --job-name raycloudtools_gpu
-#SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.out
-#SBATCH --error=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.err
+#SBATCH --output=/sc/home/josafat-mattias.burmeister/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.out
+#SBATCH --error=/sc/home/josafat-mattias.burmeister/code/tree_seg_benchmark/logs/raycloudtools_gpu/raycloudtools_gpu_%a.err
 #SBATCH --partition gpu
 #SBATCH --ntasks=1  # Create one task per file to process
 #SBATCH --cpus-per-task=32  # allocate 32 cores / threads for each task
@@ -44,7 +44,7 @@ echo "METRICS_FILE=${METRICS_FILE}"
 echo "COMMAND=${COMMAND}"
 
 srun \
-        --container-image=/sc/home/josafat-mattias.burm/images/raycloudtools_gpu.sqsh \
+        --container-image=/sc/home/josafat-mattias.burmeister/images/raycloudtools_gpu.sqsh \
         --container-writable \
         --container-mounts=$DATA_DIR:$DATA_DIR_CONTAINER \
         --container-workdir=/workspace bash -c "${COMMAND}"

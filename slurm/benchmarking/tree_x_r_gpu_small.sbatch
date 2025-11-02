@@ -2,7 +2,7 @@
 
 # each file to process is treatet as a separate SLURM array task
 
-#SBATCH --array=0,1,7,8,10,11,14,21,36,37 # IDs of the example point cloud files used for benchmarking computational efficiency 
+#SBATCH --array=0,1,7,8,10,41,44,52,69,71  # IDs of the example point cloud files used for benchmarking computational efficiency 
 #SBATCH --account sci-doellner
 #SBATCH --job-name tree_x_r_gpu_small
 #SBATCH --output=/sc/home/josafat-mattias.burm/code/tree_seg_benchmark/logs/tree_x_r_gpu_small/tree_x_r_gpu_small_%a.out
