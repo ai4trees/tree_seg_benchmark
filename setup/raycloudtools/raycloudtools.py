@@ -90,19 +90,30 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             subprocess.run(
                 ground_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False
             )
-            subprocess.run(
-                tree_extraction_command, check=True, text=True, cwd=Path(tmp_dir_path).resolve(), shell=False
-            )
+            try:
+                subprocess.run(
+                    tree_extraction_command,
+                    check=True,
+                    text=True,
+                    cwd=Path(tmp_dir_path).resolve(),
+                    shell=False,
+                    capture_output=True,
+                )
+            except Exception as error:
+                if not "0 trees saved" in error.stdout:
+                    raise error
 
         output_file_path = (tmp_dir_path / f"{file_stem}_segmented").with_suffix(".ply")
-        predicted_point_cloud = read(output_file_path)
 
         input_point_cloud = read(input_file)
         predicted_instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
 
-        rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
-        for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
-            predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx
+        if output_file_path.exists():
+            predicted_point_cloud = read(output_file_path)
+
+            rgb_values = predicted_point_cloud[["red", "green", "blue"]].to_numpy()
+            for idx, rgb_value in enumerate(np.unique(rgb_values, axis=0)):
+                predicted_instance_ids[(rgb_values == rgb_value).all(axis=-1)] = idx
         input_point_cloud["instance_id_prediction"] = predicted_instance_ids
 
         has_instance_label = input_point_cloud["instance_id_prediction"] != 0
