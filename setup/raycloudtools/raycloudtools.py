@@ -16,7 +16,7 @@ from scipy.spatial import KDTree
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
+def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,too-many-branches
     input_file: str, output_dir: str, performance_metrics_file: Optional[str] = None
 ) -> None:
     """
@@ -99,7 +99,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
                     shell=False,
                     capture_output=True,
                 )
-            except Exception as error:
+            except subprocess.CalledProcessError as error:
                 if not "0 trees saved" in error.stdout:
                     raise error
 
