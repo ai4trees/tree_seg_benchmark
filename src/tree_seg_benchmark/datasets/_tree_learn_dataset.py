@@ -60,7 +60,7 @@ class TreeLearnDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "-",
+            "CrownClosureRemark": "with openings",
             "Understorey": "moderate",
         }
     }

@@ -96,7 +96,7 @@ class ForestSemanticDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "light",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "sparse",
         },
         "Plot_3": {
@@ -110,7 +110,7 @@ class ForestSemanticDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "moderate",
         },
         "Plot_5": {
@@ -121,11 +121,11 @@ class ForestSemanticDataset(Dataset):
             "Season": "leaf-on",
             "AcquisitionDate": "April - May 2014",
             "StandType": "coniferous",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "DevelopmentStage": "overmature stand",
+            "Stratification": "two-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "dense",
         },
     }
 

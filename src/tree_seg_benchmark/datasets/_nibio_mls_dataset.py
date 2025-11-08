@@ -744,12 +744,12 @@ class NibioMlsDataset(Dataset):
             "Sensor": "GeoSLAM ZEB Horizon",
             "Season": "leaf-on",
             "AcquisitionDate": "June 2022",
-            "StandType": "",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "StandType": "coniferous",
+            "DevelopmentStage": "timber stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "with openings",
+            "Understorey": "sparse",
         },
         "test/plot56_tile_-25_-25": {
             "Subset": "test",
@@ -762,8 +762,8 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "light",
-            "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "test/plot57_tile_-25_-25": {
             "Subset": "test",
@@ -777,7 +777,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "Understorey": "absent",
         },
         "test/plot67_tile_-25_-25": {
             "Subset": "test",
@@ -788,9 +788,9 @@ class NibioMlsDataset(Dataset):
             "AcquisitionDate": "June 2022",
             "StandType": "coniferous",
             "DevelopmentStage": "timber stand",
-            "Stratification": "",
+            "Stratification": "mature",
             "CrownClosure": "open",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
         "test/plot70_tile_-25_-25": {
@@ -805,7 +805,7 @@ class NibioMlsDataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "light",
             "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "Understorey": "absent",
         },
         "test/plot71_tile_-25_-25": {
             "Subset": "test",
@@ -818,8 +818,8 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "test/plot72_tile_-25_-25": {
             "Subset": "test",
@@ -832,8 +832,8 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "CrownClosureRemark": "closed",
+            "Understorey": "absent",
         },
         "test/plot73_tile_-25_-25": {
             "Subset": "test",
@@ -846,7 +846,7 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "sparse",
         },
         "test/plot82_tile_-25_-25": {
@@ -860,7 +860,7 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "moderate",
         },
         "test/plot83_tile_-25_-25": {
@@ -888,7 +888,7 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "sparse",
         },
         "test/plot85_tile_-25_-25": {
@@ -902,7 +902,7 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "light",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
         "test/plot86_tile_-25_-25": {
@@ -930,7 +930,7 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "sparse",
         },
         "test/plot104_tile_-25_-25": {
@@ -944,8 +944,8 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "CrownClosureRemark": "closed",
+            "Understorey": "absent",
         },
         "test/plot107_tile_-25_-25": {
             "Subset": "test",
@@ -958,8 +958,8 @@ class NibioMlsDataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "CrownClosureRemark": "closed",
+            "Understorey": "absent",
         },
     }
 

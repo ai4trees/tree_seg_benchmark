@@ -154,7 +154,7 @@ class LautXDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "sparse",
         },
         "p4": {
@@ -168,7 +168,7 @@ class LautXDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "moderate",
         },
         "p10": {
@@ -182,7 +182,7 @@ class LautXDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "with openings",
             "Understorey": "dense",
         },
         "p12": {
@@ -196,7 +196,7 @@ class LautXDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "dense",
         },
         "p14": {
@@ -210,7 +210,7 @@ class LautXDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "sparse",
         },
     }
