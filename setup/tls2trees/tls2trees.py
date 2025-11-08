@@ -243,11 +243,12 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
                     next_instance_id += 1
 
         tree_point_clouds = pd.concat(tree_point_clouds_list)
-        tree_instance_ids = np.concatenate(tree_instance_ids_list)  # type: ignore[operator]
-        kd_tree = KDTree(tree_point_clouds.xyz())
+        tree_instance_ids = np.concatenate(tree_instance_ids_list)
+        kd_tree = KDTree(tree_point_clouds.xyz())  # type: ignore[operator]
         neighbor_distances, neighbor_indices = kd_tree.query(input_point_cloud.xyz() - offset, k=1)
-        distance_mask = neighbor_distances <= max_dist
+        neighbor_indices = cast(npt.NDArray, neighbor_indices)
         neighbor_distances = cast(npt.NDArray, neighbor_distances)
+        distance_mask = neighbor_distances <= max_dist
 
         instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
         instance_ids[distance_mask] = tree_instance_ids[neighbor_indices[distance_mask]]
