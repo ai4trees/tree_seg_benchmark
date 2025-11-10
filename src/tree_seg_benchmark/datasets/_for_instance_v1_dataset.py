@@ -90,8 +90,8 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "light",
-            "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "CULS/plot_3_annotated": {
             "Subset": "dev",
@@ -119,7 +119,7 @@ class ForInstanceV1Dataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "Understorey": "absent",
         },
         "NIBIO/plot_2_annotated": {
             "Subset": "dev",
@@ -174,8 +174,8 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "NIBIO/plot_6_annotated": {
             "Subset": "dev",
@@ -315,7 +315,7 @@ class ForInstanceV1Dataset(Dataset):
             "Stratification": "single-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "Understorey": "absent",
         },
         "NIBIO/plot_18_annotated": {
             "Subset": "test",
@@ -328,8 +328,8 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "NIBIO/plot_19_annotated": {
             "Subset": "dev",
@@ -371,7 +371,7 @@ class ForInstanceV1Dataset(Dataset):
             "Stratification": "multi-layered",
             "CrownClosure": "dense",
             "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "Understorey": "absent",
         },
         "NIBIO/plot_23_annotated": {
             "Subset": "test",
@@ -384,7 +384,7 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "sparse",
         },
         "RMIT/train": {
@@ -412,7 +412,7 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "light",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "moderate",
         },
         "SCION/plot_31_annotated": {
@@ -426,8 +426,8 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "light",
-            "CrownClosureRemark": "with openings",
-            "Understorey": "",
+            "CrownClosureRemark": "with gaps",
+            "Understorey": "absent",
         },
         "SCION/plot_35_annotated": {
             "Subset": "dev",
@@ -468,8 +468,8 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "CrownClosureRemark": "closed",
+            "Understorey": "absent",
         },
         "SCION/plot_87_annotated": {
             "Subset": "dev",
@@ -510,7 +510,7 @@ class ForInstanceV1Dataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "CrownClosureRemark": "with gaps",
             "Understorey": "moderate",
         },
     }

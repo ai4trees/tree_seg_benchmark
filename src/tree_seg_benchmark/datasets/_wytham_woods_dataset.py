@@ -90,7 +90,7 @@ class WythamWoodsDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
         "wytham_train": {
@@ -104,7 +104,7 @@ class WythamWoodsDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
         "wytham_val": {
@@ -118,7 +118,7 @@ class WythamWoodsDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
         "wytham_test": {
@@ -132,7 +132,7 @@ class WythamWoodsDataset(Dataset):
             "DevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
             "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "CrownClosureRemark": "closed",
             "Understorey": "moderate",
         },
     }

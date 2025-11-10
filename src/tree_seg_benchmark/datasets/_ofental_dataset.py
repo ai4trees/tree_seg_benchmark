@@ -13,10 +13,10 @@ from ._dataset import Dataset
 
 class OfentalDataset(Dataset):
     """
-    Ofental dataset published in `Cherlet, Wout, et al. (2025) "Benchmarking Tree Instance Segmentation of \
-    Terrestrial Laser Scanning Point Clouds." [in review] <https://zenodo.org/records/16875688>`__.
-    By calling the :code:`prepare` method of the class, the following file structure is created in the given target
-    directory:
+    Ofental dataset published in `Cherlet, Wout, et al. "Benchmarking Tree Instance Segmentation of Terrestrial \
+    Laser Scanning Point Clouds." ISPRS Journal of Photogrammetry and Remote Sensing 231 (2026): 230-247. \
+    <https://doi.org/10.1016/j.isprsjprs.2025.10.033>`__. By calling the :code:`prepare` method of the class, the
+    following file structure is created in the given target directory:
 
     | data-dir
     | ├── data
@@ -53,43 +53,43 @@ class OfentalDataset(Dataset):
             "Subset": "train",
             "Platform": "TLS",
             "Country": "Germany",
-            "Sensor": "",
-            "Season": "",
-            "AcquisitionDate": "",
-            "StandType": "",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "Sensor": "RIEGL VZ-400i",
+            "Season": "leaf-on",
+            "AcquisitionDate": "June - July 2023",
+            "StandType": "coniferous",
+            "DevelopmentStage": "timber stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "with openings",
+            "Understorey": "absent",
         },
         "ofental_val": {
             "Subset": "val",
             "Platform": "TLS",
             "Country": "Germany",
-            "Sensor": "",
-            "Season": "",
-            "AcquisitionDate": "",
-            "StandType": "",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "Sensor": "RIEGL VZ-400i",
+            "Season": "leaf-on",
+            "AcquisitionDate": "June - July 2023",
+            "StandType": "coniferous",
+            "DevelopmentStage": "timber stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "with openings",
+            "Understorey": "absent",
         },
         "ofental_test": {
             "Subset": "test",
             "Platform": "TLS",
             "Country": "Germany",
-            "Sensor": "",
-            "Season": "",
-            "AcquisitionDate": "",
-            "StandType": "",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "Sensor": "RIEGL VZ-400i",
+            "Season": "leaf-on",
+            "AcquisitionDate": "June - July 2023",
+            "StandType": "coniferous",
+            "DevelopmentStage": "timber stand",
+            "Stratification": "single-layered",
+            "CrownClosure": "dense",
+            "CrownClosureRemark": "with openings",
+            "Understorey": "absent",
         },
     }
 
