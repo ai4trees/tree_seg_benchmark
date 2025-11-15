@@ -51,7 +51,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
         # remove instance ID to ensure that a LAS file with version < 1.4 is created
         # since raycloudtools does not support version 1.4
         columns_to_keep = ["x", "y", "z", "gps_time"]
-        if "intensity" in point_cloud.columns:
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
         if "gps_time" not in point_cloud.columns:
             point_cloud["gps_time"] = 0
