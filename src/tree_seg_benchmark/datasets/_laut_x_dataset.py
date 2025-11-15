@@ -8,9 +8,8 @@ from typing import List, Optional, Sequence, TypedDict, Tuple, Union
 
 import numpy as np
 import pandas as pd
-from pointtorch import PointCloud, read
-from pointtorch.io import download_file
-from scipy.spatial import KDTree
+from pointtorch.io import download_file, unzip
+import shutil
 
 from ._dataset import Dataset
 
@@ -23,7 +22,10 @@ class LautXDataset(Dataset):
     Inventory Plots." (2022). <10.5281/zenodo.3698956>`__. A merged and updated version of the dataset was published in
     `Henrich, Jonathan, et al. "TreeLearn: A Deep Learning Method for Segmenting Individual Trees from Ground-Based \
     LiDAR Forest Point Clouds." Ecological Informatics 84 (2024): 102888. \
-    <https://doi.org/10.1016/j.ecoinf.2024.102888>`__. This dataset class provides the updated version of the dataset.
+    <https://doi.org/10.1016/j.ecoinf.2024.102888>`__. In `Burmeister, Josafat-Mattias, et al. "treeX: Unsupervised \
+    Tree Instance Segmentation in Dense Forest Point Clouds." arXiv preprint arXiv:2509.03633 (2025). \
+    <https://doi.org/10.48550/arXiv.2509.03633>`__, the intensity values from the original dataset were added to the
+    updated dataset version created by Henrich et al. This dataset class provides the latter version of the dataset.
 
     By calling the :code:`prepare` method of the class, the following file structure is created in the given target
     directory:
@@ -55,72 +57,11 @@ class LautXDataset(Dataset):
 
     name = "LAUTx"
 
-    # ToDo: Officially publish the raw files?  # pylint: disable=fixme
-    _raw_files: List[DownloadFileInfo] = [
-        {
-            "name": "p1.laz",
-            "url": "https://bokubox.boku.ac.at/get/4ab20556a97f37dc6859325ebaf8fe60/1.laz",
-            "size": 580397519,
-        },
-        {
-            "name": "p2.laz",
-            "url": "https://bokubox.boku.ac.at/get/0c903483892d8d705c4050adb33e7fc2/2.laz",
-            "size": 405148468,
-        },
-        {
-            "name": "p4.laz",
-            "url": "https://bokubox.boku.ac.at/get/90f4b247d453d59e53d0406736bb10c6/4.laz",
-            "size": 847361538,
-        },
-        {
-            "name": "p10.laz",
-            "url": "https://bokubox.boku.ac.at/get/ed8a8b857fa77226105dd1df48201b67/10.laz",
-            "size": 460233472,
-        },
-        {
-            "name": "p12.laz",
-            "url": "https://bokubox.boku.ac.at/get/16b4dc66f275acf09d46f8eaec0bbf01/12.laz",
-            "size": 498608927,
-        },
-        {
-            "name": "p14.laz",
-            "url": "https://bokubox.boku.ac.at/get/fd35fd7e64aada19416e321d520eb284/14.laz",
-            "size": 338185867,
-        },
-    ]
-
-    _tree_learn_files: List[DownloadFileInfo] = [
-        {
-            "name": "p1.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119258?gbrecs=true",
-            "size": 378085897,
-        },
-        {
-            "name": "p2.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119262?gbrecs=true",
-            "size": 249878613,
-        },
-        {
-            "name": "p4.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119263?gbrecs=true",
-            "size": 535338082,
-        },
-        {
-            "name": "p10.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119259?gbrecs=true",
-            "size": 283169405,
-        },
-        {
-            "name": "p12.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119260?gbrecs=true",
-            "size": 318511020,
-        },
-        {
-            "name": "p14.laz",
-            "url": "https://data.goettingen-research-online.de/api/access/datafile/119261?gbrecs=true",
-            "size": 203429504,
-        },
-    ]
+    _zip_file: DownloadFileInfo = {
+        "name": "PLS_manual_segmentation_complete_point_clouds.zip",
+        "url": "https://zenodo.org/records/16910335/files/PLS_manual_segmentation_complete_point_clouds.zip?download=1",
+        "size": 3491124156,
+    }
 
     _tree_inventory_data = {
         "name": "segmented_trees.csv",
@@ -223,7 +164,7 @@ class LautXDataset(Dataset):
     ):
         super().__init__(
             data_dir,
-            instance_id_column="instance_id",
+            instance_id_column="treeIDv2",
             invalid_instance_id=0,
             classification_column="classification",
             columns_to_drop=["red", "green", "blue"],
@@ -250,57 +191,35 @@ class LautXDataset(Dataset):
                 progress_bar_desc=f"Dowload {LautXDataset.name}, {LautXDataset._tree_inventory_data['name']}",
             )
 
-        for file in LautXDataset._tree_learn_files:
-            file_path = self._tmp_dir / file["name"].replace(".laz", "_tree_learn.laz")
+        zip_file = LautXDataset._zip_file
+        file_path = self._tmp_dir / zip_file["name"]
 
-            if file_path.exists() and os.path.getsize(file_path) == file["size"]:
-                continue
-
-            download_file(
-                file["url"], file_path, progress_bar_desc=f"Dowload {LautXDataset.name}, {file['name']} (labeled)..."
-            )
-
-        for file in LautXDataset._raw_files:
-            file_path = self._tmp_dir / file["name"]
-
-            if file_path.exists() and os.path.getsize(file_path) == file["size"]:
-                continue
+        if not file_path.exists() or os.path.getsize(file_path) != zip_file["size"]:
 
             download_file(
-                file["url"], file_path, progress_bar_desc=f"Dowload {LautXDataset.name}, {file['name']} (original)..."
+                zip_file["url"], file_path, progress_bar_desc=f"Dowload {LautXDataset.name}, {zip_file['name']}..."
             )
 
-    def _initial_preprocessing_steps(self, point_cloud: PointCloud, file_id: str) -> PointCloud:
-        """
-        This method implements a preprocessing step that maps the labels from labeled point clouds published by
-        Henrich et al. to the original point cloud files. This step is necessary because the point cloud files
-        published by Henrich et al. do not contain intensity values.
+        files_to_unzip = []
+        file_ids_to_unzip = []
+        for file_id in LautXDataset._files:
+            if not (self._tmp_dir / file_id).with_suffix(".laz").exists():
+                file_ids_to_unzip.append(file_id)
+                files_to_unzip.append(f"PLS_manual_segmentation_complete_point_clouds/{file_id}.laz")
 
-        Args:
-            point_cloud: Point cloud to preprocess.
-            file_id: ID / name of the point cloud to preprocess.
-        """
-
-        max_coords_raw = point_cloud.xyz().max(axis=0)
-
-        tree_learn_point_cloud = read(self._tmp_dir / f"{file_id}_tree_learn.laz")
-
-        max_coords_tree_learn = tree_learn_point_cloud.xyz().max(axis=0)
-
-        shift = max_coords_raw - max_coords_tree_learn
-
-        tree_learn_point_cloud[["x", "y", "z"]] = tree_learn_point_cloud.xyz() + shift
-
-        kd_tree = KDTree(tree_learn_point_cloud.xyz())
-
-        neighbor_dists, neighbor_indices = kd_tree.query(point_cloud.xyz(), k=1, workers=-1)
-
-        assert (neighbor_dists <= 0.005).all()  # type: ignore[union-attr]
-
-        point_cloud["instance_id"] = tree_learn_point_cloud["treeID"].to_numpy()[neighbor_indices]
-        point_cloud["classification"] = tree_learn_point_cloud["classification"].to_numpy()[neighbor_indices]
-
-        return point_cloud
+        if len(files_to_unzip) > 0:
+            unzip(
+                file_path,
+                self._tmp_dir,
+                items=files_to_unzip,
+                progress_bar_desc=f"Unzip {LautXDataset.name} dataset",
+            )
+            for file_id in file_ids_to_unzip:
+                shutil.move(
+                    self._tmp_dir / "PLS_manual_segmentation_complete_point_clouds" / f"{file_id}.laz",
+                    self._tmp_dir / f"{file_id}.laz",
+                )
+            shutil.rmtree(self._tmp_dir / "PLS_manual_segmentation_complete_point_clouds")
 
     def _unprocessed_files(self) -> List[Tuple[str, Path]]:
         """
@@ -308,8 +227,8 @@ class LautXDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id, raw_file in zip(LautXDataset._files.keys(), LautXDataset._raw_files):
-            unprocessed_file_paths.append((file_id, self._tmp_dir / raw_file["name"]))
+        for file_id in LautXDataset._files.keys():
+            unprocessed_file_paths.append((file_id, self._tmp_dir / f"{file_id}.laz"))
 
         return unprocessed_file_paths
 
@@ -331,11 +250,23 @@ class LautXDataset(Dataset):
 
         measurements = pd.read_csv(file_path, sep=";", decimal=",")
 
+        original_instance_ids = point_cloud["treeIDv1"].to_numpy()
+
         unique_instance_ids = np.unique(point_cloud["instance_id"])
         unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
         tree_heights = []
         for instance_id in unique_instance_ids:
-            original_instance_id = self._instance_id_mapping[file_id][instance_id]
+            point_cloud_instance_mask = point_cloud["instance_id"] == instance_id
+
+            original_ids_of_current_tree, counts = np.unique(
+                original_instance_ids[point_cloud_instance_mask], return_counts=True
+            )
+            mask = original_ids_of_current_tree != 0
+            original_ids_of_current_tree = original_ids_of_current_tree[mask]
+            counts = counts[mask]
+            assert counts[np.argmax(counts)] / point_cloud_instance_mask.sum() > 0.8
+            original_instance_id = original_ids_of_current_tree[np.argmax(counts)]
+
             instance_mask = np.logical_and(measurements["plot"] == file_id, measurements["id"] == original_instance_id)
             measurement = measurements.loc[instance_mask, "height"]
             assert len(measurement) == 1
@@ -365,11 +296,23 @@ class LautXDataset(Dataset):
 
         measurements = pd.read_csv(file_path, sep=";", decimal=",")
 
+        original_instance_ids = point_cloud["treeIDv1"].to_numpy()
+
         unique_instance_ids = np.unique(point_cloud["instance_id"])
         unique_instance_ids = unique_instance_ids[unique_instance_ids != 0]
         dbhs = []
         for instance_id in unique_instance_ids:
-            original_instance_id = self._instance_id_mapping[file_id][instance_id]
+            point_cloud_instance_mask = point_cloud["instance_id"] == instance_id
+
+            original_ids_of_current_tree, counts = np.unique(
+                original_instance_ids[point_cloud_instance_mask], return_counts=True
+            )
+            mask = original_ids_of_current_tree != 0
+            original_ids_of_current_tree = original_ids_of_current_tree[mask]
+            counts = counts[mask]
+            assert counts[np.argmax(counts)] / point_cloud_instance_mask.sum() > 0.8
+            original_instance_id = original_ids_of_current_tree[np.argmax(counts)]
+
             instance_mask = np.logical_and(measurements["plot"] == file_id, measurements["id"] == original_instance_id)
             measurement = measurements.loc[instance_mask, "dbh"]
             assert len(measurement) == 1
