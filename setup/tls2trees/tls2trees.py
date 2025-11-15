@@ -71,7 +71,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
         if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
-            intensities = point_cloud["intensity"].to_numpy()
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
             if intensities.max() <= 255:
                 point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")

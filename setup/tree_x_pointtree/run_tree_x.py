@@ -49,10 +49,6 @@ def tree_x(  # pylint: disable=too-many-locals
     intensities: Optional[npt.NDArray] = None
     if "intensity" in point_cloud.columns:
         intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
-        # some point clouds contain intensity values with a maximum of 255 instead of 65535 (as used in the las
-        # specification)
-        if intensities.max() <= 255:
-            intensities = intensities / 255 * 65535
 
     instance_ids, _, _ = algorithm(point_cloud.xyz(), intensities=intensities, point_cloud_id=file_stem)
     point_cloud["instance_id_prediction"] = instance_ids
