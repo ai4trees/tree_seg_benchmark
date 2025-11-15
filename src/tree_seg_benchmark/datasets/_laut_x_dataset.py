@@ -4,12 +4,12 @@ __all__ = ["LautXDataset"]
 
 import os
 from pathlib import Path
+import shutil
 from typing import List, Optional, Sequence, TypedDict, Tuple, Union
 
 import numpy as np
 import pandas as pd
 from pointtorch.io import download_file, unzip
-import shutil
 
 from ._dataset import Dataset
 
@@ -227,12 +227,12 @@ class LautXDataset(Dataset):
         """
 
         unprocessed_file_paths = []
-        for file_id in LautXDataset._files.keys():
+        for file_id in LautXDataset._files:
             unprocessed_file_paths.append((file_id, self._tmp_dir / f"{file_id}.laz"))
 
         return unprocessed_file_paths
 
-    def _get_tree_heights(self, point_cloud, file_id):
+    def _get_tree_heights(self, point_cloud, file_id):  # pylint: disable=too-many-locals
         """
         Retrieves tree heights from the measurement files included in the dataset.
 
@@ -280,7 +280,7 @@ class LautXDataset(Dataset):
 
         return tree_heights
 
-    def _get_dbhs(self, point_cloud, file_id):
+    def _get_dbhs(self, point_cloud, file_id):  # pylint: disable=too-many-locals
         """
         Retrieves DBH values from the measurement files included in the dataset.
 
