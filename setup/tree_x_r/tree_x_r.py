@@ -91,8 +91,6 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             str(tmp_dir_path.resolve()),
         ]
 
-        #ToDo: remap intensities
-
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
             profiler = SubprocessProfiler(performance_metrics_file)

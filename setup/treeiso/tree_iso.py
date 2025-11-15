@@ -17,7 +17,7 @@ from scipy.spatial import KDTree
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(  # pylint: disable=too-many-locals
+def segment_point_cloud(  # pylint: disable=too-many-locals, too-many-statements
     input_file: str,
     output_dir: str,
     performance_metrics_file: Optional[str] = None,

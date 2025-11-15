@@ -17,7 +17,7 @@ import torch
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
+def segment_point_cloud(  # pylint: disable=too-many-locals, too-many-statements, too-many-branches
     input_file: str,
     output_dir: str,
     scanner_type: Literal["tls", "uav", "als"],
