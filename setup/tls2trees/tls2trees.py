@@ -70,7 +70,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
-        if "intensity" in point_cloud.columns:
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy()
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         offset = point_cloud.xyz().mean(axis=0)
@@ -242,16 +245,19 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
                     )
                     next_instance_id += 1
 
-        tree_point_clouds = pd.concat(tree_point_clouds_list)
-        tree_instance_ids = np.concatenate(tree_instance_ids_list)
-        kd_tree = KDTree(tree_point_clouds.xyz())  # type: ignore[operator]
-        neighbor_distances, neighbor_indices = kd_tree.query(input_point_cloud.xyz() - offset, k=1)
-        neighbor_indices = cast(npt.NDArray, neighbor_indices)
-        neighbor_distances = cast(npt.NDArray, neighbor_distances)
-        distance_mask = neighbor_distances <= max_dist
+        if len(tree_point_clouds_list) > 0:
+            tree_point_clouds = pd.concat(tree_point_clouds_list)
+            tree_instance_ids = np.concatenate(tree_instance_ids_list)
+            kd_tree = KDTree(tree_point_clouds.xyz())  # type: ignore[operator]
+            neighbor_distances, neighbor_indices = kd_tree.query(input_point_cloud.xyz() - offset, k=1)
+            neighbor_indices = cast(npt.NDArray, neighbor_indices)
+            neighbor_distances = cast(npt.NDArray, neighbor_distances)
+            distance_mask = neighbor_distances <= max_dist
 
-        instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
-        instance_ids[distance_mask] = tree_instance_ids[neighbor_indices[distance_mask]]
+            instance_ids = np.zeros(len(input_point_cloud), dtype=np.uint32)
+            instance_ids[distance_mask] = tree_instance_ids[neighbor_indices[distance_mask]]
+        else:
+            instance_ids = np.zeros(len(input_point_cloud), dtype=np.int32)
 
         input_point_cloud["instance_id_predicted"] = instance_ids
         input_point_cloud.to(output_dir_path / file_name)
