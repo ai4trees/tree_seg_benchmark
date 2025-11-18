@@ -173,7 +173,7 @@ def prepare_datasets(  # pylint: disable=too-many-branches
                 subset=subset,  # type: ignore[arg-type]
             )
         )
-    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
+    if datasets is None or "WythamWoodsTreeLearn" in datasets:
         datasets_list.append(
             WythamWoodsDataset(
                 output_dir,
