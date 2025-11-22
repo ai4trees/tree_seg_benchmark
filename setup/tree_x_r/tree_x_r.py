@@ -114,16 +114,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         input_point_cloud = read(input_file)
         crowns_output_path = (
-            tmp_dir_path
-            / file_stem
-            / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}"
-            / f"{file_stem}_crowns.laz"
+            tmp_dir_path / file_stem / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}_crowns.laz"
         )
         blanks_output_path = (
-            tmp_dir_path
-            / file_stem
-            / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}"
-            / f"{file_stem}_blanks.laz"
+            tmp_dir_path / file_stem / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}_blanks.laz"
         )
 
         if crowns_output_path.exists():
