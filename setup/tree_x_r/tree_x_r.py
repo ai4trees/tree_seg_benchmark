@@ -102,11 +102,6 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         with open(config_path, "r", encoding="utf-8") as f:
             config = f.read()
-        search_result = re.search(r"exportSlice.lowerLimit\s*=\s*(\d+[.\d]*)\s", config)
-        lower_limit = float(search_result.group(1)) * 100 if search_result is not None else 100
-
-        search_result = re.search(r"exportSlice.upperLimit\s*=\s*(\d+[.\d]*)\s", config)
-        upper_limit = float(search_result.group(1)) * 100 if search_result is not None else 300
 
         search_result = re.search(r"limitShare\s*=\s*(\d+[.\d]*)\s", config)
         limit_share = float(search_result.group(1)) if search_result is not None else 0.002
@@ -119,16 +114,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         input_point_cloud = read(input_file)
         crowns_output_path = (
-            tmp_dir_path
-            / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh"
-            / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}"
-            / f"{file_stem}.laz_crowns.laz"
+            tmp_dir_path / file_stem / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}_crowns.laz"
         )
         blanks_output_path = (
-            tmp_dir_path
-            / f"{file_stem}.laz_ALLGO_{int(lower_limit)}to{int(upper_limit)}_dbh"
-            / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}"
-            / f"{file_stem}.laz_blanks.laz"
+            tmp_dir_path / file_stem / f"crowns_lim{limit_share}_Z{z_scale}_vox{voxel_size}" / f"{file_stem}_blanks.laz"
         )
 
         if crowns_output_path.exists():
