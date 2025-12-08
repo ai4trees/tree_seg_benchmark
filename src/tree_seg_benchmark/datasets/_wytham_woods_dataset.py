@@ -159,7 +159,7 @@ class WythamWoodsDataset(Dataset):
             drop_unlabeled_points=drop_unlabeled_points,
         )
 
-        if version == "tree_learn" and subset is not None:
+        if version == "tree_learn" and subset is None:
             raise ValueError(
                 f"Subset must be None when the 'tree_learn' version of the {WythamWoodsDataset.name} dataset is used."
             )
