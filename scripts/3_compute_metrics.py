@@ -1,7 +1,7 @@
 """Script for computing the evaluation metrics for each dataset and algorithm."""  # pylint: disable=too-many-lines
 
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Tuple, Union, cast
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union, cast
 
 import fire
 import numpy as np
@@ -455,7 +455,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         if group_by == "Dataset" and dataset_id != group:
                             continue
 
-                        dataset_name = cast(str, dataset.__class__.name)
+                        dataset_name = dataset.__class__.name
 
                         for file_id, _ in dataset.files():
                             file_metadata = dataset.metadata(file_id)[file_id]
@@ -469,7 +469,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
 
                             for repetition_idx in range(num_repetitions):
                                 for matching_method in detection_metrics_matching_methods:
-                                    path_args = {
+                                    path_args: Dict[str, Any] = {
                                         "metrics_folder": Path(per_file_metrics_folder) / "instance_detection",
                                         "matching_method": matching_method,
                                         "algorithm": algorithm,
@@ -511,7 +511,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                         if "z_partition" in description and "z" not in partitions:
                                             continue
 
-                                        path_args = {
+                                        path_args: Dict[str, Any] = {
                                             "metrics_folder": Path(per_file_metrics_folder) / "instance_segmentation",
                                             "matching_method": matching_method,
                                             "algorithm": algorithm,
@@ -731,7 +731,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 )
                             labeled_mask = point_cloud["is_labeled"].to_numpy().astype(bool)
 
-                        path_args = {
+                        path_args: Dict[str, Any] = {
                             "algorithm": algorithm,
                             "dataset": dataset_name,
                             "file_id": file_id,
@@ -754,7 +754,6 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             )
 
                             detection_metrics = instance_detection_metrics(
-                                point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
                                 matched_predicted_ids,
@@ -1277,8 +1276,8 @@ def export_computational_metrics_boxplot(  # pylint: disable=too-many-locals,too
     print("Export computational metrics for entire datasets...")
 
     for dataset in dataset_objects.values():
-        print(f"Evaluate {dataset_name}...")
         dataset_name = cast(str, dataset.__class__.name)
+        print(f"Evaluate {dataset_name}...")
 
         metrics_per_dataset = []
         for file_id, _ in dataset.files():
