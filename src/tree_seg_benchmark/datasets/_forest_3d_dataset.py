@@ -316,7 +316,7 @@ class Forest3dDataset(Dataset):
             "Season": "leaf-off",
             "AcquisitionDate": "2013",
             "ForestType": "deciduous",
-            "StandDevelopment": "mature stand",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "Canopy": "dense with openings",
             "Understorey": "absent",

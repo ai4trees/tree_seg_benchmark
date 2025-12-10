@@ -330,7 +330,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         "Platform",
         "Season",
         "ForestType",
-        "StandDevelopment",
+        "StandDevelopmentStage",
         "Stratification",
         "Canopy",
         "Understorey",
@@ -369,7 +369,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Platform",
             "Season",
             "ForestType",
-            "StandDevelopment",
+            "StandDevelopmentStage",
             "Stratification",
             "Canopy",
             "Understorey",
@@ -381,7 +381,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Platform",
             "Season",
             "ForestType",
-            "StandDevelopment",
+            "StandDevelopmentStage",
             "Stratification",
             "Canopy",
             "Understorey",
@@ -413,7 +413,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             groups = ["leaf-on", "leaf-off"]
         elif group_by == "ForestType":
             groups = ["coniferous", "deciduous", "mixed", "tropical"]
-        elif group_by == "StandDevelopment":
+        elif group_by == "StandDevelopmentStage":
             groups = ["pole stand", "timber stand", "mature stand"]
         elif group_by == "Stratification":
             groups = ["single-layered", "multi-layered", "selection-forest-like"]

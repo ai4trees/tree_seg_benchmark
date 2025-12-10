@@ -115,7 +115,7 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
         "AcquisitionDate",
         "Season",
         "ForestType",
-        "StandDevelopment",
+        "StandDevelopmentStage",
         "Stratification",
         "Canopy",
         "Understorey",

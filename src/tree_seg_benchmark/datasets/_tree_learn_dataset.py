@@ -57,7 +57,7 @@ class TreeLearnDataset(Dataset):
             "Season": "leaf-off",
             "AcquisitionDate": "February 2021",
             "ForestType": "deciduous",
-            "StandDevelopment": "mature stand",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "single-layered",
             "Canopy": "dense with openings",
             "Understorey": "moderate",
