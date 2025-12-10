@@ -511,7 +511,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                         if "z_partition" in description and "z" not in partitions:
                                             continue
 
-                                        path_args: Dict[str, Any] = {
+                                        path_args = {
                                             "metrics_folder": Path(per_file_metrics_folder) / "instance_segmentation",
                                             "matching_method": matching_method,
                                             "algorithm": algorithm,
