@@ -315,11 +315,10 @@ class Forest3dDataset(Dataset):
             "Sensor": "Leica ScanStation C10",
             "Season": "leaf-off",
             "AcquisitionDate": "2013",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "single-layered",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "with openings",
+            "Canopy": "dense with openings",
             "Understorey": "absent",
         }
     }
