@@ -455,7 +455,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         if group_by == "Dataset" and dataset_id != group:
                             continue
 
-                        dataset_name = dataset.__class__.name
+                        dataset_name = cast(str, dataset.__class__.name)
 
                         for file_id, _ in dataset.files():
                             file_metadata = dataset.metadata(file_id)[file_id]
@@ -942,7 +942,11 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals, too-many-state
         aggregation_dict[col] = (col, "mean")
         aggregation_dict[f"{col}Std"] = (col, "std")
 
-    metrics = metrics.groupby(["Algorithm", "Dataset", "File"])[metric_columns].agg(**aggregation_dict).reset_index()
+    metrics = (
+        (metrics.groupby(["Algorithm", "Dataset", "File"])[metric_columns])
+        .agg(**aggregation_dict)  # type: ignore[call-overload]
+        .reset_index()
+    )
     metrics.rename(
         {col.title().replace("_", "").replace("Mean", ""): col for col in metric_columns}, axis=1, inplace=True
     )
