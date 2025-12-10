@@ -1,7 +1,6 @@
 """Script for computing the evaluation metrics for each dataset and algorithm."""  # pylint: disable=too-many-lines
 
 from pathlib import Path
-import re
 from typing import Dict, List, Literal, Optional, Tuple, Union, cast
 
 import fire
@@ -16,7 +15,6 @@ from pointtree.evaluation import (
     instance_segmentation_metrics_per_partition,
 )
 
-# ToDo: Ensure that files included in training sets are removed from validation data
 
 from tree_seg_benchmark.datasets import (
     Dataset,
@@ -244,7 +242,7 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
             if file_info["Dataset"] == "ForInstanceV2":
                 file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
                 if file_subset in duplicate_subsets:
-                    duplicate_files.append(duplicate_subsets)
+                    duplicate_files.append(file_info["File"])
         print(
             f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
             "metrics"
@@ -259,7 +257,7 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
             if file_info["Dataset"] == "NIBIO_MLS":
                 file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
                 if file_plot in duplicate_plots:
-                    duplicate_files.append(duplicate_subsets)
+                    duplicate_files.append(file_info["File"])
         print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics")
         metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
 
@@ -331,10 +329,10 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         "Dataset",
         "Platform",
         "Season",
-        "StandType",
-        "DevelopmentStage",
+        "ForestType",
+        "StandDevelopment",
         "Stratification",
-        "CrownClosure",
+        "Canopy",
         "Understorey",
     ] = "Dataset",
     algorithms: Optional[Union[str, List[str]]] = None,
@@ -370,10 +368,10 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Dataset",
             "Platform",
             "Season",
-            "StandType",
-            "DevelopmentStage",
+            "ForestType",
+            "StandDevelopment",
             "Stratification",
-            "CrownClosure",
+            "Canopy",
             "Understorey",
         ]
     ]
@@ -382,10 +380,10 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Dataset",
             "Platform",
             "Season",
-            "StandType",
-            "DevelopmentStage",
+            "ForestType",
+            "StandDevelopment",
             "Stratification",
-            "CrownClosure",
+            "Canopy",
             "Understorey",
         ]
     else:
@@ -413,13 +411,13 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             groups = ["TLS", "PLS", "ULS"]
         elif group_by == "Season":
             groups = ["leaf-on", "leaf-off"]
-        elif group_by == "StandType":
-            groups = ["coniferous", "deciduous", "mixed", "coniferous-dominated", "decidous-dominated"]
-        elif group_by == "DevelopmentStage":
+        elif group_by == "ForestType":
+            groups = ["coniferous", "deciduous", "mixed", "tropical"]
+        elif group_by == "StandDevelopment":
             groups = ["pole stand", "timber stand", "mature stand"]
         elif group_by == "Stratification":
             groups = ["single-layered", "multi-layered", "selection-forest-like"]
-        elif group_by == "CrownClosure":
+        elif group_by == "Canopy":
             groups = ["light", "dense"]
         elif group_by == "Understorey":
             groups = ["", "sparse", "moderate", "dense"]
@@ -554,15 +552,6 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                 detection_metrics[matching_method].append(total_metrics)
 
                     for matching_method in segmentation_metrics_matching_methods:
-                        path_args = {
-                            "metrics_folder": output_folder,
-                            "matching_method": matching_method,
-                            "algorithm": algorithm,
-                            "dataset": dataset_name,
-                            "file_id": file_id,
-                            "description": "",
-                            "voxel_size": voxel_size,
-                        }
                         if len(seg_metrics_per_file[matching_method]) > 0:
 
                             metrics_per_file_df = pd.concat(seg_metrics_per_file[matching_method])
@@ -594,7 +583,6 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             (seg_metrics_per_file_per_instance_per_z_partition, seg_metrics_per_z_partition),
                         ]:
                             if len(metrics_per_file_per_instance_i[matching_method]) > 0:
-
                                 for repetition_idx in range(num_repetitions):
                                     current_metrics = pd.concat(metrics_per_file_per_instance_i[matching_method])
                                     current_metrics = current_metrics[current_metrics["Repetition"] == repetition_idx]
@@ -635,7 +623,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         metrics_df.to_csv(output_file, index=False)
 
 
-def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statements,too-many-branches
+def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statements,too-many-branches,too-many-arguments
     dataset_folder: str,
     instance_segmentation_folder: str,
     output_folder: str,
@@ -903,7 +891,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 metrics_df.to_csv(output_file, index=False)
 
 
-def export_metrics_for_paper(  # pylint: disable=too-many-locals
+def export_metrics_for_paper(  # pylint: disable=too-many-locals, too-many-statements
     grouped_metrics_folder: str,
     output_folder: str,
     group_by: str,
@@ -1014,7 +1002,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)
 
 
-def export_metrics_boxplot(
+def export_metrics_boxplot(  # pylint: disable=too-many-locals
     dataset_folder: str,
     grouped_metrics_folder: str,
     output_folder: str,
@@ -1028,7 +1016,9 @@ def export_metrics_boxplot(
     subset: Literal["train", "val", "dev", "test"] = "test",
     voxel_size: float = -1.0,
     num_repetitions: int = 1,
+    exclude_duplicate_files: bool = True,
 ):
+    """Exports metrics for boxplot visualization."""
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets, subset=subset)
     dataset_names = [dataset.__class__.name for dataset in dataset_objects]
@@ -1064,6 +1054,33 @@ def export_metrics_boxplot(
     metrics = metrics[metrics["File"] != "Total"]
     metrics = metrics[metrics["Dataset"].isin(dataset_names)]
 
+    if group_by != "Dataset" and "ForInstanceV1" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
+        # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
+        duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
+        duplicate_files = []
+        for _, file_info in metrics.iterrows():
+            if file_info["Dataset"] == "ForInstanceV2":
+                file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_subset in duplicate_subsets:
+                    duplicate_files.append(file_info["File"])
+        print(
+            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
+            "metrics"
+        )
+        metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
+
+    if "NIBIO_MLS" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
+        # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
+        duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
+        duplicate_files = []
+        for _, file_info in metrics.iterrows():
+            if file_info["Dataset"] == "NIBIO_MLS":
+                file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_plot in duplicate_plots:
+                    duplicate_files.append(file_info["File"])
+        print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics")
+        metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
+
     metric_columns = ["DetectionF1Score", "SegmentationMeanIoU"]
 
     grouped_metrics = (
@@ -1075,15 +1092,15 @@ def export_metrics_boxplot(
         raise ValueError("Number of repetitions is inconsistent.")
 
     for group in metrics[group_by].unique():
-        group_metrics = metrics[metrics[group_by] == group]
+        metrics_per_group = metrics[metrics[group_by] == group]
 
-        boxplot_metrics = pd.DataFrame(np.arange(len(group_metrics["File"].unique())), columns=["Repetition"])
+        boxplot_metrics = pd.DataFrame(np.arange(len(metrics_per_group["File"].unique())), columns=["Repetition"])
 
         for algorithm in algorithms:
             algorithm_name = algorithm_names.get(algorithm, algorithm)
             algorithm_column_name = algorithm.title().replace("_", "")
 
-            algorithm_metrics = group_metrics[group_metrics["Algorithm"] == algorithm_name].copy().reset_index()
+            algorithm_metrics = metrics_per_group[metrics_per_group["Algorithm"] == algorithm_name].copy().reset_index()
 
             if len(algorithm_metrics) == 0:
                 continue
@@ -1250,6 +1267,9 @@ def export_computational_metrics_boxplot(  # pylint: disable=too-many-locals,too
     subset: Literal["train", "val", "dev", "test"] = "test",
     num_repetitions: int = 1,
 ) -> None:
+    """
+    Export computational metrics for boxplot visualization.
+    """
     algorithms, _ = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
 
