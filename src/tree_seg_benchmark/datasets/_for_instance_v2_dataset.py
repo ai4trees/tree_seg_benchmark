@@ -132,7 +132,6 @@ class ForInstanceV2Dataset(Dataset):
             "StandDevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "Canopy": "light",
-            "CanopyRemark": "with gaps",
             "Understorey": "absent",
         },
         "train_val_data/CULS_CULS_plot_3_annotated_val": {
@@ -146,7 +145,6 @@ class ForInstanceV2Dataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train_val_data/NIBIO_MLS_MLS_burumPlot_2_panoptic_val": {
@@ -160,7 +158,6 @@ class ForInstanceV2Dataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "test_data/NIBIO_MLS_MLS_burumPlot_2_panoptic_test": {
@@ -174,7 +171,6 @@ class ForInstanceV2Dataset(Dataset):
             "StandDevelopmentStage": "timber stand",
             "Stratification": "single-layered",
             "Canopy": "dense with openings",
-            "CanopyRemark": "",
             "Understorey": "sparse",
         },
         "train_val_data/NIBIO_MLS_MLS_Plot_56_panoptic_train": {

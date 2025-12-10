@@ -87,7 +87,7 @@ def _get_datasets(  # pylint: disable=too-many-branches
     dataset_folder: str,
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
-) -> List[Dataset]:
+) -> Dict[str, Dataset]:
     """
     Returns:
         List of the dataset objects to be used for evluation.
@@ -778,20 +778,16 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                             path_args["metrics_folder"] = Path(output_folder) / "instance_detection"
                             path_args["matching_method"] = matching_method
-                            output_file = _get_metrics_file_path(**path_args)  # type: ignore[arg-type]
+                            output_file = _get_metrics_file_path(**path_args)
                             output_file.parent.mkdir(exist_ok=True, parents=True)
                             metrics_df.to_csv(output_file, index=False)
 
                             np.save(
-                                _get_metrics_file_path(
-                                    **path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
-                                ),
+                                _get_metrics_file_path(**path_args, prefix="matched_target_ids", suffix="npy"),
                                 matched_target_ids,
                             )
                             np.save(
-                                _get_metrics_file_path(
-                                    **path_args, prefix="matched_predicted_ids", suffix="npy"  # type: ignore[arg-type]
-                                ),
+                                _get_metrics_file_path(**path_args, prefix="matched_predicted_ids", suffix="npy"),
                                 matched_predicted_ids,
                             )
 
@@ -807,7 +803,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             path_args["metrics_folder"] = Path(output_folder) / "instance_segmentation"
                             path_args["matching_method"] = matching_method
                             matched_target_ids_file = _get_metrics_file_path(
-                                **path_args, prefix="matched_target_ids", suffix="npy"  # type: ignore[arg-type]
+                                **path_args, prefix="matched_target_ids", suffix="npy"
                             )
                             matched_target_ids_file.parent.mkdir(exist_ok=True, parents=True)
 
@@ -816,9 +812,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 matched_target_ids,
                             )
                             np.save(
-                                _get_metrics_file_path(
-                                    **path_args, prefix="matched_predicted_ids", suffix="npy"  # type: ignore[arg-type]
-                                ),
+                                _get_metrics_file_path(**path_args, prefix="matched_predicted_ids", suffix="npy"),
                                 matched_predicted_ids,
                             )
 
@@ -1002,7 +996,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals, too-many-state
         dataset_metrics.to_csv(output_file_path, sep=";", index=False)
 
 
-def export_metrics_boxplot(  # pylint: disable=too-many-locals
+def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     dataset_folder: str,
     grouped_metrics_folder: str,
     output_folder: str,
@@ -1054,32 +1048,35 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals
     metrics = metrics[metrics["File"] != "Total"]
     metrics = metrics[metrics["Dataset"].isin(dataset_names)]
 
-    if group_by != "Dataset" and "ForInstanceV1" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
-        # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
-        duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
-        duplicate_files = []
-        for _, file_info in metrics.iterrows():
-            if file_info["Dataset"] == "ForInstanceV2":
-                file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                if file_subset in duplicate_subsets:
-                    duplicate_files.append(file_info["File"])
-        print(
-            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
-            "metrics"
-        )
-        metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
+    if exclude_duplicate_files:
+        if group_by != "Dataset" and "ForInstanceV1" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
+            # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
+            duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
+            duplicate_files = []
+            for _, file_info in metrics.iterrows():
+                if file_info["Dataset"] == "ForInstanceV2":
+                    file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                    if file_subset in duplicate_subsets:
+                        duplicate_files.append(file_info["File"])
+            print(
+                f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
+                "metrics"
+            )
+            metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
 
-    if "NIBIO_MLS" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
-        # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
-        duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
-        duplicate_files = []
-        for _, file_info in metrics.iterrows():
-            if file_info["Dataset"] == "NIBIO_MLS":
-                file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                if file_plot in duplicate_plots:
-                    duplicate_files.append(file_info["File"])
-        print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics")
-        metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
+        if "NIBIO_MLS" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
+            # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
+            duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
+            duplicate_files = []
+            for _, file_info in metrics.iterrows():
+                if file_info["Dataset"] == "NIBIO_MLS":
+                    file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                    if file_plot in duplicate_plots:
+                        duplicate_files.append(file_info["File"])
+            print(
+                f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics"
+            )
+            metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
 
     metric_columns = ["DetectionF1Score", "SegmentationMeanIoU"]
 
@@ -1277,7 +1274,7 @@ def export_computational_metrics_boxplot(  # pylint: disable=too-many-locals,too
 
     for dataset in dataset_objects.values():
         print(f"Evaluate {dataset_name}...")
-        dataset_name = dataset.__class__.name
+        dataset_name = cast(str, dataset.__class__.name)
 
         metrics_per_dataset = []
         for file_id, _ in dataset.files():

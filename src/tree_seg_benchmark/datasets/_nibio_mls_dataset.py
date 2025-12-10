@@ -102,7 +102,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot56_tile_0_-25": {
@@ -116,7 +115,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot57_tile_0_0": {
@@ -130,7 +128,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot57_tile_0_-25": {
@@ -144,7 +141,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot67_tile_0_0": {
@@ -158,7 +154,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot67_tile_0_-25": {
@@ -172,7 +167,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot70_tile_0_0": {
@@ -186,7 +180,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot70_tile_0_-25": {
@@ -200,7 +193,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot71_tile_0_0": {
@@ -214,7 +206,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot71_tile_0_-25": {
@@ -228,7 +219,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot72_tile_0_0": {
@@ -242,7 +232,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot72_tile_0_-25": {
@@ -256,7 +245,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot73_tile_0_0": {
@@ -270,7 +258,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot73_tile_0_-25": {
@@ -284,7 +271,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot82_tile_0_0": {
@@ -298,7 +284,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot82_tile_0_-25": {
@@ -312,7 +297,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot83_tile_0_0": {
@@ -326,7 +310,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot83_tile_0_-25": {
@@ -340,7 +323,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot84_tile_0_0": {
@@ -354,7 +336,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot84_tile_0_-25": {
@@ -368,7 +349,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot85_tile_0_0": {
@@ -382,7 +362,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot85_tile_0_-25": {
@@ -396,7 +375,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot86_tile_0_0": {
@@ -410,7 +388,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot86_tile_0_-25": {
@@ -424,7 +401,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot89_tile_0_0": {
@@ -438,7 +414,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot89_tile_0_-25": {
@@ -452,7 +427,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot104_tile_0_0": {
@@ -466,7 +440,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot104_tile_0_-25": {
@@ -480,7 +453,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot107_tile_0_0": {
@@ -494,7 +466,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "train/plot107_tile_0_-25": {
@@ -508,7 +479,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/burum2_tile_-100_0": {
@@ -522,7 +492,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot56_tile_-25_0": {
@@ -536,7 +505,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot57_tile_-25_0": {
@@ -550,7 +518,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot67_tile_-25_0": {
@@ -564,7 +531,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot70_tile_-25_0": {
@@ -578,7 +544,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot71_tile_-25_0": {
@@ -592,7 +557,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot72_tile_-25_0": {
@@ -606,7 +570,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot73_tile_-25_0": {
@@ -620,7 +583,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot82_tile_-25_0": {
@@ -634,7 +596,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot83_tile_-25_0": {
@@ -648,7 +609,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot84_tile_-25_0": {
@@ -662,7 +622,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot85_tile_-25_0": {
@@ -676,7 +635,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot86_tile_-25_0": {
@@ -690,7 +648,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot89_tile_-25_0": {
@@ -704,7 +661,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot104_tile_-25_0": {
@@ -718,7 +674,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "val/plot107_tile_-25_0": {
@@ -732,7 +687,6 @@ class NibioMlsDataset(Dataset):
             "StandDevelopmentStage": "",
             "Stratification": "",
             "Canopy": "",
-            "CanopyRemark": "",
             "Understorey": "",
         },
         "test/burum2_tile_-100_-25": {
