@@ -203,6 +203,73 @@ def _get_metrics_file_path(
     )
 
 
+def drop_duplicate_files(
+    metrics_df: pd.DataFrame,
+    drop_for_instance_duplicates: bool = True,
+    drop_nibio_mls_duplicates: bool = True,
+    verbose: bool = False,
+):
+    """
+    Some point clouds are included in multiple datasets (the FOR-instance V2 dataset overlaps with the FOR-instance V1
+    and the NIBIO MLS datasets). This method filters the input dataframe so that only one entry is kept for point clouds
+    occuring in multiple datasets. If :code:`drop_for_instance_duplicates` is set to :code:`True`, for files that are
+    included in FOR-instance V1 and FOR-instance V2, only the results from FOR-instance V1 are kept. The
+    FOR-instance V1 variants contain some unlabeled trees at the borders and are therefore considered more interesting
+    and more challenging for the benchmarking. If :code:`drop_nibio_mls_duplicates``is :code:`True`, the results for the
+    plots "burum2", "plot56", "plot57", "plot82", and "plot107" from the NIBIO MLS dataset are removed because these
+    files are included in the training set of the FOR-instance V2 dataset and using them for evaluation would be a data
+    leakage.
+
+    The total metrics computed for the individual datasets are not updated by this method and still contain the results
+    of the duplicate files afterwards.
+
+    Args:
+        metrics_df: Metrics dataframe to be filtered.
+        drop_for_instance_duplicates: Whether duplicate results for files included in FOR-instance V1 and FOR-instance
+            V2 should be filtered. Defaults to :code:`True`.
+        drop_nibio_mls_duplicates: Whether results for files included in the NIBIO MLS test set and the FOR-instance V2
+            training set should be filtered. Defaults to :code:`True`.
+        verbose: Whether filtering results should be logged. Defaults to :code:`False`.
+    """
+
+    metrics_df = metrics_df.copy()
+    if drop_for_instance_duplicates and ("ForInstanceV2" in metrics_df["Dataset"].unique()):
+        # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
+        duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
+        duplicate_files = []
+        for _, file_info in metrics_df.iterrows():
+            if file_info["Dataset"] == "ForInstanceV2" and file_info["File"] != "Total":
+                # needed for the following extraction of the subset name
+                file_name = file_info["File"].replace("NIBIO_MLS", "NIBIO-MLS")
+                file_subset = file_name.split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_subset in duplicate_subsets:
+                    duplicate_files.append(file_info["File"])
+        duplicate_files = np.unique(duplicate_files)
+        if verbose:
+            print(f"Drop {len(duplicate_files)} duplicate files from FOR-instance V2 dataset.")
+        metrics_df = metrics_df[
+            np.logical_or(metrics_df["Dataset"] != "ForInstanceV2", ~metrics_df["File"].isin(duplicate_files))
+        ].copy()
+
+    if drop_nibio_mls_duplicates and "NIBIO_MLS" in metrics_df["Dataset"].unique():
+        # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
+        duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
+        duplicate_files = []
+        for _, file_info in metrics_df.iterrows():
+            if file_info["Dataset"] == "NIBIO_MLS" and file_info["File"] != "Total":
+                file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                if file_plot in duplicate_plots:
+                    duplicate_files.append(file_info["File"])
+        duplicate_files = np.unique(duplicate_files)
+        if verbose:
+            print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset.")
+        metrics_df = metrics_df[
+            np.logical_or(metrics_df["Dataset"] != "NIBIO_MLS", ~metrics_df["File"].isin(duplicate_files))
+        ].copy()
+
+    return metrics_df
+
+
 def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-statements
     group_by: str,
     *,
@@ -234,32 +301,12 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
     metrics_df = metrics_per_file if metrics_per_file is not None else metrics_per_file_per_instance
     metrics_df = cast(pd.DataFrame, metrics_df)
 
-    if group_by != "Dataset" and "ForInstanceV1" in metrics_df["Dataset"] and "ForInstanceV2" in metrics_df["Dataset"]:
-        # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
-        duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
-        duplicate_files = []
-        for _, file_info in metrics_df.iterrows():
-            if file_info["Dataset"] == "ForInstanceV2":
-                file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                if file_subset in duplicate_subsets:
-                    duplicate_files.append(file_info["File"])
-        print(
-            f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
-            "metrics"
+    if metrics_per_file is not None:
+        metrics_per_file = drop_duplicate_files(metrics_df, drop_for_instance_duplicates=group_by != "Dataset")
+    if metrics_per_file_per_instance is not None:
+        metrics_per_file_per_instance = drop_duplicate_files(
+            metrics_per_file_per_instance, drop_for_instance_duplicates=group_by != "Dataset"
         )
-        metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
-
-    if "NIBIO_MLS" in metrics_df["Dataset"] and "ForInstanceV2" in metrics_df["Dataset"]:
-        # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
-        duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
-        duplicate_files = []
-        for _, file_info in metrics_df.iterrows():
-            if file_info["Dataset"] == "NIBIO_MLS":
-                file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                if file_plot in duplicate_plots:
-                    duplicate_files.append(file_info["File"])
-        print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics")
-        metrics_df.drop(index=metrics_df[~metrics_df["File"].isin(duplicate_files)].index, inplace=True)
 
     total_metrics["File"] = "Total"
 
@@ -344,6 +391,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
     partitions: Union[str, List[str]] = "full",
     num_repetitions: int = 1,
     decimals: Optional[int] = None,
+    exclude_duplicate_files: bool = True,
 ):
     """
     Computes the metrics per group for a given grouping criterion and saves them as CSV files.
@@ -414,13 +462,13 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         elif group_by == "ForestType":
             groups = ["coniferous", "deciduous", "mixed", "tropical"]
         elif group_by == "StandDevelopmentStage":
-            groups = ["pole stand", "timber stand", "mature stand"]
+            groups = ["pole stand", "timber stand", "mature stand", "overmature stand"]
         elif group_by == "Stratification":
-            groups = ["single-layered", "multi-layered", "selection-forest-like"]
+            groups = ["single-layered", "two-layered", "selection-forest-like"]
         elif group_by == "Canopy":
-            groups = ["light", "dense"]
+            groups = ["open", "light", "light with gaps", "dense", "dense with openings", "dense with gaps"]
         elif group_by == "Understorey":
-            groups = ["", "sparse", "moderate", "dense"]
+            groups = ["absent", "sparse", "moderate", "dense"]
         else:
             raise ValueError(f"Invalid grouping: {group_by}.")
 
@@ -455,10 +503,11 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         if group_by == "Dataset" and dataset_id != group:
                             continue
 
-                        dataset_name = dataset.__class__.name
-
                         for file_id, _ in dataset.files():
                             file_metadata = dataset.metadata(file_id)[file_id]
+
+                            if str(file_metadata[group_by]) not in groups:
+                                raise ValueError(f"Found invalid group: {file_metadata[group_by]}.")
 
                             if group_by != "Dataset" and file_metadata[group_by] != group:
                                 continue
@@ -473,7 +522,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                         "metrics_folder": Path(per_file_metrics_folder) / "instance_detection",
                                         "matching_method": matching_method,
                                         "algorithm": algorithm,
-                                        "dataset": dataset_name,
+                                        "dataset": dataset_id,
                                         "file_id": file_id,
                                         "description": "",
                                         "voxel_size": voxel_size,
@@ -515,7 +564,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                             "metrics_folder": Path(per_file_metrics_folder) / "instance_segmentation",
                                             "matching_method": matching_method,
                                             "algorithm": algorithm,
-                                            "dataset": dataset_name,
+                                            "dataset": dataset_id,
                                             "file_id": file_id,
                                             "description": description,
                                             "voxel_size": voxel_size,
@@ -620,6 +669,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             file_name = f"metrics_{group_by}{description}.csv"
                         output_file = Path(output_folder) / metric_type / matching_method / file_name
                         output_file.parent.mkdir(exist_ok=True, parents=True)
+                        if exclude_duplicate_files:
+                            metrics_df = drop_duplicate_files(metrics_df, verbose=True)
                         metrics_df.to_csv(output_file, index=False)
 
 
@@ -690,7 +741,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 or f"{algorithm}:{dataset_name}:{file_id}" in failures
                             ):
                                 point_cloud = read(preprocessed_file_path)
-                                point_cloud["instance_id_predicted"] = 0
+                                point_cloud["instance_id_prediction"] = 0
                             else:
                                 raise ValueError(f"File {file_path} does not exist.")
                         else:
@@ -1018,7 +1069,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     """Exports metrics for boxplot visualization."""
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets, subset=subset)
-    dataset_names = [dataset.__class__.name for dataset in dataset_objects]
+    dataset_names = [dataset.__class__.name for dataset in dataset_objects.values()]
 
     partition_str = ""
     if partition != "full":
@@ -1052,49 +1103,24 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     metrics = metrics[metrics["Dataset"].isin(dataset_names)]
 
     if exclude_duplicate_files:
-        if group_by != "Dataset" and "ForInstanceV1" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
-            # drop duplicate files that are included both in ForInstanceV1 and ForInstanceV2
-            duplicate_subsets = ["CULS", "NIBIO", "RMIT", "SCION", "TUWIEN"]
-            duplicate_files = []
-            for _, file_info in metrics.iterrows():
-                if file_info["Dataset"] == "ForInstanceV2":
-                    file_subset = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                    if file_subset in duplicate_subsets:
-                        duplicate_files.append(file_info["File"])
-            print(
-                f"Drop {len(duplicate_files)} duplicate files from FOR-instance V1 dataset before computing the total "
-                "metrics"
-            )
-            metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
-
-        if "NIBIO_MLS" in metrics["Dataset"] and "ForInstanceV2" in metrics["Dataset"]:
-            # drop duplicate files that are included both in NIBIO_MLS and ForInstanceV2
-            duplicate_plots = ["burum2", "plot56", "plot57", "plot82", "plot107"]
-            duplicate_files = []
-            for _, file_info in metrics.iterrows():
-                if file_info["Dataset"] == "NIBIO_MLS":
-                    file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
-                    if file_plot in duplicate_plots:
-                        duplicate_files.append(file_info["File"])
-            print(
-                f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset before computing the total metrics"
-            )
-            metrics.drop(index=metrics[~metrics["File"].isin(duplicate_files)].index, inplace=True)
+        metrics = drop_duplicate_files(metrics)
 
     metric_columns = ["DetectionF1Score", "SegmentationMeanIoU"]
 
     grouped_metrics = (
-        metrics.groupby(["Algorithm", "Dataset", "File"])[metric_columns]
-        .agg(RepetitionCount=("Repetition", "count"))
-        .reset_index()
+        metrics.groupby(["Algorithm", "Dataset", "File"]).agg(RepetitionCount=("Repetition", "count")).reset_index()
     )
-    if grouped_metrics["RepetitionCount"] != num_repetitions:
+
+    if (grouped_metrics["RepetitionCount"] != num_repetitions).any():
         raise ValueError("Number of repetitions is inconsistent.")
 
     for group in metrics[group_by].unique():
         metrics_per_group = metrics[metrics[group_by] == group]
 
-        boxplot_metrics = pd.DataFrame(np.arange(len(metrics_per_group["File"].unique())), columns=["Repetition"])
+        rows = np.unique(metrics_per_group[["Dataset", "File", "Repetition"]].to_numpy().astype(str), axis=0)
+
+        boxplot_metrics = pd.DataFrame(np.arange(len(rows)), columns=["ID"])
+        boxplot_metrics[["Dataset", "File", "Repetition"]] = rows
 
         for algorithm in algorithms:
             algorithm_name = algorithm_names.get(algorithm, algorithm)
@@ -1111,7 +1137,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
                 boxplot_metrics[f"{algorithm_column_name}{metric_column}"] = algorithm_metrics[metric_column]
 
         output_file_path = Path(output_folder) / (
-            f"boxplot_{group_by}/{group}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
+            f"boxplot_{group_by}/{group.replace(' ', '_')}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
             + f"{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
