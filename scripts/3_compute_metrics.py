@@ -506,7 +506,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         for file_id, _ in dataset.files():
                             file_metadata = dataset.metadata(file_id)[file_id]
 
-                            if str(file_metadata[group_by]) not in groups:
+                            if group_by != "Dataset" and str(file_metadata[group_by]) not in groups:
                                 raise ValueError(f"Found invalid group: {file_metadata[group_by]}.")
 
                             if group_by != "Dataset" and file_metadata[group_by] != group:
@@ -792,11 +792,11 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                         }
 
                         for matching_method in detection_metrics_matching_methods:
-                            matched_target_ids, matched_predicted_ids = match_instances(
+                            matched_target_ids, matched_predicted_ids, _ = match_instances(
                                 point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
-                                method=matching_method,  # type: ignore[arg-type]
+                                method=matching_method,
                                 invalid_instance_id=invalid_instance_id,
                                 uncertain_instance_id=uncertain_instance_id,
                                 min_tree_height_fp=min_tree_height_fp,
@@ -842,11 +842,11 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             )
 
                         for matching_method in segmentation_metrics_matching_methods:
-                            matched_target_ids, matched_predicted_ids = match_instances(
+                            matched_target_ids, matched_predicted_ids, _ = match_instances(
                                 point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
-                                method=matching_method,  # type: ignore[arg-type]
+                                method=matching_method,
                                 invalid_instance_id=invalid_instance_id,
                             )
 
@@ -1137,8 +1137,8 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
                 boxplot_metrics[f"{algorithm_column_name}{metric_column}"] = algorithm_metrics[metric_column]
 
         output_file_path = Path(output_folder) / (
-            f"boxplot_{group_by}/{group.replace(' ', '_')}_{detection_metrics_matching_method}_{segmentation_metrics_matching_method}"
-            + f"{resolution_str}.csv"
+            f"boxplot_{group_by}/{group.replace(' ', '_')}_{detection_metrics_matching_method}"
+            + f"_{segmentation_metrics_matching_method}_{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
         boxplot_metrics.to_csv(output_file_path, sep=";", index=False)
