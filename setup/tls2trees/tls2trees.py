@@ -259,7 +259,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
         else:
             instance_ids = np.zeros(len(input_point_cloud), dtype=np.int32)
 
-        input_point_cloud["instance_id_predicted"] = instance_ids
+        input_point_cloud["instance_id_prediction"] = instance_ids
         input_point_cloud.to(output_dir_path / file_name)
 
     finally:
