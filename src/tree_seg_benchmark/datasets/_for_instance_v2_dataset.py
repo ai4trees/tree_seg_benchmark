@@ -468,7 +468,7 @@ class ForInstanceV2Dataset(Dataset):
             "AcquisitionDate": "September 2020",
             "ForestType": "mixed",
             "StandDevelopmentStage": "timber stand",
-            "Stratification": "multi-layered",
+            "Stratification": "selection-forest-like",
             "Canopy": "dense with openings",
             "Understorey": "absent",
         },
