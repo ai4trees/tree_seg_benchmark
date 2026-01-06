@@ -793,10 +793,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                         for matching_method in detection_metrics_matching_methods:
                             matched_target_ids, matched_predicted_ids, _ = match_instances(
-                                point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
-                                method=matching_method,
+                                xyz=point_cloud.xyz(),
+                                method=matching_method,  # type: ignore[arg-type]
                                 invalid_instance_id=invalid_instance_id,
                                 uncertain_instance_id=uncertain_instance_id,
                                 min_tree_height_fp=min_tree_height_fp,
@@ -843,10 +843,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                         for matching_method in segmentation_metrics_matching_methods:
                             matched_target_ids, matched_predicted_ids, _ = match_instances(
-                                point_cloud.xyz(),
                                 target_instance_ids,
                                 predicted_instance_ids,
-                                method=matching_method,
+                                xyz=point_cloud.xyz(),
+                                method=matching_method,  # type: ignore[arg-type]
                                 invalid_instance_id=invalid_instance_id,
                             )
 
