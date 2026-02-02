@@ -6,18 +6,19 @@ on:
 jobs:
   black:
     runs-on: self-hosted
+    container:
+      image: josafatburmeister/pointtorch:latest
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
     steps:
       - name: Clean up potential remnants of past jobs
         uses: AutoModality/action-clean@v1.1.0
       - name: Checkout out repository
         uses: actions/checkout@v4
-      - name: Setup up Python
-        uses: actions/setup-python@v3
-        with:
-          python-version: '3.14.2'
       - name: Analysing the code with black
         shell: bash
         run: |
+          cd /github/workspace/
           python -m pip install black
           black src --check --verbose --diff --color --line-length 120
           black scripts --check --verbose --diff --color --line-length 120
