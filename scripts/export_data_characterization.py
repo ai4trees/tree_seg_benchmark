@@ -9,7 +9,9 @@ import pandas as pd
 from scipy.stats import gaussian_kde
 
 
-def export_stand_description(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals, too-many-statements
+def export_stand_description(
+    stand_description_file: str, output_folder: str
+):  # pylint: disable=too-many-locals, too-many-statements
     """
     Exports formatted stand description table.
 
@@ -276,7 +278,9 @@ def export_stand_description(stand_description_file: str, output_folder: str):  
     stand_description_export.to_csv(output_folder_path / "stand_description.csv", sep=";", index=False)
 
 
-def export_geographical_data_distribution(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals
+def export_geographical_data_distribution(
+    stand_description_file: str, output_folder: str
+):  # pylint: disable=too-many-locals
     """
     Exports geographical data distribution.
 
@@ -445,7 +449,7 @@ def export_data_distribution(stand_description_file: str, output_folder: str):  
         values = stand_description[[variable]].to_numpy().flatten()
 
         if variable == "PlotArea":
-            values = values / 10000
+            values = values / 10000  # type: ignore[assignment]
 
         kernel = gaussian_kde(values)
 
@@ -480,7 +484,9 @@ def export_data_distribution(stand_description_file: str, output_folder: str):  
         df.to_csv(file_output_folder / f"distribution_{inflection.underscore(variable)}.csv", sep=";", index=False)
 
 
-def export_pairwise_data_distribution(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals
+def export_pairwise_data_distribution(
+    stand_description_file: str, output_folder: str
+):  # pylint: disable=too-many-locals
     """
     Exports data to plot the pairwise correlations between data characteristics.
 
