@@ -1502,6 +1502,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     difference_to: Optional[str] = None,
     num_repetitions: int = 1,
     example_files: Optional[List[Tuple[str, str]]] = None,
+    time_unit: Literal["s", "min", "h"] = "s",
 ) -> None:
     """
     Export metrics regarding the computational efficiency of the algorithms as a CSV file.
@@ -1544,6 +1545,12 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             example_files.append(("Wytham Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
+
+    time_factor = 1
+    if time_unit == "min":
+        time_factor = 60
+    if time_unit == "h":
+        time_factor = 60 ** 2
 
     print("Export computational metrics for example files...")
     for algorithm in algorithms:
@@ -1599,8 +1606,8 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
 
             best_metrics["Algorithm"] = algorithm_name
             best_metrics["File"] = file_name
-            best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / 60
-            best_metrics["CPUTime"] = best_metrics["CPUTime"] / 60
+            best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / time_factor
+            best_metrics["CPUTime"] = best_metrics["CPUTime"] / time_factor
             best_metrics["MaxResidentSetSize"] = best_metrics["MaxResidentSetSize"] / 1000
             for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
                 best_metrics[column] = np.round(best_metrics[column], 2)
@@ -1678,8 +1685,8 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
 
                 best_metrics["Algorithm"] = algorithm_name
                 best_metrics["File"] = file_id
-                best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / 60
-                best_metrics["CPUTime"] = best_metrics["CPUTime"] / 60
+                best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / time_factor
+                best_metrics["CPUTime"] = best_metrics["CPUTime"] / time_factor
                 best_metrics["MaxResidentSetSize"] = best_metrics["MaxResidentSetSize"] / 1000
                 for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
                     best_metrics[column] = np.round(best_metrics[column], 2)
