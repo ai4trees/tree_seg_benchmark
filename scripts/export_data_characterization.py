@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.stats import gaussian_kde
 
 
-def export_stand_description(stand_description_file: str, output_folder: str):
+def export_stand_description(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals, too-many-statements
     """
     Exports formatted stand description table.
 
@@ -111,7 +111,7 @@ def export_stand_description(stand_description_file: str, output_folder: str):
     )
     stand_description_export.loc[benchmarking_mask, "File"] = "test"
 
-    stand_description_export["File"] = stand_description_export["File"].str.replace("_", "\_")
+    stand_description_export["File"] = stand_description_export["File"].str.replace("_", r"\_")
 
     # replace categories by Latex commands to create icons
     stand_description_export["Season"] = stand_description_export["Season"].str.replace(
@@ -219,17 +219,35 @@ def export_stand_description(stand_description_file: str, output_folder: str):
         if "plot" in file_name:
             if file_name.endswith(", test"):
                 plot_number = int(file_name.removesuffix(", test").split(" ")[-1])
-                file_name = " ".join(file_name.removesuffix(", test").split(" ")[:-1]) + "{:03d}".format(plot_number)
+                file_name = " ".join(file_name.removesuffix(", test").split(" ")[:-1]) + f"{plot_number:03d}"
             else:
                 plot_number = int(file_name.split(" ")[-1])
-                file_name = " ".join(file_name.split(" ")[:-1]) + "{:03d}".format(plot_number)
+                file_name = " ".join(file_name.split(" ")[:-1]) + f"{plot_number:03d}"
         file_sorting_names.append(file_name)
 
     stand_description_export["FileSortingName"] = file_sorting_names
     stand_description_export = stand_description_export.sort_values(
         by=["Dataset", "FileSortingName"], ascending=[True, True]
     )
-    stand_description_export.drop(["FileSortingName"], axis=1)
+    stand_description_export.drop(
+        [
+            "FileSortingName",
+            "MainCanopyCrownCover",
+            "TSDI",
+            "z_p05_m",
+            "z_p25_m",
+            "z_p50_m",
+            "z_p75_m",
+            "z_p95_m",
+            "h_p05_m",
+            "h_p25_m",
+            "h_p50_m",
+            "h_p75_m",
+            "h_p95_m",
+        ],
+        axis=1,
+        inplace=True,
+    )
 
     stand_description_export["PlotArea"] = np.round(stand_description_export["PlotArea"], 0).astype(np.int32)
     stand_description_export["PointDensity"] = np.round(stand_description_export["PointDensity"], 1)
@@ -240,7 +258,6 @@ def export_stand_description(stand_description_file: str, output_folder: str):
     )
     stand_description_export["ShannonH"] = np.round(stand_description_export["ShannonH"], 2)
     stand_description_export["PielouJ"] = np.round(stand_description_export["PielouJ"], 2)
-    stand_description_export["TSDI"] = np.round(stand_description_export["TSDI"], 2)
 
     column_renaming = {
         "Season": "Phenology",
@@ -259,7 +276,7 @@ def export_stand_description(stand_description_file: str, output_folder: str):
     stand_description_export.to_csv(output_folder_path / "stand_description.csv", sep=";", index=False)
 
 
-def export_geographical_data_distribution(stand_description_file: str, output_folder: str):
+def export_geographical_data_distribution(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals
     """
     Exports geographical data distribution.
 
@@ -336,7 +353,7 @@ def export_geographical_data_distribution(stand_description_file: str, output_fo
     geographical_distribution_df.to_csv(Path(output_folder) / "geographical_distribution.csv", index=False, sep=";")
 
 
-def export_data_distribution(stand_description_file: str, output_folder: str):
+def export_data_distribution(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals
     """
     Exports data to plot the data distribution with respect to the data characteristics.
 
@@ -463,7 +480,7 @@ def export_data_distribution(stand_description_file: str, output_folder: str):
         df.to_csv(file_output_folder / f"distribution_{inflection.underscore(variable)}.csv", sep=";", index=False)
 
 
-def export_pairwise_data_distribution(stand_description_file: str, output_folder: str):
+def export_pairwise_data_distribution(stand_description_file: str, output_folder: str):  # pylint: disable=too-many-locals
     """
     Exports data to plot the pairwise correlations between data characteristics.
 
