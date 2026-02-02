@@ -530,9 +530,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             continue
 
                         for file_id, _ in dataset.files():
-                            file_metadata: Dict[str, Any] = (  # type: ignore[assignment]
-                                dataset.metadata(file_id)[file_id]
-                            )
+                            file_metadata: Dict[str, Any]
+                            file_metadata = dataset.metadata(file_id)[file_id]  # type: ignore[assignment]
 
                             if (
                                 group_by not in ["Dataset", "TrainingData"]
