@@ -530,7 +530,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             continue
 
                         for file_id, _ in dataset.files():
-                            file_metadata = dataset.metadata(file_id)[file_id]
+                            file_metadata: Dict[str, Any] = dataset.metadata(file_id)[file_id]
 
                             if (
                                 group_by not in ["Dataset", "TrainingData"]
@@ -1307,7 +1307,7 @@ def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too
     algorithm_metrics_list = []
     algorithm_metrics_per_instance_list = []
 
-    for algorithm in algorithms:
+    for algorithm in algorithms:  # pylint: disable=too-many-nested-blocks
         print("Export", algorithm)
         metrics_list = []
         metrics_per_instance_list = []
@@ -1316,7 +1316,7 @@ def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too
         for repetition in range(num_repetitions):
             for dataset_name, dataset in dataset_objects.items():
                 for file_id, _ in dataset.files():
-                    file_info = dataset.metadata(file_id)[file_id]
+                    file_info: Dict[str, Any] = dataset.metadata(file_id)[file_id]
 
                     file_id_sanitized = file_id.replace("/", "_")
 
@@ -1417,9 +1417,7 @@ def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too
         aggregated_algorithm_metrics_list.append(agg_algorithm_metrics)
 
         agg_algorithm_metrics = agg_algorithm_metrics[["Dataset", "File", predictor_variable, *agg_dict.keys()]].copy()
-        agg_algorithm_metrics.rename(
-            {column: f"{algorithm_name}{column}" for column in agg_dict.keys()}, axis=1, inplace=True
-        )
+        agg_algorithm_metrics.rename({column: f"{algorithm_name}{column}" for column in agg_dict}, axis=1, inplace=True)
         algorithm_metrics_list.append(algorithm_metrics)
 
         algorithm_metrics_per_instance = algorithm_metrics_per_instance[
@@ -1564,12 +1562,12 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
         algorithm_name = algorithm_names.get(algorithm, algorithm)
         example_computational_metrics = []
         for file_name, file_path in example_files:
-            best_metrics = {
+            best_metrics: Dict[str, Any] = {
                 "WallClockTime": np.inf,
                 "CPUTime": np.inf,
                 "MaxResidentSetSize": np.inf,
             }
-            best_baseline_metrics = {
+            best_baseline_metrics: Dict[str, Any] = {
                 "WallClockTime": np.inf,
                 "CPUTime": np.inf,
                 "MaxResidentSetSize": np.inf,
@@ -1631,7 +1629,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
     print("Export computational metrics for entire datasets...")
-    for algorithm in algorithms:
+    for algorithm in algorithms:  # pylint: disable=too-many-nested-blocks
         print(f"Evaluate {algorithm}...")
         algorithm_name = algorithm_names.get(algorithm, algorithm)
         computational_metrics = []
@@ -1640,12 +1638,12 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             dataset_name = dataset.__class__.name
             metrics_per_dataset = []
             for file_id, _ in dataset.files():
-                best_metrics = {
+                best_metrics: Dict[str, Any] = {
                     "WallClockTime": np.inf,
                     "CPUTime": np.inf,
                     "MaxResidentSetSize": np.inf,
                 }
-                best_baseline_metrics = {
+                best_baseline_metrics: Dict[str, Any] = {
                     "WallClockTime": np.inf,
                     "CPUTime": np.inf,
                     "MaxResidentSetSize": np.inf,
