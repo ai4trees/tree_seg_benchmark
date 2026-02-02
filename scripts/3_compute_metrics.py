@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union, cast
 
 import fire
+import inflection
 import numpy as np
 import pandas as pd
 from pointtorch import read
@@ -70,7 +71,7 @@ def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> Tuple
         "tls2trees": "TLS2trees",
         "treeiso": "treeiso",
         "treeiso_net_tls": "TreeisoNet (TLS)",
-        "treeiso_net_uls": "TreeisoNet (ULS)",
+        "treeiso_net_uav": "TreeisoNet (ULS)",
         "tree_learn": "TreeLearn",
         "treeseg": "treeseg",
         "tree_x_pointtree": "treeX v2",
@@ -381,6 +382,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         "Stratification",
         "Canopy",
         "Understorey",
+        "TrainingData",
     ] = "Dataset",
     algorithms: Optional[Union[str, List[str]]] = None,
     datasets: Optional[Union[str, List[str]]] = None,
@@ -421,6 +423,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Stratification",
             "Canopy",
             "Understorey",
+            "TrainingData",
         ]
     ]
     if group_by == "All":
@@ -433,6 +436,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             "Stratification",
             "Canopy",
             "Understorey",
+            "TrainingData",
         ]
     else:
         groupings = [group_by]
@@ -469,8 +473,27 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             groups = ["open", "light", "light with gaps", "dense", "dense with openings", "dense with gaps"]
         elif group_by == "Understorey":
             groups = ["absent", "sparse", "moderate", "dense"]
+        elif group_by == "TrainingData":
+            groups = ["training", "non-training"]
         else:
             raise ValueError(f"Invalid grouping: {group_by}.")
+
+        training_data = {
+            "csp": [],
+            "for_ai_net": ["ForInstanceV1"],
+            "forest_former_3d": ["ForInstanceV2"],
+            "point2tree": ["NIBIO_MLS"],
+            "raycloudtools": [],
+            "segment_any_tree": ["ForInstanceV1", "NIBIO_MLS"],
+            "tls2trees": ["WythamWoodsTreeLearn", "WythamWoodsBenchmarking"],
+            "tree_learn": ["ForInstanceV1"],
+            "treeiso": ["ForestSemantic"],
+            "treeiso_net_tls": ["ForestSemantic"],
+            "treeiso_net_uav": ["ForInstanceV1"],
+            "tree_x_r": ["LAUTx"],
+            "tree_x_pointtree_tls": ["LAUTx"],
+            "tree_x_pointtree_uls": ["ForInstanceV1"],
+        }
 
         for voxel_size in evaluation_voxel_sizes:
             print(
@@ -479,6 +502,9 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             )
             detection_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in detection_metrics_matching_methods}
             seg_metrics: Dict[str, List[pd.DataFrame]] = {m: [] for m in segmentation_metrics_matching_methods}
+            seg_metrics_per_instance: Dict[str, List[pd.DataFrame]] = {
+                m: [] for m in segmentation_metrics_matching_methods
+            }
             seg_metrics_per_xy_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             seg_metrics_per_z_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             for algorithm in algorithms:
@@ -506,11 +532,29 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         for file_id, _ in dataset.files():
                             file_metadata = dataset.metadata(file_id)[file_id]
 
-                            if group_by != "Dataset" and str(file_metadata[group_by]) not in groups:
+                            if (
+                                group_by not in ["Dataset", "TrainingData"]
+                                and str(file_metadata[group_by]) not in groups
+                            ):
                                 raise ValueError(f"Found invalid group: {file_metadata[group_by]}.")
 
-                            if group_by != "Dataset" and file_metadata[group_by] != group:
+                            if group_by not in ["Dataset", "TrainingData"] and file_metadata[group_by] != group:
                                 continue
+
+                            if group_by == "TrainingData":
+                                is_training_file = dataset_id in training_data[algorithm]
+
+                                if dataset_id == "ForInstanceV1" and "ForInstanceV2" in training_data[algorithm]:
+                                    is_training_file = True
+                                if dataset_id == "NIBIO_MLS" and "ForInstanceV2" in training_data[algorithm]:
+                                    file_plot = file_id.split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
+                                    if file_plot in ["burum2", "plot56", "plot57", "plot82", "plot107"]:
+                                        is_training_file = True
+
+                                if group == "training" and not is_training_file:
+                                    continue
+                                if group == "non-training" and is_training_file:
+                                    continue
 
                             if is_first_in_group:
                                 print(f"    {group}")
@@ -534,7 +578,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                         metrics_file_path = _get_metrics_file_path(**path_args)
                                     current_metrics = pd.read_csv(metrics_file_path)
                                     if group_by != "Dataset":
-                                        current_metrics[group_by] = file_metadata[group_by]
+                                        current_metrics[group_by] = group
                                     if "Repetition" not in current_metrics:
                                         current_metrics["Repetition"] = 0
                                     detection_metrics[matching_method].append(current_metrics)
@@ -544,6 +588,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                     for description, metrics_dict in [
                                         ("", seg_metrics),
                                         ("", seg_metrics_per_file),
+                                        ("per_instance", seg_metrics_per_instance),
                                         ("per_instance", seg_metrics_per_file_per_instance),
                                         ("xy_partition", seg_metrics_per_xy_partition),
                                         (
@@ -579,7 +624,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
 
                                         current_metrics = pd.read_csv(metrics_file_path)
                                         if group_by != "Dataset":
-                                            current_metrics[group_by] = file_metadata[group_by]
+                                            current_metrics[group_by] = group
                                         if "Repetition" not in current_metrics:
                                             current_metrics["Repetition"] = 0
                                         metrics_dict[matching_method].append(current_metrics)
@@ -647,6 +692,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                 ("instance_segmentation", "", seg_metrics),
                 ("instance_segmentation", "xy_partition", seg_metrics_per_xy_partition),
                 ("instance_segmentation", "z_partition", seg_metrics_per_z_partition),
+                ("instance_segmentation", "per_instance", seg_metrics_per_instance),
             ]:
                 for matching_method in metrics_j.keys():
                     if len(metrics_j[matching_method]) > 0:
@@ -1069,7 +1115,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     """Exports metrics for boxplot visualization."""
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets, subset=subset)
-    dataset_names = [dataset.__class__.name for dataset in dataset_objects.values()]
+    dataset_names = list(dataset_objects.keys())
 
     partition_str = ""
     if partition != "full":
@@ -1095,6 +1141,14 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     )
     seg_metrics = pd.read_csv(seg_metrics_file_path)
 
+    seg_metrics_per_instance_file_path = (
+        Path(grouped_metrics_folder)
+        / "instance_segmentation"
+        / segmentation_metrics_matching_method
+        / f"metrics_{group_by}{partition_str}_per_instance{resolution_str}.csv"
+    )
+    seg_metrics_per_instance = pd.read_csv(seg_metrics_per_instance_file_path)
+
     join_columns = ["Algorithm", group_by, "File", "Repetition"]
     if group_by != "Dataset":
         join_columns.append("Dataset")
@@ -1102,10 +1156,14 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     metrics = metrics[metrics["File"] != "Total"]
     metrics = metrics[metrics["Dataset"].isin(dataset_names)]
 
+    seg_metrics_per_instance = seg_metrics_per_instance[seg_metrics_per_instance["Dataset"].isin(dataset_names)]
+
     if exclude_duplicate_files:
         metrics = drop_duplicate_files(metrics)
+        seg_metrics_per_instance = drop_duplicate_files(seg_metrics_per_instance)
 
     metric_columns = ["DetectionF1Score", "SegmentationMeanIoU"]
+    per_instance_metric_columns = ["SegmentationIoU"]
 
     grouped_metrics = (
         metrics.groupby(["Algorithm", "Dataset", "File"]).agg(RepetitionCount=("Repetition", "count")).reset_index()
@@ -1114,34 +1172,323 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
     if (grouped_metrics["RepetitionCount"] != num_repetitions).any():
         raise ValueError("Number of repetitions is inconsistent.")
 
+    if group_by == "TrainingData":
+        for group in metrics[group_by].unique():
+            for algorithm in algorithms:
+                algorithm_name = algorithm_names.get(algorithm, algorithm)
+                algorithm_column_name = algorithm.title().replace("_", "")
+
+                algorithm_metrics = metrics[
+                    np.logical_and((metrics["Algorithm"] == algorithm_name), (metrics[group_by] == group))
+                ].copy()
+                algorithm_metrics_per_instance = seg_metrics_per_instance[
+                    np.logical_and(
+                        (seg_metrics_per_instance["Algorithm"] == algorithm_name),
+                        (seg_metrics_per_instance[group_by] == group),
+                    )
+                ].copy()
+
+                if len(algorithm_metrics) == 0:
+                    continue
+
+                output_file_path = Path(output_folder) / (
+                    f"boxplot_{inflection.underscore(group_by)}/{algorithm}_{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+                    + f"_{segmentation_metrics_matching_method}{resolution_str}.csv"
+                )
+                output_file_path.parent.mkdir(exist_ok=True, parents=True)
+                algorithm_metrics.to_csv(output_file_path, index=False, sep=";")
+
+                output_file_path = Path(output_folder) / (
+                    f"boxplot_{inflection.underscore(group_by)}/{algorithm}_{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+                    + f"_{segmentation_metrics_matching_method}_per_instance{resolution_str}.csv"
+                )
+                algorithm_metrics_per_instance.to_csv(output_file_path, index=False, sep=";")
+
     for group in metrics[group_by].unique():
         metrics_per_group = metrics[metrics[group_by] == group]
+        seg_metrics_per_instance_per_group = seg_metrics_per_instance[seg_metrics_per_instance[group_by] == group]
 
         rows = np.unique(metrics_per_group[["Dataset", "File", "Repetition"]].to_numpy().astype(str), axis=0)
 
         boxplot_metrics = pd.DataFrame(np.arange(len(rows)), columns=["ID"])
         boxplot_metrics[["Dataset", "File", "Repetition"]] = rows
 
+        rows = np.unique(
+            seg_metrics_per_instance_per_group[["Dataset", "File", "Repetition", "SegmentationTargetID"]]
+            .to_numpy()
+            .astype(str),
+            axis=0,
+        )
+
+        boxplot_metrics_per_instance = pd.DataFrame(np.arange(len(rows)), columns=["ID"])
+        boxplot_metrics_per_instance[["Dataset", "File", "Repetition", "SegmentationTargetID"]] = rows
+
         for algorithm in algorithms:
             algorithm_name = algorithm_names.get(algorithm, algorithm)
             algorithm_column_name = algorithm.title().replace("_", "")
 
             algorithm_metrics = metrics_per_group[metrics_per_group["Algorithm"] == algorithm_name].copy().reset_index()
+            algorithm_metrics_per_instance = (
+                seg_metrics_per_instance_per_group[seg_metrics_per_instance_per_group["Algorithm"] == algorithm_name]
+                .copy()
+                .reset_index()
+            )
 
             if len(algorithm_metrics) == 0:
                 continue
 
             assert len(boxplot_metrics) == len(algorithm_metrics)
+            assert len(boxplot_metrics_per_instance) == len(algorithm_metrics_per_instance)
 
             for metric_column in metric_columns:
                 boxplot_metrics[f"{algorithm_column_name}{metric_column}"] = algorithm_metrics[metric_column]
+            for metric_column in per_instance_metric_columns:
+                boxplot_metrics_per_instance[f"{algorithm_column_name}{metric_column}"] = (
+                    algorithm_metrics_per_instance[metric_column]
+                )
 
         output_file_path = Path(output_folder) / (
-            f"boxplot_{group_by}/{group.replace(' ', '_')}_{detection_metrics_matching_method}"
-            + f"_{segmentation_metrics_matching_method}_{resolution_str}.csv"
+            f"boxplot_{inflection.underscore(group_by)}/{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+            + f"_{segmentation_metrics_matching_method}{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
         boxplot_metrics.to_csv(output_file_path, sep=";", index=False)
+
+        output_file_path = Path(output_folder) / (
+            f"boxplot_{inflection.underscore(group_by)}/{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+            + f"_{segmentation_metrics_matching_method}_per_instance{resolution_str}.csv"
+        )
+        boxplot_metrics_per_instance.to_csv(output_file_path, sep=";", index=False)
+
+
+def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
+    dataset_folder: str,
+    metrics_per_file_folder: str,
+    output_folder: str,
+    predictor_variable: str,
+    partition: str,
+    detection_metrics_matching_method: str,
+    segmentation_metrics_matching_method: str,
+    *,
+    algorithms: Optional[Union[str, List[str]]] = None,
+    datasets: Optional[Union[str, List[str]]] = None,
+    subset: Literal["train", "val", "dev", "test"] = "test",
+    voxel_size: float = -1.0,
+    num_repetitions: int = 1,
+    exclude_duplicate_files: bool = True,
+    stand_description_file: Optional[str] = None,
+    num_groups: int = 3,
+):
+    """Export metrics fors plotting them against numerical predictor variables."""
+    algorithms, _ = _get_algorithms(algorithms=algorithms)
+
+    dataset_objects = _get_datasets(dataset_folder, datasets, subset=subset)
+
+    partition_str = ""
+    if partition != "full":
+        partition_str = f"_{partition}_partition"
+
+    resolution_str = ""
+    if voxel_size > 0:
+        resolution_str = f"_{int(voxel_size * 100)}_cm"
+
+    stand_description = None
+    if stand_description_file is not None:
+        stand_description = pd.read_csv(stand_description_file)
+
+    metric_columns = ["DetectionF1Score", "SegmentationMeanIoU"]
+    per_instance_metric_columns = ["SegmentationIoU"]
+
+    aggregated_algorithm_metrics_list = []
+    algorithm_metrics_list = []
+    algorithm_metrics_per_instance_list = []
+
+    for algorithm in algorithms:
+        print("Export", algorithm)
+        metrics_list = []
+        metrics_per_instance_list = []
+        algorithm_name = algorithm.title().replace("_", "")
+
+        for repetition in range(num_repetitions):
+            for dataset_name, dataset in dataset_objects.items():
+                for file_id, _ in dataset.files():
+                    file_info = dataset.metadata(file_id)[file_id]
+
+                    file_id_sanitized = file_id.replace("/", "_")
+
+                    detection_metrics_file_path = (
+                        Path(metrics_per_file_folder)
+                        / "instance_detection"
+                        / detection_metrics_matching_method
+                        / f"{algorithm}-{repetition}"
+                        / f"metrics_{dataset_name}_{file_id_sanitized}{partition_str}{resolution_str}.csv"
+                    )
+                    detection_metrics = pd.read_csv(detection_metrics_file_path)
+
+                    seg_metrics_file_path = (
+                        Path(metrics_per_file_folder)
+                        / "instance_segmentation"
+                        / segmentation_metrics_matching_method
+                        / f"{algorithm}-{repetition}"
+                        / f"metrics_{dataset_name}_{file_id_sanitized}{partition_str}{resolution_str}.csv"
+                    )
+                    seg_metrics = pd.read_csv(seg_metrics_file_path)
+
+                    seg_metrics_per_instance_file_path = (
+                        Path(metrics_per_file_folder)
+                        / "instance_segmentation"
+                        / segmentation_metrics_matching_method
+                        / f"{algorithm}-{repetition}"
+                        / f"metrics_{dataset_name}_{file_id_sanitized}{partition_str}_per_instance{resolution_str}.csv"
+                    )
+                    seg_metrics_per_instance = pd.read_csv(seg_metrics_per_instance_file_path)
+
+                    join_columns = ["Algorithm", "Dataset", "File", "Repetition"]
+                    file_metrics = pd.merge(detection_metrics, seg_metrics, on=join_columns, how="inner")
+
+                    if stand_description is not None:
+                        file_info = stand_description[
+                            np.logical_and(
+                                (stand_description["Dataset"] == dataset_name), (stand_description["File"] == file_id)
+                            )
+                        ]
+                        # files included in both FOR-instance V1 and FOR-instance V2 only appear once in the stand
+                        # description
+                        if len(file_info) == 0 and dataset_name == "ForInstanceV2":
+                            v1_file_id = file_id.split("/", maxsplit=1)[1].split("_", maxsplit=1)[1]
+                            v1_file_id = "/".join(v1_file_id.split("_", maxsplit=1)).removesuffix("_test")
+                            file_info = stand_description[
+                                np.logical_and(
+                                    (stand_description["Dataset"] == "ForInstanceV1"),
+                                    (stand_description["File"] == v1_file_id),
+                                )
+                            ]
+                        if len(file_info) == 0 and dataset_name == "NIBIO_MLS" and ("burum" in file_id):
+                            file_info = stand_description[
+                                np.logical_and(
+                                    (stand_description["Dataset"] == "ForInstanceV2"),
+                                    (stand_description["File"] == "test_data/NIBIO_MLS_MLS_burumPlot_2_panoptic_test"),
+                                )
+                            ]
+
+                        assert len(file_info) == 1, len(file_info)
+                        variable_value = file_info.iloc[0][predictor_variable]
+                    else:
+                        variable_value = file_info[predictor_variable]
+
+                    file_metrics[predictor_variable] = variable_value
+                    seg_metrics_per_instance[predictor_variable] = variable_value
+
+                    metrics_list.append(file_metrics)
+                    metrics_per_instance_list.append(seg_metrics_per_instance)
+
+        algorithm_metrics = pd.concat(metrics_list)
+        algorithm_metrics_per_instance = pd.concat(metrics_per_instance_list)
+
+        agg_dict = {}
+        for column in metric_columns:
+            agg_dict[f"{column}Mean"] = (column, "mean")
+            agg_dict[f"{column}Std"] = (column, "std")
+        agg_dict["RepetitionCount"] = ("Repetition", "count")
+
+        agg_algorithm_metrics = (
+            algorithm_metrics.groupby(["Algorithm", "Dataset", "File", predictor_variable])
+            .agg(**agg_dict)
+            .reset_index()
+        )
+
+        if (agg_algorithm_metrics["RepetitionCount"] != num_repetitions).any():
+            raise ValueError("Number of repetitions is inconsistent.")
+
+        agg_dict.pop("RepetitionCount")
+
+        algorithm_metrics = algorithm_metrics[
+            ["Dataset", "File", "Repetition", predictor_variable, *metric_columns]
+        ].copy()
+        algorithm_metrics.rename(
+            {column: f"{algorithm_name}{column}" for column in metric_columns}, axis=1, inplace=True
+        )
+        aggregated_algorithm_metrics_list.append(agg_algorithm_metrics)
+
+        agg_algorithm_metrics = agg_algorithm_metrics[["Dataset", "File", predictor_variable, *agg_dict.keys()]].copy()
+        agg_algorithm_metrics.rename(
+            {column: f"{algorithm_name}{column}" for column in agg_dict.keys()}, axis=1, inplace=True
+        )
+        algorithm_metrics_list.append(algorithm_metrics)
+
+        algorithm_metrics_per_instance = algorithm_metrics_per_instance[
+            ["Dataset", "File", "Repetition", "SegmentationTargetID", predictor_variable, *per_instance_metric_columns]
+        ].copy()
+        algorithm_metrics_per_instance.rename(
+            {column: f"{algorithm_name}{column}" for column in per_instance_metric_columns}, axis=1, inplace=True
+        )
+        algorithm_metrics_per_instance_list.append(algorithm_metrics_per_instance)
+
+    filtered_metrics = [algorithm_metrics_list[0]]
+    for metric in algorithm_metrics_list[1:]:
+        metric.drop(["Dataset", "File", "Repetition", predictor_variable], axis=1, inplace=True)
+        filtered_metrics.append(metric)
+    metrics = pd.concat(filtered_metrics, axis=1)
+
+    filtered_metrics = [aggregated_algorithm_metrics_list[0]]
+    for metric in aggregated_algorithm_metrics_list[1:]:
+        metric.drop(["Dataset", "File", predictor_variable], axis=1, inplace=True)
+        filtered_metrics.append(metric)
+    agg_metrics = pd.concat(filtered_metrics, axis=1)
+
+    filtered_metrics = [algorithm_metrics_per_instance_list[0]]
+    for metric in algorithm_metrics_per_instance_list[1:]:
+        metric.drop(["Dataset", "File", "Repetition", "SegmentationTargetID", predictor_variable], axis=1, inplace=True)
+        filtered_metrics.append(metric)
+    metrics_per_instance = pd.concat(filtered_metrics, axis=1)
+
+    if exclude_duplicate_files:
+        metrics = drop_duplicate_files(metrics)
+        agg_metrics = drop_duplicate_files(agg_metrics)
+        metrics_per_instance = drop_duplicate_files(metrics_per_instance)
+
+    metrics.sort_values(by=predictor_variable, inplace=True)
+    agg_metrics.sort_values(by=predictor_variable, inplace=True)
+    metrics_per_instance.sort_values(by=predictor_variable, inplace=True)
+
+    # export aggregated metrics in a single file for line chart visualization
+    output_file_path = (
+        Path(output_folder)
+        / "linecharts_numerical_predictors"
+        / (
+            f"linechart_{inflection.underscore(predictor_variable)}_{detection_metrics_matching_method}"
+            + f"_{segmentation_metrics_matching_method}{resolution_str}.csv"
+        )
+    )
+    output_file_path.parent.mkdir(exist_ok=True, parents=True)
+    agg_metrics.to_csv(output_file_path, sep=";", index=False)
+
+    # group metrics for boxplot visualization
+    predictor = metrics[predictor_variable].to_numpy()
+
+    group_boundaries = np.quantile(predictor, np.linspace(0, 1, num_groups + 1))
+    group_boundaries[-1] = np.inf
+
+    print("Group boundaries:", group_boundaries)
+
+    for description, metrics_df in (("", metrics), ("_per_instance", metrics_per_instance)):
+
+        for group_idx in range(num_groups):
+            group_mask = np.logical_and(
+                metrics_df[predictor_variable] >= group_boundaries[group_idx],
+                metrics_df[predictor_variable] < group_boundaries[group_idx + 1],
+            )
+
+            output_file_path = (
+                Path(output_folder)
+                / f"boxplot_{inflection.underscore(predictor_variable)}"
+                / (
+                    f"group_{group_idx}_{detection_metrics_matching_method}"
+                    + f"_{segmentation_metrics_matching_method}{description}{resolution_str}.csv"
+                )
+            )
+            output_file_path.parent.mkdir(exist_ok=True, parents=True)
+            metrics_df[group_mask].to_csv(output_file_path, sep=";", index=False)
 
 
 def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
@@ -1153,6 +1500,8 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     datasets: Optional[Union[str, List[str]]] = None,
     subset: Literal["train", "val", "dev", "test"] = "test",
     difference_to: Optional[str] = None,
+    num_repetitions: int = 1,
+    example_files: Optional[List[Tuple[str, str]]] = None,
 ) -> None:
     """
     Export metrics regarding the computational efficiency of the algorithms as a CSV file.
@@ -1161,34 +1510,38 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
     algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     dataset_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
 
-    example_files = []
+    if example_files is None:
 
-    if datasets is None or "ForInstanceV1" in datasets:
-        example_files.append((r"FOR-instance V1, RMIT, test", "ForInstanceV1/RMIT/test_metrics.csv"))
-    if datasets is None or "ForInstanceV2" in datasets:
-        example_files.append((r"FOR-instance V2, RMIT, test", "ForInstanceV2/RMIT/test_metrics.csv"))
-    if datasets is None or "Forest3D" in datasets:
-        example_files.append((r"Forest3D", "Forest3D/forest_3d_metrics.csv"))
-    if datasets is None or "ForestSemantic" in datasets:
-        example_files.append((r"ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
-    if datasets is None or "LAUTx" in datasets:
-        example_files.append(("LAUTx, plot 1", "LAUTx/p1_metrics.csv"))
-    if datasets is None or "Litchfield" in datasets:
-        example_files.append((r"Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
-    if datasets is None or "NIBIO_MLS" in datasets:
-        example_files.append((r"NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"))
-    if datasets is None or "Ofental" in datasets:
-        example_files.append((r"Ofental, test", "Ofental/ofental_test_metrics.csv"))
-    if datasets is None or "RobsonCreek" in datasets:
-        example_files.append((r"Robson Creek, test", "RobsonCreek/robsoncreek_test_metrics.csv"))
-    if datasets is None or "Litchfield" in datasets:
-        example_files.append((r"Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
-    if datasets is None or "TreeLearn" in datasets:
-        example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
-    if datasets is None or "WythamWoodsBenchmarking" in datasets:
-        example_files.append((r"Wytham Woods, test", "WythamWoods/wytham_test_metrics.csv"))
-    if datasets is None or "WythamWoodsTreeLearn" in datasets:
-        example_files.append((r"Wytham Woods", "WythamWoods/wytham_metrics.csv"))
+        example_files = []
+
+        if datasets is None or "ForInstanceV1" in datasets:
+            example_files.append(("FOR-instance V1, RMIT, test", "ForInstanceV1/RMIT/test_metrics.csv"))
+        if datasets is None or "ForInstanceV2" in datasets:
+            example_files.append(
+                ("FOR-instance V2, BlueCat, test", "ForInstanceV2/test_data/BlueCat_RN_merged_trees_test_metrics.csv")
+            )
+        if datasets is None or "Forest3D" in datasets:
+            example_files.append(("Forest3D", "Forest3D/forest_3d_metrics.csv"))
+        if datasets is None or "ForestSemantic" in datasets:
+            example_files.append(("ForestSemantic, plot 1", "ForestSemantic/Plot_1_metrics.csv"))
+        if datasets is None or "LAUTx" in datasets:
+            example_files.append(("LAUTx, plot 1", "LAUTx/p1_metrics.csv"))
+        if datasets is None or "Litchfield" in datasets:
+            example_files.append(("Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
+        if datasets is None or "NIBIO_MLS" in datasets:
+            example_files.append(("NBIO MLS, test, plot 56", "NIBIO_MLS/test/plot56_tile_-25_-25_metrics.csv"))
+        if datasets is None or "Ofental" in datasets:
+            example_files.append(("Ofental, test", "Ofental/ofental_test_metrics.csv"))
+        if datasets is None or "RobsonCreek" in datasets:
+            example_files.append(("Robson Creek, test", "RobsonCreek/robsoncreek_test_metrics.csv"))
+        if datasets is None or "Litchfield" in datasets:
+            example_files.append(("Litchfield, test", "Litchfield/litchfield_test_metrics.csv"))
+        if datasets is None or "TreeLearn" in datasets:
+            example_files.append(("TreeLearn, L1W", "TreeLearn/L1W_metrics.csv"))
+        if datasets is None or "WythamWoodsBenchmarking" in datasets:
+            example_files.append(("Wytham Woods, test", "WythamWoods/wytham_test_metrics.csv"))
+        if datasets is None or "WythamWoodsTreeLearn" in datasets:
+            example_files.append(("Wytham Woods", "WythamWoods/wytham_metrics.csv"))
 
     Path(output_folder).mkdir(parents=True, exist_ok=True)
 
@@ -1198,38 +1551,63 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
         algorithm_name = algorithm_names.get(algorithm, algorithm)
         example_computational_metrics = []
         for file_name, file_path in example_files:
-            metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
-            if not metrics_file_path.exists():
-                continue
+            best_metrics = {
+                "WallClockTime": np.inf,
+                "CPUTime": np.inf,
+                "MaxResidentSetSize": np.inf,
+            }
+            best_baseline_metrics = {
+                "WallClockTime": np.inf,
+                "CPUTime": np.inf,
+                "MaxResidentSetSize": np.inf,
+            }
+            for repetition in range(num_repetitions):
+                metrics_file_path = Path(instance_segmentation_folder) / f"{algorithm}-{repetition}" / file_path
 
-            metrics = pd.read_csv(metrics_file_path)
+                if num_repetitions == 1 and not metrics_file_path.exists():
+                    metrics_file_path = Path(instance_segmentation_folder) / algorithm / file_path
+
+                if not metrics_file_path.exists():
+                    continue
+
+                metrics = pd.read_csv(metrics_file_path).iloc[0]
+
+                if metrics["Wall Clock Time [s]"] < best_metrics["WallClockTime"]:
+                    best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"]
+                if metrics["CPU Time [s]"] < best_metrics["CPUTime"]:
+                    best_metrics["CPUTime"] = metrics["CPU Time [s]"]
+                if metrics["Maximum Resident Set Size [MB]"] < best_metrics["MaxResidentSetSize"]:
+                    best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"]
 
             if difference_to is not None:
-                baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
+                baseline_metrics_path = Path(instance_segmentation_folder) / f"{difference_to}-{repetition}" / file_path
+
+                if num_repetitions == 1 and not baseline_metrics_path.exists():
+                    baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
+
                 baseline_metrics = pd.read_csv(baseline_metrics_path)
 
-                metrics = metrics - baseline_metrics
+                if baseline_metrics["Wall Clock Time [s]"] < best_baseline_metrics["WallClockTime"]:
+                    best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"]
+                if baseline_metrics["CPU Time [s]"] < best_baseline_metrics["CPUTime"]:
+                    best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"]
+                if baseline_metrics["Maximum Resident Set Size [MB]"] < best_baseline_metrics["MaxResidentSetSize"]:
+                    best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics["Maximum Resident Set Size [MB]"]
 
-            metrics["Algorithm"] = algorithm_name
-            metrics["File"] = file_name
-            metrics.rename(
-                {
-                    "Wall Clock Time [s]": "WallClockTime",
-                    "CPU Time [s]": "CPUTime",
-                    "Maximum Resident Set Size [MB]": "MaxResidentSetSize",
-                },
-                axis=1,
-                inplace=True,
-            )
-            metrics["WallClockTime"] = metrics["WallClockTime"] / 60
-            metrics["CPUTime"] = metrics["CPUTime"] / 60
-            metrics["MaxResidentSetSize"] = metrics["MaxResidentSetSize"] / 1000
+                for key, value in metrics.items():
+                    best_metrics[key] = value - baseline_metrics[key]
+
+            best_metrics["Algorithm"] = algorithm_name
+            best_metrics["File"] = file_name
+            best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / 60
+            best_metrics["CPUTime"] = best_metrics["CPUTime"] / 60
+            best_metrics["MaxResidentSetSize"] = best_metrics["MaxResidentSetSize"] / 1000
             for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
-                metrics[column] = np.round(metrics[column], 2)
-            example_computational_metrics.append(metrics)
+                best_metrics[column] = np.round(best_metrics[column], 2)
+            example_computational_metrics.append(best_metrics)
 
         if len(example_computational_metrics) > 0:
-            computational_metrics_df = pd.concat(example_computational_metrics)
+            computational_metrics_df = pd.DataFrame(example_computational_metrics)
             output_file_path = Path(output_folder) / f"{algorithm}_example_files.csv"
             computational_metrics_df.to_csv(output_file_path, index=False, sep=";")
 
@@ -1239,35 +1617,74 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
         algorithm_name = algorithm_names.get(algorithm, algorithm)
         computational_metrics = []
 
-        for dataset_name, dataset in dataset_objects.items():
+        for dataset in dataset_objects.values():
+            dataset_name = dataset.__class__.name
             metrics_per_dataset = []
             for file_id, _ in dataset.files():
-                metrics_file_path = (
-                    Path(instance_segmentation_folder) / algorithm / dataset_name / f"{file_id}_metrics.csv"
-                )
-                metrics = pd.read_csv(metrics_file_path)
+                best_metrics = {
+                    "WallClockTime": np.inf,
+                    "CPUTime": np.inf,
+                    "MaxResidentSetSize": np.inf,
+                }
+                best_baseline_metrics = {
+                    "WallClockTime": np.inf,
+                    "CPUTime": np.inf,
+                    "MaxResidentSetSize": np.inf,
+                }
 
-                if difference_to is not None:
-                    baseline_metrics_path = (
-                        Path(instance_segmentation_folder) / difference_to / dataset_name / f"{file_id}_metrics.csv"
+                for repetition in range(num_repetitions):
+                    metrics_file_path = (
+                        Path(instance_segmentation_folder)
+                        / f"{algorithm}-{repetition}"
+                        / dataset_name
+                        / f"{file_id}_metrics.csv"
                     )
-                    baseline_metrics = pd.read_csv(baseline_metrics_path)
 
-                    metrics = metrics - baseline_metrics
+                    if num_repetitions == 1 and not metrics_file_path.exists():
+                        metrics_file_path = (
+                            Path(instance_segmentation_folder) / algorithm / dataset_name / f"{file_id}_metrics.csv"
+                        )
+                    metrics = pd.read_csv(metrics_file_path).iloc[0]
 
-                metrics["Algorithm"] = algorithm_name
-                metrics["File"] = file_id
-                metrics.rename(
-                    {
-                        "Wall Clock Time [s]": "WallClockTime",
-                        "CPU Time [s]": "CPUTime",
-                        "Maximum Resident Set Size [MB]": "MaxResidentSetSize",
-                    },
-                    axis=1,
-                    inplace=True,
-                )
-                metrics_per_dataset.append(metrics)
-            metrics_per_dataset_df = pd.concat(metrics_per_dataset)
+                    if metrics["Wall Clock Time [s]"] < best_metrics["WallClockTime"]:
+                        best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"]
+                    if metrics["CPU Time [s]"] < best_metrics["CPUTime"]:
+                        best_metrics["CPUTime"] = metrics["CPU Time [s]"]
+                    if metrics["Maximum Resident Set Size [MB]"] < best_metrics["MaxResidentSetSize"]:
+                        best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"]
+
+                    if difference_to is not None:
+                        baseline_metrics_path = (
+                            Path(instance_segmentation_folder) / difference_to / dataset_name / f"{file_id}_metrics.csv"
+                        )
+                        baseline_metrics = pd.read_csv(baseline_metrics_path)
+
+                        metrics = metrics - baseline_metrics
+
+                        if baseline_metrics["Wall Clock Time [s]"] < best_baseline_metrics["WallClockTime"]:
+                            best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"]
+                        if baseline_metrics["CPU Time [s]"] < best_baseline_metrics["CPUTime"]:
+                            best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"]
+                        if (
+                            baseline_metrics["Maximum Resident Set Size [MB]"]
+                            < best_baseline_metrics["MaxResidentSetSize"]
+                        ):
+                            best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics[
+                                "Maximum Resident Set Size [MB]"
+                            ]
+
+                        for key, value in metrics.items():
+                            best_metrics[key] = value - baseline_metrics[key]
+
+                best_metrics["Algorithm"] = algorithm_name
+                best_metrics["File"] = file_id
+                best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / 60
+                best_metrics["CPUTime"] = best_metrics["CPUTime"] / 60
+                best_metrics["MaxResidentSetSize"] = best_metrics["MaxResidentSetSize"] / 1000
+                for column in ["WallClockTime", "CPUTime", "MaxResidentSetSize"]:
+                    best_metrics[column] = np.round(best_metrics[column], 2)
+                metrics_per_dataset.append(best_metrics)
+            metrics_per_dataset_df = pd.DataFrame(metrics_per_dataset)
             total_metrics = {
                 "Dataset": dataset_name,
                 "Algorithm": algorithm,
@@ -1791,6 +2208,7 @@ if __name__ == "__main__":
             "group_metrics": group_metrics,
             "export_metrics_for_paper": export_metrics_for_paper,
             "export_metrics_boxplot": export_metrics_boxplot,
+            "export_metrics_numerical_predictors": export_metrics_numerical_predictors,
             "export_computational_metrics": export_computational_metrics,
             "export_computational_metrics_boxplot": export_computational_metrics_boxplot,
             "export_detailed_computational_metrics_tree_x": export_detailed_computational_metrics_tree_x,
