@@ -530,7 +530,9 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                             continue
 
                         for file_id, _ in dataset.files():
-                            file_metadata: Dict[str, Any] = dataset.metadata(file_id)[file_id]
+                            file_metadata: Dict[str, Any] = (  # type: ignore[assignment]
+                                dataset.metadata(file_id)[file_id]
+                            )
 
                             if (
                                 group_by not in ["Dataset", "TrainingData"]
@@ -1316,7 +1318,7 @@ def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too
         for repetition in range(num_repetitions):
             for dataset_name, dataset in dataset_objects.items():
                 for file_id, _ in dataset.files():
-                    file_info: Dict[str, Any] = dataset.metadata(file_id)[file_id]
+                    file_info: Dict[str, Any] = dataset.metadata(file_id)[file_id]  # type: ignore[assignment]
 
                     file_id_sanitized = file_id.replace("/", "_")
 
@@ -1612,7 +1614,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                     ].iloc[0]
 
                 for key, value in metrics.items():
-                    best_metrics[key] = value - baseline_metrics[key]
+                    best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
 
             best_metrics["Algorithm"] = algorithm_name
             best_metrics["File"] = file_name
@@ -1638,12 +1640,12 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             dataset_name = dataset.__class__.name
             metrics_per_dataset = []
             for file_id, _ in dataset.files():
-                best_metrics: Dict[str, Any] = {
+                best_metrics = {
                     "WallClockTime": np.inf,
                     "CPUTime": np.inf,
                     "MaxResidentSetSize": np.inf,
                 }
-                best_baseline_metrics: Dict[str, Any] = {
+                best_baseline_metrics = {
                     "WallClockTime": np.inf,
                     "CPUTime": np.inf,
                     "MaxResidentSetSize": np.inf,
@@ -1693,7 +1695,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                             ].iloc[0]
 
                         for key, value in metrics.items():
-                            best_metrics[key] = value - baseline_metrics[key]
+                            best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
 
                 best_metrics["Algorithm"] = algorithm_name
                 best_metrics["File"] = file_id
