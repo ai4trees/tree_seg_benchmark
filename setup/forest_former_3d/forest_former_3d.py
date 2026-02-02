@@ -21,7 +21,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     input_file: str,
     output_dir: str,
     source_dir: str = "/workspace/ForestFormer3D",
-    batch_size: int = 1,
+    knn_chunk_size: int = 20_000,
     checkpoint_path: str = "/workspace/clean_forestformer/epoch_3000_fix.pth",
     performance_metrics_file: Optional[str] = None,
 ) -> None:
@@ -32,7 +32,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_file: Path of the point cloud file to process.
         output_dir: Path of the directory in which to store the processing results.
         source_dir: Path of the directory containing the ForestFormer3D source code.
-        batch_size: Batch size. Defaults to 1.
+        knn_chunk_size: Chunk size for k-nearest neighbor computation. Defaults to 20000.
         checkpoint_path: Path of the model checkpoint file.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
@@ -81,7 +81,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
-        if "intensity" in point_cloud.columns:
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         offset = point_cloud.xyz().mean(axis=0)
@@ -108,7 +111,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         with open(config_path, "r", encoding="utf-8") as f:
             config = f.read()
 
-        config = config.replace("batch_size=2", f"batch_size={batch_size}")
+        config = config.replace("chunk = 20_000", f"chunk = {knn_chunk_size}")
         config = config.replace(
             "data_root_forainetv2 = 'data/ForAINetV2/'", f"data_root_forainetv2 = '{base_dir.resolve()}'"
         )
@@ -147,6 +150,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             profiler = SubprocessProfiler(performance_metrics_file)
         else:
             profiler = contextlib.suppress()
+
+        print("Inference")
 
         with profiler:
             subprocess.run(

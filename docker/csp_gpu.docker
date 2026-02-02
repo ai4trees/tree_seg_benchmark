@@ -70,7 +70,7 @@ RUN echo "options(repos=c(CRAN='https://cran.rstudio.com/'))" >> /root/.Rprofile
 
 RUN R -e "install.packages(c('argparse', 'conicfit', 'devtools', 'Rcpp', 'lidR', 'dbscan', 'igraph', \
                              'foreach', 'doParallel','magrittr', 'data.table' ), dependencies = TRUE)"
-RUN git clone https://github.com/JulFrey/CspStandSegmentation.git
+RUN git clone https://github.com/josafatburmeister/CspStandSegmentation.git --branch fix/nan_graph_weights
 RUN R -e "install.packages('CspStandSegmentation', repos = NULL, type = 'source')" && R -e "library('CspStandSegmentation')"
  
 ###### Create Virtual Environment With Dependencies of Utility Scripts ######

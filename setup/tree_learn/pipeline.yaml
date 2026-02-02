@@ -12,7 +12,7 @@ pretrain: '/workspace/checkpoints/model_weights.pth' # path to trained network p
 fp16: True # using half precision for network prediction
 tile_generation: True # whether to generate tiles for the forest point cloud to be segmented. If you re-run the pipeline multiple times for the same point cloud, this can be set to False after the first time.
 sample_generation:
-  stride: 0.9
+  stride: 0.5
 
 dataloader:
   batch_size: 1

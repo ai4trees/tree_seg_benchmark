@@ -10,6 +10,7 @@ from typing import ContextManager, Optional
 import uuid
 
 import fire
+import numpy as np
 from pointtorch import read
 import yaml
 
@@ -60,7 +61,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
-        if "intensity" in point_cloud.columns:
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         offset = point_cloud.xyz().mean(axis=0)

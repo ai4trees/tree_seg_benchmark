@@ -89,7 +89,7 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
         datasets_list.append(TreeLearnDataset(output_dir))
     if datasets is None or "WythamWoodsBenchmarking" in datasets:
         datasets_list.append(WythamWoodsDataset(output_dir, version="benchmarking"))
-    if "WythamWoodsTreeLearn" in datasets:  # type: ignore[operator]
+    if datasets is None or "WythamWoodsTreeLearn" in datasets:
         datasets_list.append(WythamWoodsDataset(output_dir, version="tree_learn"))
 
     file_infos = []
@@ -114,11 +114,10 @@ def create_dataset_overview(  # pylint: disable=too-many-branches
         "Season",
         "AcquisitionDate",
         "Season",
-        "StandType",
-        "DevelopmentStage",
+        "ForestType",
+        "StandDevelopmentStage",
         "Stratification",
-        "CrownClosure",
-        "CrownClosureRemark",
+        "Canopy",
         "Understorey",
         "NumPoints",
         "PointDensity",

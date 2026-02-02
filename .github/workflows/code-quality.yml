@@ -36,6 +36,7 @@ jobs:
       - name: Analysing the code with mypy
         shell: bash
         run: |
+          cd /github/workspace/
           python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
           python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
           python -m pip install --upgrade .'[dev]'
@@ -54,6 +55,7 @@ jobs:
       - name: Analysing the code with pylint
         shell: bash
         run: |
+          cd /github/workspace/
           python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
           python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
           python -m pip install --upgrade .'[dev]'

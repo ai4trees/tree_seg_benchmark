@@ -86,11 +86,10 @@ class WythamWoodsDataset(Dataset):
             "Sensor": "RIEGL VZ-400",
             "Season": "leaf-off",
             "AcquisitionDate": "November 2015 - January 2016",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "Canopy": "dense",
             "Understorey": "moderate",
         },
         "wytham_train": {
@@ -100,11 +99,10 @@ class WythamWoodsDataset(Dataset):
             "Sensor": "RIEGL VZ-400",
             "Season": "leaf-off",
             "AcquisitionDate": "November 2015 - January 2016",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "Canopy": "dense",
             "Understorey": "moderate",
         },
         "wytham_val": {
@@ -114,11 +112,10 @@ class WythamWoodsDataset(Dataset):
             "Sensor": "RIEGL VZ-400",
             "Season": "leaf-off",
             "AcquisitionDate": "November 2015 - January 2016",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "Canopy": "dense",
             "Understorey": "moderate",
         },
         "wytham_test": {
@@ -128,11 +125,10 @@ class WythamWoodsDataset(Dataset):
             "Sensor": "RIEGL VZ-400",
             "Season": "leaf-off",
             "AcquisitionDate": "November 2015 - January 2016",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "selection-forest-like",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "",
+            "Canopy": "dense",
             "Understorey": "moderate",
         },
     }
@@ -159,7 +155,7 @@ class WythamWoodsDataset(Dataset):
             drop_unlabeled_points=drop_unlabeled_points,
         )
 
-        if version == "tree_learn" and subset is not None:
+        if version == "tree_learn" and subset is None:
             raise ValueError(
                 f"Subset must be None when the 'tree_learn' version of the {WythamWoodsDataset.name} dataset is used."
             )

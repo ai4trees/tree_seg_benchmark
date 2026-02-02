@@ -56,11 +56,10 @@ class TreeLearnDataset(Dataset):
             "Sensor": "GeoSLAM ZEB Horizon",
             "Season": "leaf-off",
             "AcquisitionDate": "February 2021",
-            "StandType": "deciduous",
-            "DevelopmentStage": "mature stand",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
             "Stratification": "single-layered",
-            "CrownClosure": "dense",
-            "CrownClosureRemark": "-",
+            "Canopy": "dense with openings",
             "Understorey": "moderate",
         }
     }

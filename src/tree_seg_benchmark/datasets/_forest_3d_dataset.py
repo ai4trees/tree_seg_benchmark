@@ -310,17 +310,16 @@ class Forest3dDataset(Dataset):
     _files = {
         "forest_3d": {
             "Subset": "test",
-            "Country": "",
+            "Country": "Czech Republic",
             "Platform": "TLS",
             "Sensor": "Leica ScanStation C10",
             "Season": "leaf-off",
             "AcquisitionDate": "2013",
-            "StandType": "",
-            "DevelopmentStage": "",
-            "Stratification": "",
-            "CrownClosure": "",
-            "CrownClosureRemark": "",
-            "Understorey": "",
+            "ForestType": "deciduous",
+            "StandDevelopmentStage": "mature stand",
+            "Stratification": "single-layered",
+            "Canopy": "dense with openings",
+            "Understorey": "absent",
         }
     }
 

@@ -17,7 +17,7 @@ import torch
 from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
-def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
+def segment_point_cloud(  # pylint: disable=too-many-locals, too-many-statements, too-many-branches
     input_file: str,
     output_dir: str,
     scanner_type: Literal["tls", "uav", "als"],
@@ -63,7 +63,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         point_cloud = read(input_file)
         columns_to_keep = ["x", "y", "z"]
-        if "intensity" in point_cloud.columns:
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
         point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
         offset = point_cloud.xyz().mean(axis=0)
@@ -75,9 +78,9 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         if scanner_type == "tls":
             scene_type = "boreal"
-        if scanner_type == "uav":
+        elif scanner_type == "uav":
             scene_type = "mixedwood"
-        if scanner_type == "als":
+        elif scanner_type == "als":
             scene_type = "reclamation"
         else:
             raise ValueError(f"Invalid scanner type: {scanner_type}.")
