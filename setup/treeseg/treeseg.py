@@ -57,7 +57,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         point_cloud = read(input_file)
 
         columns_to_keep = ["x", "y", "z"]
-        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud = point_cloud[columns_to_keep]
         offset = point_cloud.xyz().mean(axis=0)
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud[["x", "y", "z"]] = point_cloud[["x", "y", "z"]].astype(np.float32)

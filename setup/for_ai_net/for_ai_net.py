@@ -70,7 +70,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             if intensities.max() <= 255:
                 point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
-        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud = point_cloud[columns_to_keep]
         point_cloud["semantic_seg"] = 1
         point_cloud["treeID"] = 1
         offset = point_cloud.xyz().mean(axis=0)
@@ -127,7 +127,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_point_cloud["classification_prediction"] = output_point_cloud_sem_seg["preds"].to_numpy()[
             neighbor_indices
         ]
-        input_point_cloud["instance_id_prediction"] = make_labels_consecutive(
+        input_point_cloud["instance_id_prediction"] = make_labels_consecutive(  # type: ignore[assignment]
             output_point_cloud_instance_seg["preds"].to_numpy()[neighbor_indices] + 1, ignore_id=0, start_id=1
         )
 

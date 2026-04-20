@@ -66,7 +66,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             if intensities.max() <= 255:
                 point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
-        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud = point_cloud[columns_to_keep]
         offset = point_cloud.xyz().mean(axis=0)
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
