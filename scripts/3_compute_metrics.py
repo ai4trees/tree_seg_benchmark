@@ -1190,7 +1190,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
 
                 output_file_path = Path(output_folder) / (
                     f"boxplot_{inflection.underscore(group_by)}/{algorithm}_"
-                    + "{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+                    + f"{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
                     + f"_{segmentation_metrics_matching_method}{resolution_str}.csv"
                 )
                 output_file_path.parent.mkdir(exist_ok=True, parents=True)
@@ -1198,10 +1198,11 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
 
                 output_file_path = Path(output_folder) / (
                     f"boxplot_{inflection.underscore(group_by)}/{algorithm}_"
-                    + "{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
+                    + f"{inflection.underscore(group.replace(' ', '_'))}_{detection_metrics_matching_method}"
                     + f"_{segmentation_metrics_matching_method}_per_instance{resolution_str}.csv"
                 )
                 algorithm_metrics_per_instance.to_csv(output_file_path, index=False, sep=";")
+        return
 
     for group in metrics[group_by].unique():
         metrics_per_group = metrics[metrics[group_by] == group]
@@ -1248,7 +1249,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
 
         output_file_path = Path(output_folder) / (
             f"boxplot_{inflection.underscore(group_by)}/{inflection.underscore(group.replace(' ', '_'))}"
-            + "_{detection_metrics_matching_method}"
+            + f"_{detection_metrics_matching_method}"
             + f"_{segmentation_metrics_matching_method}{resolution_str}.csv"
         )
         output_file_path.parent.mkdir(exist_ok=True, parents=True)
@@ -1256,7 +1257,7 @@ def export_metrics_boxplot(  # pylint: disable=too-many-locals, too-many-branche
 
         output_file_path = Path(output_folder) / (
             f"boxplot_{inflection.underscore(group_by)}/{inflection.underscore(group.replace(' ', '_'))}"
-            + "_{detection_metrics_matching_method}"
+            + f"_{detection_metrics_matching_method}"
             + f"_{segmentation_metrics_matching_method}_per_instance{resolution_str}.csv"
         )
         boxplot_metrics_per_instance.to_csv(output_file_path, sep=";", index=False)
@@ -1576,16 +1577,18 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                 if not metrics_file_path.exists():
                     continue
 
-                metrics = pd.read_csv(metrics_file_path).iloc[0]
+                metrics_df = pd.read_csv(metrics_file_path)
 
-                assert len(metrics) == 1
+                assert len(metrics_df) == 1
+
+                metrics = metrics_df.iloc[0]
 
                 if metrics["Wall Clock Time [s]"] < best_metrics["WallClockTime"]:
-                    best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"].iloc[0]
+                    best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"]
                 if metrics["CPU Time [s]"] < best_metrics["CPUTime"]:
-                    best_metrics["CPUTime"] = metrics["CPU Time [s]"].iloc[0]
+                    best_metrics["CPUTime"] = metrics["CPU Time [s]"]
                 if metrics["Maximum Resident Set Size [MB]"] < best_metrics["MaxResidentSetSize"]:
-                    best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"].iloc[0]
+                    best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"]
 
             if difference_to is not None:
                 baseline_metrics_path = Path(instance_segmentation_folder) / f"{difference_to}-{repetition}" / file_path
@@ -1593,23 +1596,26 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                 if num_repetitions == 1 and not baseline_metrics_path.exists():
                     baseline_metrics_path = Path(instance_segmentation_folder) / difference_to / file_path
 
-                baseline_metrics = pd.read_csv(baseline_metrics_path)
+                baseline_metrics_df = pd.read_csv(baseline_metrics_path)
 
-                assert len(baseline_metrics) == 0
+                assert len(baseline_metrics_df) == 1
+
+                baseline_metrics = baseline_metrics_df.iloc[0]
 
                 if baseline_metrics["Wall Clock Time [s]"] < best_baseline_metrics["WallClockTime"]:
-                    best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"].iloc[0]
+                    best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"]
                 if baseline_metrics["CPU Time [s]"] < best_baseline_metrics["CPUTime"]:
-                    best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"].iloc[0]
+                    best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"]
                 if baseline_metrics["Maximum Resident Set Size [MB]"] < best_baseline_metrics["MaxResidentSetSize"]:
-                    best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics[
-                        "Maximum Resident Set Size [MB]"
-                    ].iloc[0]
+                    best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics["Maximum Resident Set Size [MB]"]
 
                 for key, value in metrics.items():
-                    best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
+                    best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index, call-overload]
 
             best_metrics["Algorithm"] = algorithm_name
+            best_metrics["FileCamelCase"] = inflection.camelize(
+                file_name.replace(", ", "_").replace(" ", "_").replace("-", "_")
+            )
             best_metrics["File"] = file_name
             best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / time_factor
             best_metrics["CPUTime"] = best_metrics["CPUTime"] / time_factor
@@ -1656,39 +1662,43 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                         metrics_file_path = (
                             Path(instance_segmentation_folder) / algorithm / dataset_name / f"{file_id}_metrics.csv"
                         )
-                    metrics = pd.read_csv(metrics_file_path).iloc[0]
+                    metrics_df = pd.read_csv(metrics_file_path)
 
-                    assert len(metrics) == 0
+                    assert len(metrics_df) == 1
+
+                    metrics = metrics_df.iloc[0]
 
                     if metrics["Wall Clock Time [s]"] < best_metrics["WallClockTime"]:
-                        best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"].iloc[0]
+                        best_metrics["WallClockTime"] = metrics["Wall Clock Time [s]"]
                     if metrics["CPU Time [s]"] < best_metrics["CPUTime"]:
-                        best_metrics["CPUTime"] = metrics["CPU Time [s]"].iloc[0]
+                        best_metrics["CPUTime"] = metrics["CPU Time [s]"]
                     if metrics["Maximum Resident Set Size [MB]"] < best_metrics["MaxResidentSetSize"]:
-                        best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"].iloc[0]
+                        best_metrics["MaxResidentSetSize"] = metrics["Maximum Resident Set Size [MB]"]
 
                     if difference_to is not None:
                         baseline_metrics_path = (
                             Path(instance_segmentation_folder) / difference_to / dataset_name / f"{file_id}_metrics.csv"
                         )
-                        baseline_metrics = pd.read_csv(baseline_metrics_path)
+                        baseline_metrics_df = pd.read_csv(baseline_metrics_path)
 
-                        assert len(baseline_metrics) == 0
+                        assert len(baseline_metrics_df) == 1
+
+                        baseline_metrics = baseline_metrics_df.iloc[0]
 
                         if baseline_metrics["Wall Clock Time [s]"] < best_baseline_metrics["WallClockTime"]:
-                            best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"].iloc[0]
+                            best_baseline_metrics["WallClockTime"] = baseline_metrics["Wall Clock Time [s]"]
                         if baseline_metrics["CPU Time [s]"] < best_baseline_metrics["CPUTime"]:
-                            best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"].iloc[0]
+                            best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"]
                         if (
                             baseline_metrics["Maximum Resident Set Size [MB]"]
                             < best_baseline_metrics["MaxResidentSetSize"]
                         ):
                             best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics[
                                 "Maximum Resident Set Size [MB]"
-                            ].iloc[0]
+                            ]
 
                         for key, value in metrics.items():
-                            best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
+                            best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index, call-overload]
 
                 best_metrics["Algorithm"] = algorithm_name
                 best_metrics["File"] = file_id
@@ -1701,6 +1711,9 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             metrics_per_dataset_df = pd.DataFrame(metrics_per_dataset)
             total_metrics = {
                 "Dataset": dataset_name,
+                "DatasetCamelCase": inflection.camelize(
+                    dataset_name.replace(" ", "_").replace(" ", "_").replace(",", "_")
+                ),
                 "Algorithm": algorithm,
                 "WallClockTime": metrics_per_dataset_df["WallClockTime"].sum(),
                 "CPUTime": metrics_per_dataset_df["CPUTime"].sum(),
