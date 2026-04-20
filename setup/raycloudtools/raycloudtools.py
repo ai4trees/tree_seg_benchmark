@@ -58,7 +58,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
             columns_to_keep.append("intensity")
         if "gps_time" not in point_cloud.columns:
             point_cloud["gps_time"] = 0
-        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud = point_cloud[columns_to_keep]
         offset = point_cloud.xyz().mean(axis=0)
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
@@ -103,7 +103,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements,
                     capture_output=True,
                 )
             except subprocess.CalledProcessError as error:
-                if not "0 trees saved" in error.stdout:
+                if "0 trees saved" not in error.stdout:
                     raise error
 
         output_file_path = (tmp_dir_path / f"{file_stem}_segmented").with_suffix(".ply")

@@ -245,7 +245,7 @@ def drop_duplicate_files(
                 file_subset = file_name.split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
                 if file_subset in duplicate_subsets:
                     duplicate_files.append(file_info["File"])
-        duplicate_files = np.unique(duplicate_files)
+        duplicate_files = np.unique(duplicate_files)  # type: ignore[assignment]
         if verbose:
             print(f"Drop {len(duplicate_files)} duplicate files from FOR-instance V2 dataset.")
         metrics_df = metrics_df[
@@ -261,7 +261,7 @@ def drop_duplicate_files(
                 file_plot = file_info["File"].split("/", maxsplit=1)[1].split("_", maxsplit=1)[0]
                 if file_plot in duplicate_plots:
                     duplicate_files.append(file_info["File"])
-        duplicate_files = np.unique(duplicate_files)
+        duplicate_files = np.unique(duplicate_files)  # type: ignore[assignment]
         if verbose:
             print(f"Drop {len(duplicate_files)} duplicate files from NIBIO MLS dataset.")
         metrics_df = metrics_df[
@@ -1039,11 +1039,7 @@ def export_metrics_for_paper(  # pylint: disable=too-many-locals, too-many-state
         aggregation_dict[col] = (col, "mean")
         aggregation_dict[f"{col}Std"] = (col, "std")
 
-    metrics = (
-        (metrics.groupby(["Algorithm", "Dataset", "File"])[metric_columns])
-        .agg(**aggregation_dict)  # type: ignore[call-overload]
-        .reset_index()
-    )
+    metrics = (metrics.groupby(["Algorithm", "Dataset", "File"])[metric_columns]).agg(**aggregation_dict).reset_index()
     metrics.rename(
         {col.title().replace("_", "").replace("Mean", ""): col for col in metric_columns}, axis=1, inplace=True
     )
@@ -1398,9 +1394,7 @@ def export_metrics_numerical_predictors(  # pylint: disable=too-many-locals, too
         agg_dict["RepetitionCount"] = ("Repetition", "count")
 
         agg_algorithm_metrics = (
-            algorithm_metrics.groupby(  # type: ignore[call-overload]
-                ["Algorithm", "Dataset", "File", predictor_variable]
-            )
+            algorithm_metrics.groupby(["Algorithm", "Dataset", "File", predictor_variable])
             .agg(**agg_dict)
             .reset_index()
         )
@@ -1860,7 +1854,7 @@ def export_detailed_computational_metrics_tree_x(  # pylint: disable=too-many-lo
                 metrics = metrics[["Description", metric]]
 
             metrics = metrics.transpose()
-            metrics.columns = metrics.iloc[0]  # type: ignore[assignment]
+            metrics.columns = metrics.iloc[0]
             metrics = metrics.drop(metrics.index[0])
             metrics["File"] = file_name
             computational_metrics.append(metrics)
