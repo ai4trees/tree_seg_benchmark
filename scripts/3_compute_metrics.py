@@ -66,6 +66,7 @@ def _get_algorithms(algorithms: Optional[Union[str, List[str]]] = None) -> Tuple
         "forest_former_3d": "ForestFormer3D",
         "for_ai_net": "ForAINet",
         "point2tree": "Point2Tree",
+        "pointtorch": "pointtorch",
         "raycloudtools": "RayCloudTools",
         "segment_any_tree": "SegmentAnyTree",
         "tls2trees": "TLS2trees",
