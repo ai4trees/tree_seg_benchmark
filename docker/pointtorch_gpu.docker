@@ -125,7 +125,7 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 ########################## Install Python packages ###########################
 
-COPY ../setup/pointtree_former/ .
+COPY ../setup/pointtorch/ .
 COPY . /workspace/tree_seg_benchmark
 
 RUN python -m pip install --no-cache-dir \
