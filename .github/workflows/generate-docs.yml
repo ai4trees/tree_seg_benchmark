@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   generate-docs:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Delete unnecessary folders to free disk space
         run: |
