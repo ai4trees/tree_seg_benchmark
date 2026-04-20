@@ -31,3 +31,11 @@ dataloading:
   input_tile_stride: 29
   max_points_per_tile: 640000
   num_workers: 32
+
+model:
+  tile_merger:
+    merging_criterion: iou
+    merging_threshold: 0.5
+    compute_overlap_only_for_overlapping_area: True
+    discard_buffer: True
+    save_intermediate_results_dir: /workspace/data-2/pointtorch/intermediate_results/tile_merging
