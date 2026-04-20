@@ -5,7 +5,7 @@ on:
 
 jobs:
   black:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     container:
       image: josafatburmeister/pointtorch:latest
       volumes:
@@ -24,7 +24,7 @@ jobs:
           black scripts --check --verbose --diff --color --line-length 120
           black setup --check --verbose --diff --color --line-length 120
   mypy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     container:
       image: josafatburmeister/pointtorch:latest
       volumes:
@@ -43,7 +43,7 @@ jobs:
           python -m pip install --upgrade .'[dev]'
           mypy . --warn-unused-ignores --show-error-codes --no-incremental
   pylint:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     container:
       image: josafatburmeister/pointtorch:latest
       volumes:
