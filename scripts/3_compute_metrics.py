@@ -1610,7 +1610,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                     best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics["Maximum Resident Set Size [MB]"]
 
                 for key, value in metrics.items():
-                    best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
+                    best_metrics[key] = value - baseline_metrics[key]  # type: ignore[call-overload]
 
             best_metrics["Algorithm"] = algorithm_name
             best_metrics["FileCamelCase"] = inflection.camelize(
