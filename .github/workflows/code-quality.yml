@@ -7,7 +7,7 @@ jobs:
   black:
     runs-on: ubuntu-latest
     container:
-      image: josafatburmeister/pointtorch:latest
+      image: josafatburmeister/pointtorch:cpu
       volumes:
         - ${{ github.workspace }}:/github/workspace
     steps:
@@ -26,7 +26,7 @@ jobs:
   mypy:
     runs-on: ubuntu-latest
     container:
-      image: josafatburmeister/pointtorch:latest
+      image: josafatburmeister/pointtorch:cpu
       volumes:
         - ${{ github.workspace }}:/github/workspace
     steps:
@@ -45,7 +45,7 @@ jobs:
   pylint:
     runs-on: ubuntu-latest
     container:
-      image: josafatburmeister/pointtorch:latest
+      image: josafatburmeister/pointtorch:cpu
       volumes:
         - ${{ github.workspace }}:/github/workspace
     steps:
