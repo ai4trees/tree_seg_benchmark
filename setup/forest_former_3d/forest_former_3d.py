@@ -86,7 +86,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             if intensities.max() <= 255:
                 point_cloud["intensity"] = intensities / 255 * 65535
             columns_to_keep.append("intensity")
-        point_cloud = point_cloud[columns_to_keep]  # type: ignore[assignment]
+        point_cloud = point_cloud[columns_to_keep]
         offset = point_cloud.xyz().mean(axis=0)
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         # create dummy labels for ForestFormer3D dataset
@@ -171,7 +171,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_point_cloud = read(input_file)
 
         input_point_cloud["classification_prediction"] = output_point_cloud["semantic_pred"].to_numpy()
-        input_point_cloud["instance_id_prediction"] = make_labels_consecutive(
+        input_point_cloud["instance_id_prediction"] = make_labels_consecutive(  # type: ignore[assignment]
             output_point_cloud["instance_pred"].to_numpy() + 1, ignore_id=0, start_id=1
         )
 

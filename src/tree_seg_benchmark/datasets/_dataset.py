@@ -447,8 +447,8 @@ class Dataset(abc.ABC):  # pylint: disable=too-many-instance-attributes
         """
 
         if "classification" in point_cloud.columns:
-            filter_mask = np.in1d(point_cloud["classification"].to_numpy(), self.invalid_class_ids())
-            point_cloud = point_cloud[~filter_mask].copy()  # type: ignore[assignment]
+            filter_mask = np.isin(point_cloud["classification"].to_numpy(), self.invalid_class_ids())
+            point_cloud = point_cloud[~filter_mask].copy()
         return point_cloud
 
     def _mark_unlabeled_points(self, point_cloud: PointCloud) -> PointCloud:
