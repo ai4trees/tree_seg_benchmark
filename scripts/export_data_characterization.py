@@ -449,7 +449,7 @@ def export_data_distribution(stand_description_file: str, output_folder: str):  
         values = stand_description[[variable]].to_numpy().flatten()
 
         if variable == "PlotArea":
-            values = values / 10000  # type: ignore[assignment]
+            values = values / 10000
 
         kernel = gaussian_kde(values)
 
@@ -584,11 +584,11 @@ def export_pairwise_data_distribution(
                     plot_count = (variable_values[group_mask] == value).sum()
                     plot_counts.append(plot_count)
                 barchart_data[f"PlotCount{inflection.camelize(group.replace(' ', '_').replace('-', '_'))}"] = (
-                    plot_counts
+                    plot_counts  # type: ignore[assignment]
                 )
 
             if variable == "Stratification":
-                barchart_data["Category"] = [
+                barchart_data["Category"] = [  # type: ignore[assignment]
                     x.replace("selection forest like", "selection-forest-like") for x in barchart_data["Category"]
                 ]
 
