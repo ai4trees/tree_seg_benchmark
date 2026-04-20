@@ -10,5 +10,5 @@ tree\_seg\_benchmark
 
 .. automodule:: tree_seg_benchmark
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
