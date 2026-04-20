@@ -1607,15 +1607,15 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                 if baseline_metrics["CPU Time [s]"] < best_baseline_metrics["CPUTime"]:
                     best_baseline_metrics["CPUTime"] = baseline_metrics["CPU Time [s]"]
                 if baseline_metrics["Maximum Resident Set Size [MB]"] < best_baseline_metrics["MaxResidentSetSize"]:
-                    best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics[
-                        "Maximum Resident Set Size [MB]"
-                    ]
+                    best_baseline_metrics["MaxResidentSetSize"] = baseline_metrics["Maximum Resident Set Size [MB]"]
 
                 for key, value in metrics.items():
                     best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
 
             best_metrics["Algorithm"] = algorithm_name
-            best_metrics["FileCamelCase"] = inflection.camelize(file_name.replace(", ","_").replace(" ", "_").replace("-", "_"))
+            best_metrics["FileCamelCase"] = inflection.camelize(
+                file_name.replace(", ", "_").replace(" ", "_").replace("-", "_")
+            )
             best_metrics["File"] = file_name
             best_metrics["WallClockTime"] = best_metrics["WallClockTime"] / time_factor
             best_metrics["CPUTime"] = best_metrics["CPUTime"] / time_factor
@@ -1698,7 +1698,7 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
                             ]
 
                         for key, value in metrics.items():
-                            best_metrics[key] = value - baseline_metrics[key]  # type: ignore[index]
+                            best_metrics[key] = value - baseline_metrics[key]  # type: ignore[call-overload]
 
                 best_metrics["Algorithm"] = algorithm_name
                 best_metrics["File"] = file_id
@@ -1711,7 +1711,9 @@ def export_computational_metrics(  # pylint: disable=too-many-locals,too-many-br
             metrics_per_dataset_df = pd.DataFrame(metrics_per_dataset)
             total_metrics = {
                 "Dataset": dataset_name,
-                "DatasetCamelCase": inflection.camelize(dataset_name.replace(" ", "_").replace(" ", "_").replace(",","_")),
+                "DatasetCamelCase": inflection.camelize(
+                    dataset_name.replace(" ", "_").replace(" ", "_").replace(",", "_")
+                ),
                 "Algorithm": algorithm,
                 "WallClockTime": metrics_per_dataset_df["WallClockTime"].sum(),
                 "CPUTime": metrics_per_dataset_df["CPUTime"].sum(),
