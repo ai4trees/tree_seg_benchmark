@@ -1,0 +1,136 @@
+FROM nvidia/cuda:12.9.1-devel-ubuntu22.04 AS builder
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
+
+# needed to install the CUDA version of PyTorch3D
+# see https://github.com/facebookresearch/pytorch3d/blob/main/INSTALL.md
+# see https://github.com/pytorch/extension-cpp/issues/71
+ENV FORCE_CUDA=1
+ENV TORCH_CUDA_ARCH_LIST="5.0;6.0;6.1;7.0;7.5;8.0;8.6+PTX"
+
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    git \
+    g++ \
+    gnupg \
+    libatomic1 \
+    libegl1 \
+    libbz2-dev \
+    libffi-dev \
+    libgl1 \
+    libgomp1 \
+    liblzma-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    lsb-release \
+    libssl-dev \
+    libx11-xcb1 \
+    make \
+    software-properties-common \
+    sqlite3 \
+    tzdata \
+    unzip \
+    wget \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+######################## Python installation ########################
+
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
+
+########## Create Virtual Environment With pointtorch Dependencies ##########
+
+ENV VIRTUAL_ENV=/workspace/pointtorch
+RUN python3.12 -m venv $VIRTUAL_ENV
+
+######## Install PyTorch and packages that depend on PyTorch #########
+
+RUN . /workspace/pointtorch/bin/activate && python -m pip install --no-cache-dir torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu129
+RUN . /workspace/pointtorch/bin/activate && python -m pip install torch-scatter torch-cluster -f https://data.pyg.org/whl/torch-2.10.0+cu128.html
+RUN . /workspace/pointtorch/bin/activate && python -m pip install --no-build-isolation "git+https://github.com/facebookresearch/pytorch3d.git@stable"
+RUN . /workspace/pointtorch/bin/activate && python -m pip install spconv-cu124
+RUN . /workspace/pointtorch/bin/activate && pip install https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.7.16/flash_attn-2.8.3%2Bcu128torch2.10-cp312-cp312-linux_x86_64.whl
+
+
+############################################################################
+############################## Final Image #################################
+############################################################################
+
+FROM nvidia/cuda:12.9.1-runtime-ubuntu22.04
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+COPY --from=builder /workspace/pointtorch /workspace/pointtorch
+
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    curl \
+    git \
+    g++ \
+    gnupg \
+    libatomic1 \
+    libegl1 \
+    libbz2-dev \
+    libffi-dev \
+    libgl1 \
+    libgomp1 \
+    liblzma-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    lsb-release \
+    libssl-dev \
+    libx11-xcb1 \
+    make \
+    software-properties-common \
+    sqlite3 \
+    tzdata \
+    unzip \
+    wget \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+########################### Python installation ############################
+
+ENV PYTHON_VERSION=3.12.9
+
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
+
+##### Create Virtual Environment With Dependencies of Utility Scripts ######
+
+ENV VIRTUAL_ENV=/workspace/venv_utils
+RUN python3.12 -m venv $VIRTUAL_ENV
+
+# by adding the venv to the search path, we avoid activating it in each command
+# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+########################## Install Python packages ###########################
+
+COPY ../setup/pointtorch/ .
+COPY . /workspace/tree_seg_benchmark
+
+RUN python -m pip install --no-cache-dir \
+    torch==2.5.1 \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark && \
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html

@@ -1,0 +1,41 @@
+defaults:
+  - /prediction
+  - /dataset: Local
+  - /model: OneFormer3D
+  - /model.tile_merger: OverlapBased
+  - _self_
+
+task: panoptic_segmentation
+ckpt_path: /workspace/overlap_merging_1-2899-0.24.ckpt
+output_dir: "<insert output dir>"
+cache_dir: "<insert cache dir>"
+log_dir: "<insert log dir>"
+num_sanity_val_steps: 0
+output_format: laz
+subsets:
+  - test
+precision: 16-mixed
+seed: 42
+deterministic: True
+
+dataset:
+  directory: "<insert dataset dir>"
+  downsampling_voxel_size: 0.2
+  overwrite_cache: True
+  num_processes: 1
+
+dataloading:
+  batch_size: 2
+  input_tile_width: 31
+  input_buffer_width: 0.5
+  input_tile_stride: 29
+  max_points_per_tile: 640000
+  num_workers: 32
+
+model:
+  tile_merger:
+    merging_criterion: iou
+    merging_threshold: 0.5
+    compute_overlap_only_for_overlapping_area: True
+    discard_buffer: True
+    save_intermediate_results_dir: /workspace/data-2/pointtorch/intermediate_results/tile_merging
