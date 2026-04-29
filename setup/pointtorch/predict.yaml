@@ -6,12 +6,12 @@ defaults:
   - _self_
 
 task: panoptic_segmentation
-ckpt_path: /workspace/overlap_merging_1-2899-0.24.ckpt
+ckpt_path: "<insert checkpoint path>"
 output_dir: "<insert output dir>"
 cache_dir: "<insert cache dir>"
 log_dir: "<insert log dir>"
 num_sanity_val_steps: 0
-output_format: laz
+output_format: ply
 subsets:
   - test
 precision: 16-mixed
@@ -28,14 +28,21 @@ dataloading:
   batch_size: 2
   input_tile_width: 31
   input_buffer_width: 0.5
-  input_tile_stride: 29
+  input_tile_stride: 27
   max_points_per_tile: 640000
   num_workers: 32
 
 model:
+  oneformer_3d_head:
+    max_instances: 300
+    query_initializers:
+      - type: "forest_former_3d"
+        num_instance_queries: 300
+        semantic_masking_head: binary
+        target_classes:
+          - tree
   tile_merger:
     merging_criterion: iou
     merging_threshold: 0.5
     compute_overlap_only_for_overlapping_area: True
     discard_buffer: True
-    save_intermediate_results_dir: /workspace/data-2/pointtorch/intermediate_results/tile_merging

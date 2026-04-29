@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import ContextManager, Optional
+from typing import Any, cast, ContextManager, Dict, Optional, Union
 import uuid
 
 import fire
@@ -17,12 +17,13 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
-    input_file: str,
-    output_dir: str,
-    source_dir: str = "/workspace/pointtorch_dev",
+    input_file: Union[str, Path],
+    output_dir: Union[str, Path],
+    source_dir: Union[str, Path] = "/workspace/pointtorch_dev",
     performance_metrics_file: Optional[str] = None,
     config: Optional[str] = None,
     checkpoint_path: Optional[str] = None,
+    config_overrides: Optional[Dict[str, Any]] = None,
 ) -> None:
     """
     Script to process point cloud files with pointtorch.
@@ -35,6 +36,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
         config: Path to a YAML file containing the prediction configuration for pointtorch.
         checkpoint_path: Path of the model checkpoint file.
+        config_overrides: Override options for the model configuration.
     """
 
     if performance_metrics_file is not None and "linux" not in sys.platform:
@@ -51,10 +53,41 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         tmp_dir_path.mkdir(exist_ok=True, parents=True)
         cache_dir = tmp_dir_path / "cache"
         log_dir = tmp_dir_path / "logs"
-        input_dir = tmp_dir_path / "input/unprocessed/test"
-        input_dir.mkdir(exist_ok=True, parents=True)
 
         tmp_output_dir = tmp_dir_path / "output"
+
+        config_path = "/workspace"
+        config_name = "predict"
+
+        if config is not None:
+            config_path = str(Path(config).parent)
+            config_name = Path(config).stem
+
+        command = [
+            "/workspace/venv_pointtree_former/bin/python",
+            f"{source_dir}/scripts/predict.py",
+            "--config-path",
+            config_path,
+            "--config-name",
+            config_name,
+            f"output_dir={str(tmp_output_dir.resolve())}",
+            f"log_dir={str(log_dir.resolve())}",
+        ]
+        if checkpoint_path is not None:
+            command.append(f"ckpt_path={checkpoint_path}")
+        if config_overrides is not None:
+            command.extend([f"{param_name}={param_value}" for param_name, param_value in config_overrides.items()])
+
+        dataset_dir = tmp_dir_path / "dataset"
+        if config_overrides is not None:
+            if "cache_dir" not in config_overrides:
+                command.append(f"cache_dir={str(cache_dir.resolve())}")
+            else:
+                dataset_dir = Path(cast(str, config_overrides.get("cache_dir"))) / "dataset"
+        command.append(f"dataset.directory={str(dataset_dir.resolve())}")
+
+        input_dir = dataset_dir / "unprocessed/test"
+        input_dir.mkdir(exist_ok=True, parents=True)
 
         file_name = Path(input_file).name
         file_stem = Path(input_file).stem
@@ -73,28 +106,6 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
         point_cloud.to(point_cloud_path)
         del point_cloud
-
-        config_path = "/workspace"
-        config_name = "predict"
-
-        if config is not None:
-            config_path = str(Path(config).parent)
-            config_name = Path(config).stem
-
-        command = [
-            "/workspace/venv_pointtorch/bin/python",
-            f"{source_dir}/scripts/predict.py",
-            "--config-path",
-            config_path,
-            "--config-name",
-            config_name,
-            f"output_dir={str(tmp_output_dir.resolve())}",
-            f"cache_dir={str(cache_dir.resolve())}",
-            f"log_dir={str(log_dir.resolve())}",
-            f"dataset.directory={str(input_dir.parent.parent.resolve())}",
-        ]
-        if checkpoint_path is not None:
-            command.append(f"ckpt_path={checkpoint_path}")
 
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
@@ -116,8 +127,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_point_cloud["classification_prediction"] = predicted_point_cloud["classification_prediction"].astype(
             np.uint32
         )
-        input_point_cloud["coarse_classification_prediction"] = predicted_point_cloud[
-            "coarse_classification_prediction"
+        input_point_cloud["classification_prediction_binary"] = predicted_point_cloud[
+            "classification_binary_prediction"
         ].astype(np.uint32)
 
         input_point_cloud.to(output_dir_path / file_name)
