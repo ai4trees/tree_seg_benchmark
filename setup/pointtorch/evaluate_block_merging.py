@@ -178,6 +178,12 @@ def run_block_merging_ablations(
         else:
             use_soft_overlap = False
 
+        if target_setting == "score_based_merging":
+            run_output_dir = Path(output_dir) / "merging_score_based"
+        else:
+            setting_str = str(param_combination[target_setting]).replace("_", "-")
+            run_output_dir = Path(output_dir) / f"{target_setting}_{setting_str}"
+
         config_overrides = {
             "dataset.overwrite_cache": False,
             "cache_dir": input_dir / "pointtorch_cache",
@@ -186,6 +192,8 @@ def run_block_merging_ablations(
             "dataloading.input_tile_stride": tile_stride,
             "model.oneformer_3d_head.max_instances": num_instance_queries,
             "model.oneformer_3d_head.query_initializers.0.num_instance_queries": 100,
+            "model.save_intermediate_inputs_dir": run_output_dir / "inputs",
+            "model.save_intermediate_results_dir": run_output_dir / "intermediate_results",
         }
 
         tile_merger_config: Dict[str, Any]
@@ -202,12 +210,6 @@ def run_block_merging_ablations(
                 "model.mask_write_resolution": param_combination["mask_write_resolution"],
             }
         config_overrides.update(tile_merger_config)
-
-        if target_setting == "score_based_merging":
-            run_output_dir = Path(output_dir) / "merging_score_based"
-        else:
-            setting_str = str(param_combination[target_setting]).replace("_", "-")
-            run_output_dir = Path(output_dir) / f"{target_setting}_{setting_str}"
 
         try:
             for input_file in test_files:
