@@ -111,6 +111,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             point_cloud.to(point_cloud_path)
             del point_cloud
 
+        output_dir_path.mkdir(exist_ok=True, parents=True)
+        if performance_metrics_file is not None:
+            Path(performance_metrics_file).parent.mkdir(exist_ok=True, parents=True)
+
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
             profiler = SubprocessProfiler(performance_metrics_file)
