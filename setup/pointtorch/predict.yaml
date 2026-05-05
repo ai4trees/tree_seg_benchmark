@@ -11,7 +11,7 @@ output_dir: "<insert output dir>"
 cache_dir: "<insert cache dir>"
 log_dir: "<insert log dir>"
 num_sanity_val_steps: 0
-output_format: ply
+output_format: laz
 subsets:
   - test
 precision: 16-mixed
@@ -45,4 +45,4 @@ model:
     merging_criterion: iou
     merging_threshold: 0.5
     compute_overlap_only_for_overlapping_area: True
-    discard_buffer: True
+    discard_buffer_threshold: 0.75

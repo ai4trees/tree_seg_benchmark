@@ -78,7 +78,6 @@ def run_block_merging_ablations(
     output_dir: Union[str, Path],
     source_dir: str,
     checkpoint_path: Optional[str] = None,
-    invalid_instance_id: int = 0,
     overwrite_existing: bool = False,
 ) -> None:
     """
@@ -125,21 +124,8 @@ def run_block_merging_ablations(
         "merging_threshold": [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
     }
 
-    test_files = ["unprocessed/BlueCat_RN_merged_trees_val.ply"]
+    test_files = ["BlueCat_RN_merged_trees_val.laz"]
 
-    # ensure that target instance IDs in the input point clouds are consecutive
-    reader = PointCloudReader()
-    for file in test_files:
-        file_path = Path(input_dir) / file
-        if file_path.suffix.removeprefix(".") in reader.supported_file_formats():
-            point_cloud = read(file_path)
-            point_cloud["treeID"] = make_labels_consecutive(
-                point_cloud["treeID"].to_numpy(),
-                start_id=invalid_instance_id + 1,
-                ignore_id=invalid_instance_id,
-                inplace=True,
-            )
-            point_cloud.to(file_path)
 
     score_based_merging_settings = deepcopy(baseline_setting)
     score_based_merging_settings.update(score_merging_baseline_settings)
@@ -160,11 +146,9 @@ def run_block_merging_ablations(
         overlap_width = param_combination["overlap_width"]
         tile_stride = tile_width - overlap_width
 
-        total_tile_width = param_combination["tile_width"] + 2 * param_combination["buffer_width"]
-
         # adjust the number of instance queries to the tile area to make results comparable
         # the default setting of ForestFormer3D is 300 queries for cylinders with 32 m radius
-        num_instance_queries = int(np.ceil(300 * (total_tile_width / 32) ** 2))
+        num_instance_queries = int(np.ceil(300 * (param_combination["tile_width"] / 32) ** 2))
 
         print("Number of instance queries", num_instance_queries)
         print("#######################################################")
@@ -186,15 +170,16 @@ def run_block_merging_ablations(
 
         config_overrides = {
             "dataset.overwrite_cache": False,
-            "cache_dir": input_dir / "pointtorch_cache",
+            "cache_dir": output_dir / "pointtorch_cache",
             "dataloading.input_tile_width": tile_width,
             "dataloading.input_buffer_width": buffer_width,
             "dataloading.input_tile_stride": tile_stride,
             "model.oneformer_3d_head.max_instances": num_instance_queries,
             "model.oneformer_3d_head.query_initializers.0.num_instance_queries": 100,
-            "model.save_intermediate_inputs_dir": run_output_dir / "inputs",
-            "model.save_intermediate_results_dir": run_output_dir / "intermediate_results",
         }
+
+        if target_setting in ["score_based_merging", "tile_width", "buffer_width", "overlap_width"]:
+            config_overrides["model.save_input_dir"] = run_output_dir / "inputs",
 
         tile_merger_config: Dict[str, Any]
         if param_combination["tile_merger"] == "score_based":

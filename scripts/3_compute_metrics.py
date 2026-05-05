@@ -147,7 +147,9 @@ def _get_datasets(  # pylint: disable=too-many-branches
     if "TreeLearn" in datasets:
         dataset_objects["TreeLearn"] = TreeLearnDataset(dataset_folder)
     if "WythamWoodsBenchmarking" in datasets:
-        dataset_objects["WythamWoodsBenchmarking"] = WythamWoodsDataset(dataset_folder, version="benchmarking")
+        dataset_objects["WythamWoodsBenchmarking"] = WythamWoodsDataset(
+            dataset_folder, version="benchmarking", subset=other_subset
+        )
     if "WythamWoodsTreeLearn" in datasets:
         dataset_objects["WythamWoodsTreeLearn"] = WythamWoodsDataset(
             dataset_folder, version="tree_learn", subset=other_subset
@@ -173,14 +175,14 @@ def _get_voxel_sizes(voxel_sizes: Union[float, List[float]]) -> List[float]:
 def _get_metrics_file_path(
     metrics_folder: Union[str, Path],
     matching_method: str,
-    algorithm: str,
-    dataset: str,
     file_id: str,
     description: str,
     voxel_size: float,
     *,
     prefix: str = "metrics",
     suffix: str = "csv",
+    algorithm: Optional[str] = None,
+    dataset: Optional[str] = None,
     repetition_idx: Optional[int] = None,
 ) -> Path:
     """
@@ -197,12 +199,19 @@ def _get_metrics_file_path(
     if not isinstance(metrics_folder, Path):
         metrics_folder = Path(metrics_folder)
 
-    return (
-        metrics_folder
-        / matching_method
-        / (f"{algorithm}-{repetition_idx}" if repetition_idx is not None else algorithm)
-        / f"{prefix}_{dataset}_{file_id.replace('/', '_')}{description}{resolution_str}.{suffix}"
-    )
+    metrics_file_path = metrics_folder / matching_method
+
+    if algorithm is not None:
+        metrics_file_path = metrics_file_path / (
+            f"{algorithm}-{repetition_idx}" if repetition_idx is not None else algorithm
+        )
+
+    if dataset is not None:
+        file_name = f"{prefix}_{dataset}_{file_id.replace('/', '_')}{description}{resolution_str}.{suffix}"
+    else:
+        file_name = f"{prefix}_{file_id.replace('/', '_')}{description}{resolution_str}.{suffix}"
+
+    return metrics_file_path / file_name
 
 
 def drop_duplicate_files(
@@ -740,6 +749,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     uncertain_instance_id: int = -1,
     failures: Optional[Union[str, List[str]]] = None,
     num_repetitions: int = 1,
+    ignore_missing_files: bool = False,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
 
@@ -791,7 +801,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 point_cloud = read(preprocessed_file_path)
                                 point_cloud["instance_id_prediction"] = 0
                             else:
-                                raise ValueError(f"File {file_path} does not exist.")
+                                if ignore_missing_files:
+                                    continue
+                                else:
+                                    raise ValueError(f"File {file_path} does not exist.")
                         else:
                             point_cloud = read(file_path)
 
@@ -1953,6 +1966,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
     detection_metrics_matching_method: str = "panoptic_segmentation",
     invalid_instance_id: int = 0,
     min_precision_fp: float = 0.5,
+    repetition_idx: int = 0,
 ):
     """
     Exports the processed point clouds with columns :code:`tp_instance`, code:`fp_instance`, and :code:`fn_instance`,
@@ -1977,31 +1991,33 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
 
             for dataset_name, dataset in dataset_objects.items():
                 print(dataset_name)
-                dataset_folder_path = Path(algorithm_folder) / dataset_name
+                dataset_folder_path = Path(algorithm_folder) / dataset.__class__.name
                 for file_id, _ in dataset.files():
                     print(f"  {file_id}")
 
                     matched_target_ids_file = _get_metrics_file_path(
                         Path(per_file_metrics_folder) / "instance_detection",
                         detection_metrics_matching_method,
-                        algorithm,
-                        dataset_name,
                         file_id,
                         "",
                         voxel_size,
                         prefix="matched_target_ids",
                         suffix="npy",
+                        algorithm=algorithm,
+                        dataset=dataset_name,
+                        repetition_idx=repetition_idx,
                     )
                     matched_predicted_ids_file = _get_metrics_file_path(
                         Path(per_file_metrics_folder) / "instance_detection",
                         detection_metrics_matching_method,
-                        algorithm,
-                        dataset_name,
                         file_id,
                         "",
                         voxel_size,
                         prefix="matched_predicted_ids",
                         suffix="npy",
+                        algorithm=algorithm,
+                        dataset=dataset_name,
+                        repetition_idx=repetition_idx,
                     )
 
                     matched_target_ids = np.load(matched_target_ids_file)
