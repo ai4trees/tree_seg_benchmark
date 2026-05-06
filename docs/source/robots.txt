@@ -1,3 +1,0 @@
-User-agent: *
-
-Sitemap: https://ai4trees.github.io/tree_seg_benchmark/TREE_SEG_BENCHMARK_VERSION/sitemap.xml
