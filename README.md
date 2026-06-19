@@ -1,8 +1,3 @@
-# Algorithms for Segmenting Individual Trees from LiDAR Point Clouds: Benchmarking and Practical Evaluation
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![CI](https://github.com/ai4trees/pointtorch/actions/workflows/code-quality-main.yml/badge.svg)](https://github.com/ai4trees/tree_seg_benchmark/actions/workflows/code-quality-main.yml)
-
 ## Get Started
 
 ### Installation
@@ -20,11 +15,7 @@ First you have to install the Python package and its dependencies:
     ```bash
     python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
     ```
-6. Clone our repository:
-    ```bash
-    git clone https://github.com/ai4trees/tree_seg_benchmark.git
-    ```
-7. Install our Python package:
+7. Install our Python package by running the following command inside root directory:
     ```bash
     cd tree_seg_benchmark
     python -m pip install .

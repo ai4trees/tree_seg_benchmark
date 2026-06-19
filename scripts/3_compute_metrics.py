@@ -218,10 +218,33 @@ def _get_metrics_file_path(
     return metrics_file_path / file_name
 
 
-def _safe_divide(numerator: Union[int, float], denominator: Union[int, float]) -> float:
-    if denominator == 0:
-        return np.nan
-    return float(numerator / denominator)
+def _nanmean(values: npt.ArrayLike) -> float:
+    values = np.asarray(values, dtype=float)
+    return np.nanmean(values) if np.isfinite(values).any() else np.nan
+
+
+def _rowwise_nanmean(values: npt.NDArray) -> npt.NDArray:
+    values = np.asarray(values, dtype=float)
+    means = np.full(values.shape[0], fill_value=np.nan, dtype=np.float64)
+    valid_rows = np.isfinite(values).any(axis=1)
+    means[valid_rows] = np.nanmean(values[valid_rows], axis=1)
+    return means
+
+
+def _safe_divide(numerator: Union[int, float, npt.NDArray], denominator: Union[int, float, npt.NDArray]) -> Union[float, npt.NDArray]:
+    if isinstance(denominator, (int, float)):
+        if denominator == 0:
+            if isinstance(numerator, (int, float)):
+                return np.nan
+            else:
+                return np.full(len(numerator), fill_value=np.nan, dtype=np.float64)
+    else:
+        mask = denominator != 0
+        result = np.full(len(denominator), fill_value=np.nan, dtype=np.float64)
+        result[mask] = np.asarray(numerator)[mask] / denominator[mask]
+        return result
+
+    return numerator / denominator
 
 
 def _semantic_class_prefix(class_name: str) -> str:
@@ -366,6 +389,9 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
     *,
     metrics_per_file: Optional[pd.DataFrame] = None,
     metrics_per_file_per_instance: Optional[pd.DataFrame] = None,
+    average_semantic_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
+    average_detection_metrics: Literal["global", "per_point_cloud"] = "global",
+    average_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
 ) -> pd.DataFrame:
     """
     Computes the total per-group metrics, aggregating the results of all files.
@@ -373,6 +399,14 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
 
     if metrics_per_file is None and metrics_per_file_per_instance is None:
         raise ValueError("Either metrics_per_file and metrics_per_file_per_instance must not be None.")
+    if average_semantic_segmentation_metrics not in ["global", "per_point_cloud"]:
+        raise ValueError(
+            f"Invalid semantic segmentation averaging mode: {average_semantic_segmentation_metrics}."
+        )
+    if average_detection_metrics not in ["global", "per_point_cloud"]:
+        raise ValueError(f"Invalid detection averaging mode: {average_detection_metrics}.")
+    if average_segmentation_metrics not in ["global", "per_point_cloud"]:
+        raise ValueError(f"Invalid segmentation averaging mode: {average_segmentation_metrics}.")
 
     total_metrics = {}
     if metrics_per_file is not None:
@@ -399,6 +433,12 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
             metrics_per_file_per_instance, drop_for_instance_duplicates=group_by != "Dataset"
         )
 
+    def _point_cloud_columns(df: pd.DataFrame) -> List[str]:
+        columns = ["File"]
+        if "Dataset" in df.columns:
+            columns.insert(0, "Dataset")
+        return columns
+
     total_metrics["File"] = "Total"
 
     if (
@@ -415,21 +455,40 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
         total_metrics["DetectionFP"] = fp
         total_metrics["DetectionFN"] = fn
 
-        if (tp + fp) > 0:
-            total_metrics["DetectionPrecision"] = tp / (tp + fp)
-            total_metrics["DetectionCommissionError"] = fp / (tp + fp)
+        if average_detection_metrics == "global":
+            total_metrics["DetectionPrecision"] = _safe_divide(tp, tp + fp)
+            total_metrics["DetectionCommissionError"] = _safe_divide(fp, tp + fp)
+            total_metrics["DetectionRecall"] = _safe_divide(tp, tp + fn)
+            total_metrics["DetectionOmissionError"] = _safe_divide(fn, tp + fn)
+            total_metrics["DetectionF1Score"] = _safe_divide(2 * tp, 2 * tp + fn + fp)
         else:
-            total_metrics["DetectionPrecision"] = np.nan
-            total_metrics["DetectionCommissionError"] = np.nan
+            detection_metrics_per_file = (
+                metrics_per_file[_point_cloud_columns(metrics_per_file) + ["DetectionTP", "DetectionFP", "DetectionFN"]]
+                .groupby(_point_cloud_columns(metrics_per_file), dropna=False, as_index=False)
+                .sum()
+            )
+            detection_tp_per_file = detection_metrics_per_file["DetectionTP"].to_numpy()
+            detection_fp_per_file = detection_metrics_per_file["DetectionFP"].to_numpy()
+            detection_fn_per_file = detection_metrics_per_file["DetectionFN"].to_numpy()
 
-        if (tp + fn) > 0:
-            total_metrics["DetectionRecall"] = tp / (tp + fn)
-            total_metrics["DetectionOmissionError"] = fn / (tp + fn)
-        else:
-            total_metrics["DetectionRecall"] = np.nan
-            total_metrics["DetectionOmissionError"] = np.nan
-
-        total_metrics["DetectionF1Score"] = 2 * tp / (2 * tp + fn + fp)
+            total_metrics["DetectionPrecision"] = _nanmean(
+                _safe_divide(detection_tp_per_file, detection_tp_per_file + detection_fp_per_file)
+            )
+            total_metrics["DetectionCommissionError"] = _nanmean(
+                _safe_divide(detection_fp_per_file, detection_tp_per_file + detection_fp_per_file)
+            )
+            total_metrics["DetectionRecall"] = _nanmean(
+                _safe_divide(detection_tp_per_file, detection_tp_per_file + detection_fn_per_file)
+            )
+            total_metrics["DetectionOmissionError"] = _nanmean(
+                _safe_divide(detection_fn_per_file, detection_tp_per_file + detection_fn_per_file)
+            )
+            total_metrics["DetectionF1Score"] = _nanmean(
+                _safe_divide(
+                    2 * detection_tp_per_file,
+                    2 * detection_tp_per_file + detection_fn_per_file + detection_fp_per_file,
+                )
+            )
 
     semantic_tp_columns = []
     if metrics_per_file is not None:
@@ -443,38 +502,101 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
         semantic_class_names = [
             column.removeprefix("SemanticSegmentation").removesuffix("TP") for column in semantic_tp_columns
         ]
-        for class_name in semantic_class_names:
-            prefix = f"SemanticSegmentation{class_name}"
-            for suffix in ["TP", "FP", "FN"]:
-                column = f"{prefix}{suffix}"
-                if column not in metrics_per_file.columns:
-                    raise ValueError(f"Missing semantic segmentation count column: {column}.")
-                total_metrics[column] = int(np.nansum(metrics_per_file[column].to_numpy()))
+        if average_semantic_segmentation_metrics == "global":
+            for class_name in semantic_class_names:
+                prefix = f"SemanticSegmentation{class_name}"
+                for suffix in ["TP", "FP", "FN"]:
+                    column = f"{prefix}{suffix}"
+                    if column not in metrics_per_file.columns:
+                        raise ValueError(f"Missing semantic segmentation count column: {column}.")
+                    total_metrics[column] = int(np.nansum(metrics_per_file[column].to_numpy()))
+            _update_semantic_segmentation_metrics_from_counts(total_metrics, semantic_class_names)
+        else:
+            semantic_count_columns = []
+            for class_name in semantic_class_names:
+                prefix = f"SemanticSegmentation{class_name}"
+                for suffix in ["TP", "FP", "FN"]:
+                    column = f"{prefix}{suffix}"
+                    if column not in metrics_per_file.columns:
+                        raise ValueError(f"Missing semantic segmentation count column: {column}.")
+                    semantic_count_columns.append(column)
 
-        _update_semantic_segmentation_metrics_from_counts(total_metrics, semantic_class_names)
+            semantic_metrics_per_file = (
+                metrics_per_file[_point_cloud_columns(metrics_per_file) + semantic_count_columns]
+                .groupby(_point_cloud_columns(metrics_per_file), dropna=False, as_index=False)
+                .sum()
+            )
+
+            iou_per_class = []
+            precision_per_class = []
+            recall_per_class = []
+            f1_score_per_class = []
+
+            for class_name in semantic_class_names:
+                prefix = f"SemanticSegmentation{class_name}"
+                tp_per_file = semantic_metrics_per_file[f"{prefix}TP"].to_numpy()
+                fp_per_file = semantic_metrics_per_file[f"{prefix}FP"].to_numpy()
+                fn_per_file = semantic_metrics_per_file[f"{prefix}FN"].to_numpy()
+
+                total_metrics[f"{prefix}TP"] = int(tp_per_file.sum())
+                total_metrics[f"{prefix}FP"] = int(fp_per_file.sum())
+                total_metrics[f"{prefix}FN"] = int(fn_per_file.sum())
+
+                iou = _safe_divide(tp_per_file, tp_per_file + fp_per_file + fn_per_file)
+                precision = _safe_divide(tp_per_file, tp_per_file + fp_per_file)
+                recall = _safe_divide(tp_per_file, tp_per_file + fn_per_file)
+                f1_score = _safe_divide(2 * tp_per_file, 2 * tp_per_file + fp_per_file + fn_per_file)
+
+                total_metrics[f"{prefix}IoU"] = _nanmean(iou)
+                total_metrics[f"{prefix}Precision"] = _nanmean(precision)
+                total_metrics[f"{prefix}Recall"] = _nanmean(recall)
+                total_metrics[f"{prefix}F1Score"] = _nanmean(f1_score)
+
+                iou_per_class.append(iou)
+                precision_per_class.append(precision)
+                recall_per_class.append(recall)
+                f1_score_per_class.append(f1_score)
+
+            total_metrics["SemanticSegmentationMeanIoU"] = _nanmean(
+                _rowwise_nanmean(np.column_stack(iou_per_class))
+            )
+            total_metrics["SemanticSegmentationMeanPrecision"] = _nanmean(
+                _rowwise_nanmean(np.column_stack(precision_per_class))
+            )
+            total_metrics["SemanticSegmentationMeanRecall"] = _nanmean(
+                _rowwise_nanmean(np.column_stack(recall_per_class))
+            )
+            total_metrics["SemanticSegmentationMeanF1Score"] = _nanmean(
+                _rowwise_nanmean(np.column_stack(f1_score_per_class))
+            )
 
     if metrics_per_file_per_instance is not None:
-        if "SegmentationIoU" in metrics_per_file_per_instance.columns:
-            if (~metrics_per_file_per_instance["SegmentationIoU"].isna()).sum() > 0:
-                total_metrics["SegmentationMeanIoU"] = np.nanmean(
-                    metrics_per_file_per_instance["SegmentationIoU"].to_numpy()
+        segmentation_metric_columns = [
+            column
+            for column in ["SegmentationIoU", "SegmentationPrecision", "SegmentationRecall"]
+            if column in metrics_per_file_per_instance.columns
+        ]
+        segmentation_output_names = {
+            "SegmentationIoU": "SegmentationMeanIoU",
+            "SegmentationPrecision": "SegmentationMeanPrecision",
+            "SegmentationRecall": "SegmentationMeanRecall",
+        }
+
+        if average_segmentation_metrics == "global":
+            for column in segmentation_metric_columns:
+                total_metrics[segmentation_output_names[column]] = _nanmean(
+                    metrics_per_file_per_instance[column].to_numpy()
                 )
-            else:
-                total_metrics["SegmentationMeanIoU"] = np.nan
-        if (~metrics_per_file_per_instance["SegmentationPrecision"].isna()).sum() > 0:
-            if len(metrics_per_file_per_instance) > 0:
-                total_metrics["SegmentationMeanPrecision"] = np.nanmean(
-                    metrics_per_file_per_instance["SegmentationPrecision"].to_numpy()
+        else:
+            segmentation_metrics_per_file = (
+                metrics_per_file_per_instance[_point_cloud_columns(metrics_per_file_per_instance) + segmentation_metric_columns]
+                .groupby(_point_cloud_columns(metrics_per_file_per_instance), dropna=False, as_index=False)
+                .agg({column: "mean" for column in segmentation_metric_columns})
+            )
+            for column in segmentation_metric_columns:
+                total_metrics[segmentation_output_names[column]] = _nanmean(
+                    segmentation_metrics_per_file[column].to_numpy()
                 )
-            else:
-                total_metrics["SegmentationMeanPrecision"] = np.nan
-        if (~metrics_per_file_per_instance["SegmentationRecall"].isna()).sum() > 0:
-            if len(metrics_per_file_per_instance) > 0:
-                total_metrics["SegmentationMeanRecall"] = np.nanmean(
-                    metrics_per_file_per_instance["SegmentationRecall"].to_numpy()
-                )
-            else:
-                total_metrics["SegmentationMeanRecall"] = np.nan
 
     return pd.DataFrame([total_metrics])
 
@@ -507,6 +629,9 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
     decimals: Optional[int] = None,
     exclude_duplicate_files: bool = True,
     compute_semantic_segmentation_metrics: bool = False,
+    average_semantic_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
+    average_detection_metrics: Literal["global", "per_point_cloud"] = "global",
+    average_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
 ):
     """
     Computes the metrics per group for a given grouping criterion and saves them as CSV files.
@@ -781,6 +906,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                 total_metrics = compute_total_metrics(
                                     group_by,
                                     metrics_per_file=current_metrics,
+                                    average_detection_metrics=average_detection_metrics,
                                 )
                                 total_metrics["Repetition"] = repetition_idx
                                 detection_metrics[matching_method].append(total_metrics)
@@ -797,6 +923,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                 total_metrics = compute_total_metrics(
                                     group_by,
                                     metrics_per_file=current_metrics,
+                                    average_semantic_segmentation_metrics=average_semantic_segmentation_metrics,
                                 )
                                 total_metrics["Repetition"] = repetition_idx
                                 semantic_metrics.append(total_metrics)
@@ -824,6 +951,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                     group_by,
                                     metrics_per_file=current_metrics_per_file,
                                     metrics_per_file_per_instance=current_metrics_per_file_per_instance,
+                                    average_segmentation_metrics=average_segmentation_metrics,
                                 )
                                 total_metrics["Repetition"] = repetition_idx
                                 seg_metrics[matching_method].append(total_metrics)
@@ -839,6 +967,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                     total_metrics = compute_total_metrics(
                                         group_by,
                                         metrics_per_file_per_instance=current_metrics,
+                                        average_segmentation_metrics=average_segmentation_metrics,
                                     )
                                     total_metrics["Repetition"] = repetition_idx
                                     metrics_per_partition_i[matching_method].append(total_metrics)
@@ -852,6 +981,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                 ("instance_segmentation", "per_instance", seg_metrics_per_instance),
             ]:
                 for matching_method in (metrics_j.keys() if isinstance(metrics_j, dict) else [None]):
+                    if metric_type == "semantic_segmentation" and len(metrics_j) == 0:
+                        continue
                     if (matching_method is None and len(metrics_j) > 0) or len(metrics_j[matching_method]) > 0:
                         if matching_method is None:
                             metrics_df = pd.concat(metrics_j)
