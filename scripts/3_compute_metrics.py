@@ -1030,6 +1030,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     min_tree_height_fp: float = 0.0,
     invalid_instance_id: int = 0,
     uncertain_instance_id: int = -1,
+    count_fp_if_matched_with_fn: bool = True,
     failures: Optional[Union[str, List[str]]] = None,
     num_repetitions: int = 1,
     ignore_missing_files: bool = False,
@@ -1201,7 +1202,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             labeled_mask = point_cloud["is_labeled"].to_numpy().astype(bool)
 
                         for matching_method in detection_metrics_matching_methods:
-                            matched_target_ids, matched_predicted_ids, _ = match_instances(
+                            detection_matching_results = match_instances(
                                 target_instance_ids,
                                 predicted_instance_ids,
                                 xyz=point_cloud.xyz(),
@@ -1211,7 +1212,14 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 min_tree_height_fp=min_tree_height_fp,
                                 min_precision_fp=0.5,
                                 labeled_mask=labeled_mask,
+                                return_best_matches=not count_fp_if_matched_with_fn,
                             )
+                            matched_target_ids, matched_predicted_ids = detection_matching_results[:2]
+                            best_target_ids_per_prediction = None
+                            best_predicted_ids_per_target = None
+                            if not count_fp_if_matched_with_fn:
+                                best_target_ids_per_prediction = detection_matching_results[3]
+                                best_predicted_ids_per_target = detection_matching_results[4]
 
                             detection_metrics = instance_detection_metrics(
                                 target_instance_ids,
@@ -1220,6 +1228,9 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 matched_target_ids,
                                 invalid_instance_id=invalid_instance_id,
                                 uncertain_instance_id=uncertain_instance_id,
+                                count_fp_if_matched_with_fn=count_fp_if_matched_with_fn,
+                                best_target_ids_per_prediction=best_target_ids_per_prediction,
+                                best_predicted_ids_per_target=best_predicted_ids_per_target,
                             )
 
                             metrics_df = pd.DataFrame([detection_metrics])
