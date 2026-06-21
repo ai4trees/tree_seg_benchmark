@@ -9,7 +9,7 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 from pointtorch import read
-from pointtorch.operations.numpy import make_labels_consecutive
+from pointtorch.operations.numpy import make_labels_consecutive, voxel_downsampling
 from pointtree.evaluation import (
     match_instances,
     instance_detection_metrics,
@@ -232,9 +232,9 @@ def _rowwise_nanmean(values: npt.NDArray) -> npt.NDArray:
 
 
 def _safe_divide(numerator: Union[int, float, npt.NDArray], denominator: Union[int, float, npt.NDArray]) -> Union[float, npt.NDArray]:
-    if isinstance(denominator, (int, float)):
+    if not hasattr(denominator, "len"):
         if denominator == 0:
-            if isinstance(numerator, (int, float)):
+            if not hasattr(numerator, "len"):
                 return np.nan
             else:
                 return np.full(len(numerator), fill_value=np.nan, dtype=np.float64)
@@ -1028,7 +1028,8 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     compute_partition_metrics: bool = True,
     exclude_unlabeled_false_positives: bool = True,
     min_tree_height_fp: float = 0.0,
-    invalid_instance_id: int = 0,
+    target_invalid_instance_id: int = 0,
+    prediction_invalid_instance_id: int = 0,
     uncertain_instance_id: int = -1,
     count_fp_if_matched_with_fn: bool = False,
     failures: Optional[Union[str, List[str]]] = None,
@@ -1037,8 +1038,12 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     compute_semantic_segmentation_metrics: bool = False,
     class_to_id: Optional[Dict[str, int]] = None,
     target_class_to_id: Optional[Dict[str, int]] = None,
+    instance_segmentation_target_column: str = "instance_id",
+    instance_segmentation_prediction_column: str = "instance_id_prediction",
     semantic_segmentation_target_column: str = "classification",
     semantic_segmentation_prediction_column: str = "classification_prediction",
+    point_cloud_format: str = "laz",
+    repeat_downsampling: bool = False,
 ) -> None:
     """Computes the evaluation metrics for each dataset and algorithm."""
 
@@ -1075,12 +1080,12 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             / f"{algorithm}-{repetition_idx}"
                             / dataset.__class__.name
                             / file_id
-                        ).with_suffix(".laz")
+                        ).with_suffix(f".{point_cloud_format}")
 
                         if num_repetitions == 1 and not file_path.exists():
                             file_path = (
                                 Path(instance_segmentation_folder) / algorithm / dataset.__class__.name / file_id
-                            ).with_suffix(".laz")
+                            ).with_suffix(f".{point_cloud_format}")
 
                         if not file_path.exists():
                             if failures is not None and (
@@ -1088,7 +1093,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 or f"{algorithm}:{dataset_name}:{file_id}" in failures
                             ):
                                 point_cloud = read(preprocessed_file_path)
-                                point_cloud["instance_id_prediction"] = 0
+                                point_cloud[instance_segmentation_prediction_column] = prediction_invalid_instance_id
                             else:
                                 if ignore_missing_files:
                                     continue
@@ -1098,13 +1103,16 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             point_cloud = read(file_path)
 
                         if voxel_size > 0:
-                            downsampling_indices_path = (
-                                Path(dataset_folder)
-                                / dataset.__class__.name
-                                / "downsampling"
-                                / f"{file_id}_downsampling_{int(voxel_size * 100)}_cm_indices.npy"
-                            )
-                            downsampling_indices = np.load(downsampling_indices_path)
+                            if repeat_downsampling:
+                                _, downsampling_indices, _ = voxel_downsampling(point_cloud.xyz(), voxel_size, point_aggregation="nearest_neighbor")
+                            else:
+                                downsampling_indices_path = (
+                                    Path(dataset_folder)
+                                    / dataset.__class__.name
+                                    / "downsampling"
+                                    / f"{file_id}_downsampling_{int(voxel_size * 100)}_cm_indices.npy"
+                                )
+                                downsampling_indices = np.load(downsampling_indices_path)
                             point_cloud = point_cloud.iloc[downsampling_indices].copy()
 
                         path_args: Dict[str, Any] = {
@@ -1176,17 +1184,21 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             output_file.parent.mkdir(exist_ok=True, parents=True)
                             metrics_df.to_csv(output_file, index=False)
 
-                        target_instance_ids = point_cloud["instance_id"].to_numpy().astype(np.int64)
+                        target_instance_ids = point_cloud[instance_segmentation_target_column].to_numpy().astype(np.int64)
                         consecutive_target_instance_ids = make_labels_consecutive(
-                            target_instance_ids, ignore_id=invalid_instance_id
+                            target_instance_ids, ignore_id=target_invalid_instance_id
                         )
                         if (target_instance_ids != consecutive_target_instance_ids).any():
                             raise ValueError("Target instance IDs must be consecutive.")
                         del consecutive_target_instance_ids
 
-                        predicted_instance_ids = point_cloud["instance_id_prediction"].to_numpy().astype(np.int64)
+                        predicted_instance_ids = point_cloud[instance_segmentation_prediction_column].to_numpy().astype(np.int64)
+                        if prediction_invalid_instance_id != target_invalid_instance_id:
+                            # shift prediction so that invalid instance IDs are equal
+                            predicted_instance_ids = predicted_instance_ids - prediction_invalid_instance_id + target_invalid_instance_id
+
                         consecutive_predicted_instance_ids = make_labels_consecutive(
-                            predicted_instance_ids, ignore_id=invalid_instance_id
+                            predicted_instance_ids, ignore_id=target_invalid_instance_id
                         )
                         if (predicted_instance_ids != consecutive_predicted_instance_ids).any():
                             raise ValueError("Predicted instance IDs must be consecutive.")
@@ -1207,7 +1219,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 predicted_instance_ids,
                                 xyz=point_cloud.xyz(),
                                 method=matching_method,  # type: ignore[arg-type]
-                                invalid_instance_id=invalid_instance_id,
+                                invalid_instance_id=target_invalid_instance_id,
                                 uncertain_instance_id=uncertain_instance_id,
                                 min_tree_height_fp=min_tree_height_fp,
                                 min_precision_fp=0.5,
@@ -1226,7 +1238,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 predicted_instance_ids,
                                 matched_predicted_ids,
                                 matched_target_ids,
-                                invalid_instance_id=invalid_instance_id,
+                                invalid_instance_id=target_invalid_instance_id,
                                 uncertain_instance_id=uncertain_instance_id,
                                 count_fp_if_matched_with_fn=count_fp_if_matched_with_fn,
                                 best_target_ids_per_prediction=best_target_ids_per_prediction,
@@ -1267,7 +1279,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 predicted_instance_ids,
                                 xyz=point_cloud.xyz(),
                                 method=matching_method,  # type: ignore[arg-type]
-                                invalid_instance_id=invalid_instance_id,
+                                invalid_instance_id=target_invalid_instance_id,
                             )
 
                             path_args["metrics_folder"] = Path(output_folder) / "instance_segmentation"
@@ -1290,7 +1302,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 target_instance_ids,
                                 predicted_instance_ids,
                                 matched_predicted_ids,
-                                invalid_instance_id=invalid_instance_id,
+                                invalid_instance_id=target_invalid_instance_id,
                             )
 
                             segmentation_metrics_per_xy_partition = None
@@ -1308,7 +1320,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                     predicted_instance_ids,
                                     matched_predicted_ids,
                                     partition="xy",
-                                    invalid_instance_id=invalid_instance_id,
+                                    invalid_instance_id=target_invalid_instance_id,
                                     num_partitions=10,
                                 )
 
@@ -1321,7 +1333,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                     predicted_instance_ids,
                                     matched_predicted_ids,
                                     partition="z",
-                                    invalid_instance_id=invalid_instance_id,
+                                    invalid_instance_id=target_invalid_instance_id,
                                     num_partitions=10,
                                 )
 
