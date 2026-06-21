@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Any, cast, ContextManager, Dict, List, Optional, Union
+from typing import Any, cast, ContextManager, Dict, Optional, Union
 import uuid
 
 import fire
@@ -17,11 +17,11 @@ from tree_seg_benchmark.evaluation import SubprocessProfiler
 
 
 def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
-    input_files: Union[str, Path, List[Union[str, Path]]],
+    input_file: Union[str, Path],
     output_dir: Union[str, Path],
     source_dir: Union[str, Path] = "/workspace/pointtorch_dev",
     performance_metrics_file: Optional[str] = None,
-    config: Optional[Union[str, Path]] = None,
+    config: Optional[str] = None,
     checkpoint_path: Optional[str] = None,
     config_overrides: Optional[Dict[str, Any]] = None,
 ) -> None:
@@ -29,7 +29,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     Script to process point cloud files with pointtorch.
 
     Args:
-        input_files: Path of the point cloud files to process.
+        input_file: Path of the point cloud file to process.
         output_dir: Path of the directory in which to store the processing results.
         source_dir: Path of the directory containing the pointtorch_dev source code.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
@@ -86,34 +86,30 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
                 dataset_dir = Path(cast(str, config_overrides.get("cache_dir"))) / "dataset"
         command.append(f"dataset.directory={str(dataset_dir.resolve())}")
 
+        profiling_results_file = "detailed_performance_metrics"
+        command.append(f"profiler.dirpath={str(tmp_dir_path.resolve())}")
+        command.append(f"profiler.filename={profiling_results_file}")
+
         input_dir = dataset_dir / "unprocessed/test"
         input_dir.mkdir(exist_ok=True, parents=True)
 
-        if not isinstance(input_files, list):
-            input_files = [input_files]
+        file_name = Path(input_file).name
+        file_stem = Path(input_file).stem
 
-        for input_file in input_files:
-            file_name = Path(input_file).name
-            file_stem = Path(input_file).stem
+        point_cloud_path = input_dir / Path(input_file).name
 
-            point_cloud_path = input_dir / Path(input_file).name
-
-            point_cloud = read(input_file)
-            columns_to_keep = ["x", "y", "z"]
-            if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
-                intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
-                if intensities.max() <= 255:
-                    point_cloud["intensity"] = intensities / 255 * 65535
-                columns_to_keep.append("intensity")
-            point_cloud = point_cloud[columns_to_keep]
-            offset = point_cloud.xyz().mean(axis=0)
-            point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
-            point_cloud.to(point_cloud_path)
-            del point_cloud
-
-        output_dir_path.mkdir(exist_ok=True, parents=True)
-        if performance_metrics_file is not None:
-            Path(performance_metrics_file).parent.mkdir(exist_ok=True, parents=True)
+        point_cloud = read(input_file)
+        columns_to_keep = ["x", "y", "z"]
+        if "intensity" in point_cloud.columns and point_cloud["intensity"].max() > 0:
+            intensities = point_cloud["intensity"].to_numpy().astype(np.uint16)
+            if intensities.max() <= 255:
+                point_cloud["intensity"] = intensities / 255 * 65535
+            columns_to_keep.append("intensity")
+        point_cloud = point_cloud[columns_to_keep]
+        offset = point_cloud.xyz().mean(axis=0)
+        point_cloud[["x", "y", "z"]] = point_cloud.xyz() - offset
+        point_cloud.to(point_cloud_path)
+        del point_cloud
 
         profiler: ContextManager
         if "linux" in sys.platform and performance_metrics_file is not None:
@@ -124,27 +120,28 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         with profiler:
             subprocess.run(command, check=True, text=True, cwd=Path("/workspace").resolve(), shell=False)
 
-        for input_file in input_files:
-            file_name = Path(input_file).name
-            file_stem = Path(input_file).stem
+        output_file_path = (tmp_output_dir / "test" / file_stem).with_suffix(".laz")
 
-            output_file_path = (tmp_output_dir / "test" / file_stem).with_suffix(".laz")
+        input_point_cloud = read(input_file)
+        predicted_point_cloud = read(output_file_path)
 
-            input_point_cloud = read(input_file)
-            predicted_point_cloud = read(output_file_path)
+        input_point_cloud["instance_id_prediction"] = (predicted_point_cloud["instance_id_prediction"] + 1).astype(
+            np.uint32
+        )
+        input_point_cloud["classification_prediction"] = predicted_point_cloud["classification_prediction"].astype(
+            np.uint32
+        )
+        for column in ["classification_binary_prediction", "classification_detailed_pred"]:
+            if column in predicted_point_cloud:
+                input_point_cloud[column] = predicted_point_cloud[column].astype(np.uint32)
 
-            input_point_cloud["instance_id_prediction"] = (predicted_point_cloud["instance_id_prediction"] + 1).astype(
-                np.uint32
-            )
-            input_point_cloud["classification_prediction"] = predicted_point_cloud["classification_prediction"].astype(
-                np.uint32
-            )
-            input_point_cloud["classification_prediction_binary"] = predicted_point_cloud[
-                "classification_binary_prediction"
-            ].astype(np.uint32)
-
-            input_point_cloud.to(output_dir_path / file_name)
-            os.remove(output_file_path)
+        input_point_cloud.to(output_dir_path / file_name)
+        os.remove(output_file_path)
+    
+        shutil.move(
+            tmp_dir_path / f"predict-{profiling_results_file}.txt",
+            output_dir_path / f"{file_stem}_{profiling_results_file}.txt",
+        )
 
     finally:
         shutil.rmtree(tmp_dir_path)
