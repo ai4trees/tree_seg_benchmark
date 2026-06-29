@@ -632,12 +632,12 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
     average_semantic_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
     average_detection_metrics: Literal["global", "per_point_cloud"] = "global",
     average_segmentation_metrics: Literal["global", "per_point_cloud"] = "global",
+    semantic_segmentation_suffixes: Optional[List[str]] = None
 ):
     """
     Computes the metrics per group for a given grouping criterion and saves them as CSV files.
     """
-
-    algorithms, _ = _get_algorithms(algorithms=algorithms)
+    algorithms, algorithm_names = _get_algorithms(algorithms=algorithms)
     datasets_objects = _get_datasets(dataset_folder, datasets=datasets, subset=subset)
     evaluation_voxel_sizes = _get_voxel_sizes(voxel_sizes=voxel_sizes)
 
@@ -702,7 +702,7 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
         elif group_by == "Season":
             groups = ["leaf-on", "leaf-off"]
         elif group_by == "ForestType":
-            groups = ["coniferous", "deciduous", "mixed", "tropical"]
+            groups = ["coniferous", "deciduous", "mixed"]
         elif group_by == "StandDevelopmentStage":
             groups = ["pole stand", "timber stand", "mature stand", "overmature stand"]
         elif group_by == "Stratification":
@@ -747,6 +747,8 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
             seg_metrics_per_xy_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             seg_metrics_per_z_partition: Dict[str, List[pd.DataFrame]] = {m: [] for m in seg_metrics_matching_methods}
             for algorithm in algorithms:
+                algorithm_name = algorithm_names.get(algorithm, algorithm)
+
                 print(f"Evaluate {algorithm}...")
                 for group in groups:
                     detection_metrics_per_file: Dict[str, List[pd.DataFrame]] = {
@@ -826,28 +828,34 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                     detection_metrics_per_file[matching_method].append(current_metrics)
 
                                 if compute_semantic_segmentation_metrics:
-                                    path_args = {
-                                        "metrics_folder": Path(per_file_metrics_folder) / "semantic_segmentation",
-                                        "matching_method": None,
-                                        "algorithm": algorithm,
-                                        "dataset": dataset_id,
-                                        "file_id": file_id,
-                                        "description": "",
-                                        "voxel_size": voxel_size,
-                                        "repetition_idx": repetition_idx,
-                                    }
-                                    metrics_file_path = _get_metrics_file_path(**path_args)
-                                    if num_repetitions == 1 and not metrics_file_path.exists():
-                                        path_args["repetition_idx"] = None
-                                        metrics_file_path = _get_metrics_file_path(**path_args)
+                                    suffixes = semantic_segmentation_suffixes if semantic_segmentation_suffixes is not None else [""]
 
-                                    current_metrics = pd.read_csv(metrics_file_path)
-                                    if group_by != "Dataset":
-                                        current_metrics[group_by] = group
-                                    if "Repetition" not in current_metrics:
-                                        current_metrics["Repetition"] = 0
-                                    semantic_metrics.append(current_metrics)
-                                    semantic_metrics_per_file.append(current_metrics)
+                                    for suffix in suffixes:
+                                        path_args = {
+                                            "metrics_folder": Path(per_file_metrics_folder) / "semantic_segmentation",
+                                            "matching_method": None,
+                                            "algorithm": f"{algorithm}_{suffix}" if suffix != "" else algorithm,
+                                            "dataset": dataset_id,
+                                            "file_id": file_id,
+                                            "description": "",
+                                            "voxel_size": voxel_size,
+                                            "repetition_idx": repetition_idx,
+                                        }
+                                        metrics_file_path = _get_metrics_file_path(**path_args)
+                                        if num_repetitions == 1 and not metrics_file_path.exists():
+                                            path_args["repetition_idx"] = None
+                                            metrics_file_path = _get_metrics_file_path(**path_args)
+                                        
+                                        if suffix != "" and not metrics_file_path.exists():
+                                            continue
+
+                                        current_metrics = pd.read_csv(metrics_file_path)
+                                        if group_by != "Dataset":
+                                            current_metrics[group_by] = group
+                                        if "Repetition" not in current_metrics:
+                                            current_metrics["Repetition"] = 0
+                                        semantic_metrics.append(current_metrics)
+                                        semantic_metrics_per_file.append(current_metrics)
 
                                 for matching_method in segmentation_metrics_matching_methods:
                                     for description, metrics_dict in [
@@ -915,18 +923,25 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                         if len(semantic_metrics_per_file) > 0:
                             metrics_per_file_df = pd.concat(semantic_metrics_per_file)
 
-                            for repetition_idx in range(num_repetitions):
-                                current_metrics = metrics_per_file_df[
-                                    metrics_per_file_df["Repetition"] == repetition_idx
-                                ]
+                            suffixes = semantic_segmentation_suffixes if semantic_segmentation_suffixes is not None else [""]
+                            for suffix in suffixes:
 
-                                total_metrics = compute_total_metrics(
-                                    group_by,
-                                    metrics_per_file=current_metrics,
-                                    average_semantic_segmentation_metrics=average_semantic_segmentation_metrics,
-                                )
-                                total_metrics["Repetition"] = repetition_idx
-                                semantic_metrics.append(total_metrics)
+                                for repetition_idx in range(num_repetitions):
+                                    current_metrics = metrics_per_file_df[
+                                        metrics_per_file_df["Repetition"] == repetition_idx
+                                    ]
+                                    current_metrics = current_metrics[current_metrics["Algorithm"] == (f"{algorithm_name}_{suffix}" if suffix != "" else algorithm_name)]
+
+                                    if len(current_metrics) == 0:
+                                        continue
+
+                                    total_metrics = compute_total_metrics(
+                                        group_by,
+                                        metrics_per_file=current_metrics,
+                                        average_semantic_segmentation_metrics=average_semantic_segmentation_metrics,
+                                    )
+                                    total_metrics["Repetition"] = repetition_idx
+                                    semantic_metrics.append(total_metrics)
 
                     for matching_method in segmentation_metrics_matching_methods:
                         if len(seg_metrics_per_file[matching_method]) > 0:
@@ -1038,10 +1053,12 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
     compute_semantic_segmentation_metrics: bool = False,
     class_to_id: Optional[Dict[str, int]] = None,
     target_class_to_id: Optional[Dict[str, int]] = None,
+    aggregate_predicted_classes: Optional[Dict[str, List[str]]] = None,
     instance_segmentation_target_column: str = "instance_id",
     instance_segmentation_prediction_column: str = "instance_id_prediction",
     semantic_segmentation_target_column: str = "classification",
-    semantic_segmentation_prediction_column: str = "classification_prediction",
+    semantic_segmentation_prediction_columns: Union[str, List[str]] = "classification_prediction",
+    semantic_segmentation_suffixes: Optional[List[str]] = None,
     point_cloud_format: str = "laz",
     repeat_downsampling: bool = False,
 ) -> None:
@@ -1059,6 +1076,18 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
     if isinstance(failures, str):
         failures = [failures]
+
+    if isinstance(semantic_segmentation_prediction_columns, str):
+        semantic_segmentation_prediction_columns = [semantic_segmentation_prediction_columns]
+    
+    if len(semantic_segmentation_prediction_columns) > 1 and semantic_segmentation_suffixes is None:
+        raise ValueError("semantic_segmentation_suffixes must be specified when multiple semantic segmentation columns are provided.")
+
+    if semantic_segmentation_suffixes is None:
+        semantic_segmentation_suffixes = [""]
+
+    if len(semantic_segmentation_suffixes) != len(semantic_segmentation_prediction_columns):
+        raise ValueError("Length of semantic_segmentation_suffixes must be the same as for semantic segmentation columns.")
 
     for voxel_size in evaluation_voxel_sizes:  # pylint: disable=too-many-nested-blocks
         if voxel_size > 0:
@@ -1116,7 +1145,6 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             point_cloud = point_cloud.iloc[downsampling_indices].copy()
 
                         path_args: Dict[str, Any] = {
-                            "algorithm": algorithm,
                             "dataset": dataset_name,
                             "file_id": file_id,
                             "description": "",
@@ -1125,64 +1153,70 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                         }
 
                         if compute_semantic_segmentation_metrics:
-                            if semantic_segmentation_target_column not in point_cloud.columns:
-                                raise ValueError(
-                                    f"Point cloud {file_path} is missing semantic target column "
-                                    + f"{semantic_segmentation_target_column!r}."
-                                )
-                            if semantic_segmentation_prediction_column not in point_cloud.columns:
-                                raise ValueError(
-                                    f"Point cloud {file_path} is missing semantic prediction column "
-                                    + f"{semantic_segmentation_prediction_column!r}."
-                                )
-                            if class_to_id is None:
-                                raise ValueError("Class to ID mapping must be provided for computation of semantic segmentation metrics.")
+                            for semantic_segmentation_prediction_column, suffix in zip(semantic_segmentation_prediction_columns, semantic_segmentation_suffixes): 
+                                if semantic_segmentation_target_column not in point_cloud.columns:
+                                    raise ValueError(
+                                        f"Point cloud {file_path} is missing semantic target column "
+                                        + f"{semantic_segmentation_target_column!r}."
+                                    )
+                                if semantic_segmentation_prediction_column not in point_cloud.columns:
+                                    raise ValueError(
+                                        f"Point cloud {file_path} is missing semantic prediction column "
+                                        + f"{semantic_segmentation_prediction_column!r}."
+                                    )
+                                if class_to_id is None:
+                                    raise ValueError("Class to ID mapping must be provided for computation of semantic segmentation metrics.")
 
-                            semantic_segmentation_target = point_cloud[
-                                semantic_segmentation_target_column
-                            ].to_numpy()
-                            semantic_segmentation_prediction = point_cloud[
-                                semantic_segmentation_prediction_column
-                            ].to_numpy()
+                                semantic_segmentation_target = point_cloud[semantic_segmentation_target_column].to_numpy()
+                                semantic_segmentation_prediction = point_cloud[semantic_segmentation_prediction_column].to_numpy()
 
+                                if target_class_to_id is not None:
+                                    remapped_semantic_segmentation_target = semantic_segmentation_target.copy()
 
-                            if target_class_to_id is not None:
-                                remapped_semantic_segmentation_target = semantic_segmentation_target.copy()
-
-                                for class_name, class_id in target_class_to_id.items():
-                                    remapped_semantic_segmentation_target[semantic_segmentation_target == class_id] = class_to_id[class_name]
+                                    for class_name, class_id in target_class_to_id.items():
+                                        remapped_semantic_segmentation_target[semantic_segmentation_target == class_id] = class_to_id[class_name]
+                                    
+                                    semantic_segmentation_target = remapped_semantic_segmentation_target
                                 
-                                semantic_segmentation_target = remapped_semantic_segmentation_target
+                                if aggregate_predicted_classes is not None:
+                                    remapped_semantic_segmentation_prediction = semantic_segmentation_prediction.copy()
 
-                            semantic_labeled_mask = np.isin(
-                                semantic_segmentation_target,
-                                np.arange(len(class_to_id))
-                            )
-                            assert semantic_labeled_mask.all()
+                                    for (new_class_name, old_class_ids) in (aggregate_predicted_classes.items()):
+                                        remapped_semantic_segmentation_prediction[np.isin(semantic_segmentation_prediction, old_class_ids)] = class_to_id[new_class_name]
 
-                            semantic_segmentation_metrics = _compute_semantic_segmentation_metrics(
-                                semantic_segmentation_target,
-                                semantic_segmentation_prediction,
-                                class_to_id,
-                                labeled_mask=semantic_labeled_mask,
-                            )
+                                    semantic_segmentation_prediction = remapped_semantic_segmentation_prediction
 
-                            metrics_df = pd.DataFrame([semantic_segmentation_metrics])
-                            metrics_df["Algorithm"] = algorithm_name
-                            metrics_df["Dataset"] = dataset_name
-                            metrics_df["File"] = file_id
-                            metrics_df["Repetition"] = repetition_idx
-                            ordered_columns = ["Algorithm", "Dataset", "File", "Repetition"]
-                            for column in metrics_df.columns:
-                                if column not in ordered_columns:
-                                    ordered_columns.append(column)
-                            metrics_df = metrics_df[ordered_columns]
+                                semantic_labeled_mask = np.isin(
+                                    semantic_segmentation_target,
+                                    np.arange(len(class_to_id))
+                                )
+                                assert semantic_labeled_mask.all()
 
-                            path_args["metrics_folder"] = Path(output_folder) / "semantic_segmentation"
-                            path_args["matching_method"] = None
-                            output_file = _get_metrics_file_path(**path_args)
-                            output_file.parent.mkdir(exist_ok=True, parents=True)
-                            metrics_df.to_csv(output_file, index=False)
+                                semantic_segmentation_metrics = _compute_semantic_segmentation_metrics(
+                                    semantic_segmentation_target,
+                                    semantic_segmentation_prediction,
+                                    class_to_id,
+                                    labeled_mask=semantic_labeled_mask,
+                                )
+
+                                algorithm_with_suffix = f"{algorithm}_{suffix}" if suffix != "" else algorithm
+                                algorithm_name_with_suffix = f"{algorithm_name}_{suffix}" if suffix != "" else algorithm_name
+                                metrics_df = pd.DataFrame([semantic_segmentation_metrics])
+                                metrics_df["Algorithm"] = algorithm_name_with_suffix
+                                metrics_df["Dataset"] = dataset_name
+                                metrics_df["File"] = file_id
+                                metrics_df["Repetition"] = repetition_idx
+                                ordered_columns = ["Algorithm", "Dataset", "File", "Repetition"]
+                                for column in metrics_df.columns:
+                                    if column not in ordered_columns:
+                                        ordered_columns.append(column)
+                                metrics_df = metrics_df[ordered_columns]
+
+                                path_args["metrics_folder"] = Path(output_folder) / "semantic_segmentation"
+                                path_args["matching_method"] = None
+                                output_file = _get_metrics_file_path(**path_args, algorithm=algorithm_with_suffix)
+                                output_file.parent.mkdir(exist_ok=True, parents=True)
+                                metrics_df.to_csv(output_file, index=False)
 
                         target_instance_ids = point_cloud[instance_segmentation_target_column].to_numpy().astype(np.int64)
                         consecutive_target_instance_ids = make_labels_consecutive(
@@ -1260,7 +1294,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
 
                             path_args["metrics_folder"] = Path(output_folder) / "instance_detection"
                             path_args["matching_method"] = matching_method
-                            output_file = _get_metrics_file_path(**path_args)
+                            output_file = _get_metrics_file_path(**path_args, algorithm=algorithm)
                             output_file.parent.mkdir(exist_ok=True, parents=True)
                             metrics_df.to_csv(output_file, index=False)
 
@@ -1294,7 +1328,7 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                 matched_target_ids,
                             )
                             np.save(
-                                _get_metrics_file_path(**path_args, prefix="matched_predicted_ids", suffix="npy"),
+                                _get_metrics_file_path(**path_args, algorithm=algorithm, prefix="matched_predicted_ids", suffix="npy"),
                                 matched_predicted_ids,
                             )
 

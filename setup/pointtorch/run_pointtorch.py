@@ -51,7 +51,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         if tmp_dir_path.exists():
             shutil.rmtree(tmp_dir_path)
         tmp_dir_path.mkdir(exist_ok=True, parents=True)
-        cache_dir = tmp_dir_path / "cache"
+        default_cache_dir = tmp_dir_path / "cache"
         log_dir = tmp_dir_path / "logs"
 
         tmp_output_dir = tmp_dir_path / "output"
@@ -79,11 +79,13 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             command.extend([f"{param_name}={param_value}" for param_name, param_value in config_overrides.items()])
 
         dataset_dir = tmp_dir_path / "dataset"
+
+        if config_overrides is None or "cache_dir" not in config_overrides:
+            command.append(f"cache_dir={str(default_cache_dir.resolve())}")
+
         if config_overrides is not None:
-            if "cache_dir" not in config_overrides:
-                command.append(f"cache_dir={str(cache_dir.resolve())}")
-            else:
-                dataset_dir = Path(cast(str, config_overrides.get("cache_dir"))) / "dataset"
+            dataset_dir = Path(cast(str, config_overrides.get("cache_dir"))) / "dataset"
+
         command.append(f"dataset.directory={str(dataset_dir.resolve())}")
 
         profiling_results_file = "detailed_performance_metrics"
