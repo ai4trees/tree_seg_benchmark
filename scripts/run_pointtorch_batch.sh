@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RUN_NAME="block_merging"
-INPUT_LIST_FILE="/workspace/data-2/pointtorch-neurips/evaluation/input_files_for_instance_v2_val.txt"
+RUN_NAME="no_query_filtering"
+INPUT_LIST_FILE="/workspace/data-2/wacv/evaluation_cluster/input_files_tree_learn.txt"
 DATASET_FOLDER="/workspace/data/Data/tree_seg_benchmark/1_datasets"
-OUTPUT_FOLDER="/workspace/data-2/pointtorch-neurips/evaluation/2_instance_segmentation/${RUN_NAME}"
+OUTPUT_FOLDER="/workspace/data-2/wacv/evaluation_local/2_instance_segmentation/profiling_query_filtering/${RUN_NAME}"
 # CHECKPOINT_PATH="/workspace/data-2/pointtorch-neurips/checkpoints/tree_mix_v8-2899_patched.ckpt"
-CHECKPOINT_PATH="/workspace/data-2/pointtorch-neurips/checkpoints/baseline/baseline_v9-2899-0.70_patched.ckpt"
+CHECKPOINT_PATH="/workspace/data-2/wacv/supplementary_material/checkpoints/baseline_v1-2999_sm.ckpt"
 
 mkdir -p "${OUTPUT_FOLDER}"
 
@@ -39,8 +39,8 @@ while IFS= read -r INPUT_FILE || [[ -n "${INPUT_FILE}" ]]; do
         /workspace/code/tree_seg_benchmark/setup/pointtorch/run_pointtorch.py \
         "${DATASET_FOLDER}/${INPUT_FILE}" \
         "${RUN_OUTPUT_FOLDER}" \
-        --source_dir /workspace/code/pointtorch-6 \
-        --config /workspace/code/pointtorch-6/configs/evaluation/${RUN_NAME}.yaml \
+        --source_dir /workspace/code/pointtorch-5 \
+        --config /workspace/code/pointtorch-6/configs/evaluation/tree_seg_benchmark/predict.yaml \
         --checkpoint_path "${CHECKPOINT_PATH}" \
         --performance-metrics-file "${METRICS_FILE}"
 done < "${INPUT_LIST_FILE}"

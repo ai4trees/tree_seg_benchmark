@@ -127,19 +127,20 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         input_point_cloud = read(input_file)
         predicted_point_cloud = read(output_file_path)
 
-        input_point_cloud["instance_id_prediction"] = (predicted_point_cloud["instance_id_prediction"] + 1).astype(
-            np.uint32
-        )
-        input_point_cloud["classification_prediction"] = predicted_point_cloud["classification_prediction"].astype(
-            np.uint32
+        input_point_cloud["instance_id_prediction"] = (
+            predicted_point_cloud["instance_id_prediction"].to_numpy() + 1
+        ).astype(np.uint32)
+        input_point_cloud["classification_prediction"] = predicted_point_cloud["classification_prediction"].to_numpy(
+            dtype=np.uint32
         )
         for column in ["classification_binary_prediction", "classification_detailed_pred"]:
             if column in predicted_point_cloud:
-                input_point_cloud[column] = predicted_point_cloud[column].astype(np.uint32)
+                input_point_cloud[column] = predicted_point_cloud[column].to_numpy(dtype=np.uint32)
 
         input_point_cloud.to(output_dir_path / file_name)
+
         os.remove(output_file_path)
-    
+
         shutil.move(
             tmp_dir_path / f"predict-{profiling_results_file}.txt",
             output_dir_path / f"{file_stem}_{profiling_results_file}.txt",
