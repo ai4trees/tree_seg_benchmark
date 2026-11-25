@@ -24,7 +24,7 @@ copyright = f"{datetime.now().year}, {author}."
 # the package version can be either specified via the env variable TREE_SEG_BENCHMARK_VERSION or read from the installed package
 release = os.environ.get("TREE_SEG_BENCHMARK_VERSION", metadata.version("tree_seg_benchmark"))
 summary = metadata.metadata("tree_seg_benchmark")["Summary"]
-base_url = "removed for review"
+base_url = "https://ai4trees.github.io/tree_seg_benchmark"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -87,7 +87,7 @@ theme_options = ThemeOptions(
     logo_dark="../assets/tree-seg-benchmark-icon-dark-mode.png",
     extra_header_link_icons={
         "repository on GitHub": {
-            "link": "removed for review",
+            "link": "https://ai4trees.github.io/tree_seg_benchmark",
             "icon": (
                 '<svg height="26px" style="margin-top:-2px;display:inline" '
                 'viewBox="0 0 45 44" '
