@@ -5,6 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tree_seg_benchmark"
 version = "0.1.0"
+authors = [
+  {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"},
+]
+maintainers = [
+  {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"}
+]
 
 description = "A Python Package for Benchmarking Methods for Tree Instance Segmentation in 3D Point Clouds."
 readme = "README.md"
@@ -54,6 +60,11 @@ docs = [
     "sphinxcontrib-napoleon",
     "sphinx_mdinclude",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ai4trees/tree_seg_benchmark"
+Repository = "https://github.com/ai4trees/tree_seg_benchmark.git"
+Issues = "https://github.com/ai4trees/tree_seg_benchmark/issues"
 
 [tool.setuptools.package-data]
 tree_seg_benchmark = ["*.yaml", "*.typed"]
