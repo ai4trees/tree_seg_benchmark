@@ -24,6 +24,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     config: Optional[str] = None,
     checkpoint_path: Optional[str] = None,
     config_overrides: Optional[Dict[str, Any]] = None,
+    output_format: str = "laz",
 ) -> None:
     """
     Script to process point cloud files with pointtorch.
@@ -37,6 +38,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         config: Path to a YAML file containing the prediction configuration for pointtorch.
         checkpoint_path: Path of the model checkpoint file.
         config_overrides: Override options for the model configuration.
+        output_format: File format in which pointtorch writes the prediction results (e.g., :code:`"laz"` or
+            :code:`"ply"`). Defaults to :code:`"laz"`.
     """
 
     if performance_metrics_file is not None and "linux" not in sys.platform:
@@ -72,6 +75,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
             config_name,
             f"output_dir={str(tmp_output_dir.resolve())}",
             f"log_dir={str(log_dir.resolve())}",
+            f"output_format={output_format}",
         ]
         if checkpoint_path is not None:
             command.append(f"ckpt_path={checkpoint_path}")
@@ -122,7 +126,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         with profiler:
             subprocess.run(command, check=True, text=True, cwd=Path("/workspace").resolve(), shell=False)
 
-        output_file_path = (tmp_output_dir / "test" / file_stem).with_suffix(".laz")
+        output_file_path = (tmp_output_dir / "test" / file_stem).with_suffix(f".{output_format}")
 
         input_point_cloud = read(input_file)
         predicted_point_cloud = read(output_file_path)

@@ -3,6 +3,7 @@
 import contextlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
     knn_chunk_size: int = 20_000,
     checkpoint_path: str = "/workspace/clean_forestformer/epoch_3000_fix.pth",
     performance_metrics_file: Optional[str] = None,
+    profiling_csv_path: Optional[str] = None,
 ) -> None:
     """
     Script to process point cloud files with ForestFormer3D.
@@ -36,6 +38,8 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         checkpoint_path: Path of the model checkpoint file.
         performance_metrics_file: Path where the file containing the performance metrics should be created. Defaults to
             :code:`None`. Measuring the performance metrics is only supported for Linux systems.
+        profiling_csv_path: Path of the CSV file in which ForestFormer3D's inference profiling results should be
+            stored. Defaults to :code:`None`, which means that profiling is disabled.
     """
 
     if performance_metrics_file is not None and "linux" not in sys.platform:
@@ -115,6 +119,11 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         config = config.replace(
             "data_root_forainetv2 = 'data/ForAINetV2/'", f"data_root_forainetv2 = '{base_dir.resolve()}'"
         )
+        if profiling_csv_path is not None:
+            Path(profiling_csv_path).parent.mkdir(parents=True, exist_ok=True)
+            config = re.sub(r"csv_path='[^']*'", f"csv_path='{Path(profiling_csv_path).resolve()}'", config)
+        else:
+            config = re.sub(r"(profiling=dict\(\s*enabled=)True", r"\1False", config)
 
         with open(config_path, "w", encoding="utf-8") as f:
             f.write(config)
