@@ -60,7 +60,7 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
         tmp_output_dir = tmp_dir_path / "output"
 
         config_path = "/workspace"
-        config_name = "predict"
+        config_name = "overlap_based_merging"
 
         if config is not None:
             config_path = str(Path(config).parent)

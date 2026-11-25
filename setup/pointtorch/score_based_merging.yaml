@@ -23,18 +23,33 @@ dataset:
   downsampling_voxel_size: 0.2
   overwrite_cache: True
   num_processes: 1
+  unprocessed_invalid_instance_id: -1
+  invalid_instance_id: -1
+  id_to_class:
+    0: terrain
+    1: wood
+    2: leaf
 
 dataloading:
   batch_size: 2
   input_tile_width: 31
   input_buffer_width: 0.5
-  input_tile_stride: 27
+  input_tile_stride: 4
   max_points_per_tile: 640000
   num_workers: 32
 
 model:
+  discard_instance_fragment_threshold: 0.3
+  mask_write_resolution: prefer_higher_score
+  coarse_instance_masking_head: binary
+  instance_ignore_classes:
+    - non-tree
   oneformer_3d_head:
     max_instances: 300
+    min_instance_score: 0.4
+    instance_mask_score_normalization_threshold: 0.15
+    point_score_threshold: 0.15
+    min_points_per_instance: 10
     query_initializers:
       - type: "forest_former_3d"
         num_instance_queries: 300
@@ -42,6 +57,5 @@ model:
         target_classes:
           - tree
   tile_merger:
-    min_instance_score: 0.4
-    matrix_nms_kernel: linear
-    resolve_instance_overlaps: False
+    resolve_instance_overlaps: True
+    discard_fragment_threshold: 0.3
