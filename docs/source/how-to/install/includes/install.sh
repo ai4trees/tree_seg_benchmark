@@ -1,1 +1,1 @@
-python -m pip install https://ai4trees.github.io/tree_seg_benchmark
+python -m pip install git+https://github.com/ai4trees/tree_seg_benchmark.git

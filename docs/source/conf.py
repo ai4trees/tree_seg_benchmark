@@ -87,7 +87,7 @@ theme_options = ThemeOptions(
     logo_dark="../assets/tree-seg-benchmark-icon-dark-mode.png",
     extra_header_link_icons={
         "repository on GitHub": {
-            "link": "https://ai4trees.github.io/tree_seg_benchmark",
+            "link": "https://github.com/ai4trees/tree_seg_benchmark",
             "icon": (
                 '<svg height="26px" style="margin-top:-2px;display:inline" '
                 'viewBox="0 0 45 44" '
