@@ -1,0 +1,104 @@
+FROM ubuntu:22.04
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_VERSION=3.12.9
+
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    git \
+    g++ \
+    libbz2-dev \
+    libffi-dev \
+    liblzma-dev \
+    libosmesa6-dev \
+    lsb-release \
+    libssl-dev \
+    make \
+    software-properties-common \
+    tzdata \
+    wget \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+########################### Python installation ############################
+
+# Download Python source code from official site and build it
+RUN wget https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz && \
+    tar -zxvf Python-$PYTHON_VERSION.tgz && \
+    cd Python-$PYTHON_VERSION && \
+    ./configure --enable-optimizations && make && make install && \
+    cd .. && \
+    rm Python-$PYTHON_VERSION.tgz && \
+    rm -r Python-$PYTHON_VERSION
+
+########## Create Virtual Environment With TreeIsoNet Dependencies ##########
+
+ENV VIRTUAL_ENV=/workspace/venv_treeiso_net
+RUN python3.12 -m venv $VIRTUAL_ENV
+
+########################## Install Python packages ###########################
+
+RUN . /workspace/venv_treeiso_net/bin/activate && python -m pip install --no-cache-dir \
+    circle_fit==0.2.1 \
+    cut_pursuit_py==1.0.12 \
+    fire==0.7.1 \ 
+    numpy==2.3.4 \
+    numpy_groupies==0.11.3 \
+    numpy_indexed==0.3.7 \
+    scikit-image==0.25.2 \
+    scikit-learn==1.7.2 \
+    timm==1.0.20
+
+RUN . /workspace/venv_treeiso_net/bin/activate && python -m pip install --no-cache-dir \
+    torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1
+
+RUN . /workspace/venv_treeiso_net/bin/activate && python -m pip install git+https://github.com/ai4trees/pointtorch.git
+
+RUN git clone https://github.com/josafatburmeister/TreeAIBox.git --branch feat/command_line_script
+
+# Download model checkpoints
+RUN mkdir models
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_als_esegformer3D_128_15cm_GPU3GB.pth -O "treefiltering_als_esegformer3D_128_15cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_als_esegformer3D_128_50cm_GPU3GB.pth -O "treefiltering_als_esegformer3D_128_50cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_als_esegformer3D_128_80cm_GPU3GB.pth -O "treefiltering_als_esegformer3D_128_80cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_tls_esegformer3D_128_8cm_GPU3GB.pth -O "treefiltering_tls_esegformer3D_128_8cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_uav_esegformer3D_128_12cm_GPU3GB.pth -O "treefiltering_uav_esegformer3D_128_12cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treefiltering_uav_esegformer3D_128_15cm_GPU3GB.pth -O "treefiltering_uav_esegformer3D_128_15cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_als_reclamation_treeloc_esegformer3D_128_10cm_GPU4GB.pth -O "treeisonet_als_reclamation_treeloc_esegformer3D_128_10cm(GPU4GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_als_reclamation_treeoff_esegformer3D_128_10cm_GPU4GB.pth -O "treeisonet_als_reclamation_treeoff_esegformer3D_128_10cm(GPU4GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_tls_boreal_crownoff_esegformer3D_128_15cm_GPU4GB.pth -O "treeisonet_tls_boreal_crownoff_esegformer3D_128_15cm(GPU4GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_tls_boreal_stemcls_esegformer3D_128_10cm_GPU3GB.pth -O "treeisonet_tls_boreal_stemcls_esegformer3D_128_10cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_tls_boreal_stemcls_esegformer3D_128_4cm_GPU3GB.pth -O "treeisonet_tls_boreal_stemcls_esegformer3D_128_4cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_tls_boreal_stemcls_esegformer3D_128_8cm_GPU4GB.pth -O "treeisonet_tls_boreal_stemcls_esegformer3D_128_8cm(GPU4GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_tls_boreal_treeloc_esegformer3D_128_10cm_GPU3GB.pth -O "treeisonet_tls_boreal_treeloc_esegformer3D_128_10cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_uav_mixedwood_crownoff_esegformer3D_128_15cm_GPU4GB.pth -O "treeisonet_uav_mixedwood_crownoff_esegformer3D_128_15cm(GPU4GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_uav_mixedwood_stemcls_esegformer3D_128_8cm_GPU3GB.pth -O "treeisonet_uav_mixedwood_stemcls_esegformer3D_128_8cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/treeisonet_uav_mixedwood_treeloc_esegformer3D_128_10cm_GPU3GB.pth -O "treeisonet_uav_mixedwood_treeloc_esegformer3D_128_10cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/urbanfiltering_als_esegformer3D_112_30cm_GPU3GB.pth -O "urbanfiltering_als_esegformer3D_112_30cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/woodcls_branch_tls_esegformer3D_128_2.5cm_GPU3GB.pth -O "woodcls_branch_tls_esegformer3D_128_2.5cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/woodcls_branch_tls_segformer3D_112_4cm_GPU2GBDistilled.pth
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/woodcls_branch_tls_segformer3D_112_4cm_GPU6GB.pth -O "woodcls_branch_tls_segformer3D_112_4cm(GPU6GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/woodcls_stem_tls_esegformer3D_128_10cm_GPU3GB.pth -O "woodcls_stem_tls_esegformer3D_128_10cm(GPU3GB).pth"
+RUN cd models && wget https://github.com/NRCan/TreeAIBox/releases/download/v1.0/woodcls_stem_tls_segformer3D_112_4cm_GPU12GB.pth -O "woodcls_stem_tls_segformer3D_112_4cm(GPU12GB).pth"
+
+###### Create Virtual Environment With Dependencies of Utility Scripts ######
+
+ENV VIRTUAL_ENV=/workspace/venv_utils
+RUN python3.12 -m venv $VIRTUAL_ENV
+
+# by adding the venv to the search path, we avoid activating it in each command
+# see https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+########################## Install Python packages ###########################
+
+COPY ../setup/treeiso_net/ .
+COPY . /workspace/tree_seg_benchmark
+
+RUN python -m pip install --no-cache-dir \
+    torch==2.5.1 \
+    git+https://github.com/ai4trees/pointtorch.git \
+    git+https://github.com/ai4trees/pointtree.git \
+    && python -m pip install -e ./tree_seg_benchmark && \
+    python -m pip install --no-cache-dir torch-cluster torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cpu.html

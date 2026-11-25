@@ -1,0 +1,65 @@
+name: Code Quality Checks
+
+on:
+  workflow_call:
+
+jobs:
+  black:
+    runs-on: self-hosted
+    container:
+      image: josafatburmeister/pointtorch:cpu
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
+    steps:
+      - name: Clean up potential remnants of past jobs
+        uses: AutoModality/action-clean@v1.1.0
+      - name: Checkout out repository
+        uses: actions/checkout@v4
+      - name: Analysing the code with black
+        shell: bash
+        run: |
+          cd /github/workspace/
+          python -m pip install black
+          black src --check --verbose --diff --color --line-length 120
+          black scripts --check --verbose --diff --color --line-length 120
+          black setup --check --verbose --diff --color --line-length 120
+  mypy:
+    runs-on: self-hosted
+    container:
+      image: josafatburmeister/pointtorch:cpu
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
+    steps:
+      - name: Clean up potential remnants of past jobs
+        uses: AutoModality/action-clean@v1.1.0
+      - name: Checkout out repository
+        uses: actions/checkout@v4
+      - name: Analysing the code with mypy
+        shell: bash
+        run: |
+          cd /github/workspace/
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
+          python -m pip install --upgrade .'[dev]'
+          mypy . --warn-unused-ignores --show-error-codes --no-incremental
+  pylint:
+    runs-on: self-hosted
+    container:
+      image: josafatburmeister/pointtorch:cpu
+      volumes:
+        - ${{ github.workspace }}:/github/workspace
+    steps:
+      - name: Clean up potential remnants of past jobs
+        uses: AutoModality/action-clean@v1.1.0
+      - name: Checkout out repository
+        uses: actions/checkout@v4
+      - name: Analysing the code with pylint
+        shell: bash
+        run: |
+          cd /github/workspace/
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtorch.git
+          python -m pip install --upgrade git+https://github.com/ai4trees/pointtree.git
+          python -m pip install --upgrade .'[dev]'
+          pylint src --disable duplicate-code --rcfile=.rcfile
+          pylint setup --disable duplicate-code --rcfile=.rcfile
+          pylint scripts --disable duplicate-code,invalid-name --rcfile=.rcfile
