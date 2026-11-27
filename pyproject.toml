@@ -7,9 +7,6 @@ name = "tree_seg_benchmark"
 version = "0.1.0"
 authors = [
   {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"},
-  {name = "Markus Engel", email = "Markus.Engel@LFB.Brandenburg.de"},
-  {name = "Stefan Reder", email = "Stefan.Reder@hnee.de"},
-  {name = "Andreas Tockner", email = "andreas.tockner@boku.ac.at"},
 ]
 maintainers = [
   {name = "Josafat-Mattias Burmeister", email = "burmeister@uni-potsdam.de"}

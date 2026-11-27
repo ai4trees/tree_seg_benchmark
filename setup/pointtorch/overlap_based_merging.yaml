@@ -1,0 +1,73 @@
+defaults:
+  - /prediction
+  - /dataset: Local
+  - /model: OneFormer3D
+  - /model.tile_merger: OverlapBased
+  - _self_
+
+task: panoptic_segmentation
+ckpt_path: "<insert checkpoint path>"
+output_dir: "<insert output dir>"
+cache_dir: "<insert cache dir>"
+log_dir: "<insert log dir>"
+num_sanity_val_steps: 0
+output_format: laz
+subsets:
+  - test
+precision: 16-mixed
+seed: 42
+deterministic: True
+
+dataset:
+  directory: "<insert dataset dir>"
+  downsampling_voxel_size: 0.2
+  overwrite_cache: True
+  num_processes: 1
+  unprocessed_invalid_instance_id: -1
+  invalid_instance_id: -1
+  id_to_class:
+    0: terrain
+    1: wood
+    2: leaf
+
+dataloading:
+  batch_size: 2
+  input_tile_width: 30
+  input_buffer_width: 1
+  input_tile_stride: 24
+  max_points_per_tile: 640000
+  num_workers: 32
+
+model:
+  discard_instance_fragment_threshold: 0.7
+  mask_write_resolution: point_probability
+  coarse_instance_masking_head: binary
+  instance_ignore_classes:
+    - non-tree
+  oneformer_3d_head:
+    max_instances: 300
+    min_instance_score: 0.4
+    instance_mask_score_normalization_threshold: 0.15
+    point_score_threshold: 0.15
+    min_points_per_instance: 10
+    query_initializers:
+      - type: "forest_former_3d"
+        num_instance_queries: 300
+        semantic_masking_head: binary
+        target_classes:
+          - tree
+  tile_merger:
+    merging_criterion: overlap_smaller
+    merging_threshold_iou: 0.5
+    merging_threshold_overlap_smaller: 0.7
+    allow_multiple_matches: True
+    multiple_matches_max_containment: 0.7
+    compute_overlap_only_for_overlapping_area: True
+    discard_buffer_threshold: 0.5
+    discard_fragment_threshold: 0.7
+    min_points_per_instance: null
+    instance_write_resolution: probability
+    overlap_smaller_containment_attenuation: False
+    use_soft_overlap: False
+    overlap_smaller_containment_threshold: 0.2
+    overlap_smaller_use_global_size: True
