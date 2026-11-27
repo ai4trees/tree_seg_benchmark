@@ -120,10 +120,10 @@ def _get_datasets(  # pylint: disable=too-many-branches
         for_instance_v1_subset = "dev"
 
     other_subset: Literal["train", "val", "test", None] = None
-    if subset in ["train", "val", "test"]:
-        other_subset = subset  # type: ignore[assignment]
-    elif subset is not None:
+    if subset == "dev":
         other_subset = "val"
+    elif subset is not None:
+        other_subset = subset
 
     dataset_objects: Dict[str, Dataset] = {}
 
@@ -234,19 +234,15 @@ def _rowwise_nanmean(values: npt.NDArray) -> npt.NDArray:
 def _safe_divide(
     numerator: Union[int, float, npt.NDArray], denominator: Union[int, float, npt.NDArray]
 ) -> Union[float, npt.NDArray]:
-    if not hasattr(denominator, "len"):
-        if denominator == 0:
-            if not hasattr(numerator, "len"):
-                return np.nan
-            else:
-                return np.full(len(numerator), fill_value=np.nan, dtype=np.float64)
-    else:
-        mask = denominator != 0
-        result = np.full(len(denominator), fill_value=np.nan, dtype=np.float64)
-        result[mask] = np.asarray(numerator)[mask] / denominator[mask]
-        return result
+    numerator_array, denominator_array = np.broadcast_arrays(
+        np.asarray(numerator, dtype=np.float64), np.asarray(denominator, dtype=np.float64)
+    )
+    result = np.full(numerator_array.shape, fill_value=np.nan, dtype=np.float64)
+    np.divide(numerator_array, denominator_array, out=result, where=denominator_array != 0)
 
-    return numerator / denominator
+    if result.ndim == 0:
+        return float(result)
+    return result
 
 
 def _semantic_class_prefix(class_name: str) -> str:
@@ -254,10 +250,10 @@ def _semantic_class_prefix(class_name: str) -> str:
 
 
 def _update_semantic_segmentation_metrics_from_counts(metrics: Dict[str, Any], class_names: List[str]) -> None:
-    ious = []
-    precisions = []
-    recalls = []
-    f1_scores = []
+    ious: List[Any] = []
+    precisions: List[Any] = []
+    recalls: List[Any] = []
+    f1_scores: List[Any] = []
 
     for class_name in class_names:
         prefix = _semantic_class_prefix(class_name)
@@ -384,7 +380,7 @@ def drop_duplicate_files(
     return metrics_df
 
 
-def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-statements
+def compute_total_metrics(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
     group_by: str,
     *,
     metrics_per_file: Optional[pd.DataFrame] = None,
@@ -599,7 +595,7 @@ def compute_total_metrics(  # pylint: disable=too-many-branches,too-many-stateme
     return pd.DataFrame([total_metrics])
 
 
-def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-many-statements
+def group_metrics(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements,too-many-arguments
     dataset_folder: str,
     per_file_metrics_folder: str,
     output_folder: str,
@@ -994,22 +990,19 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                     total_metrics["Repetition"] = repetition_idx
                                     metrics_per_partition_i[matching_method].append(total_metrics)
 
-            for metric_type, description, metrics_j in [
+            # semantic segmentation metrics are not split by matching method, which is represented by the key None
+            metric_groups: List[Tuple[str, str, Dict[Any, List[pd.DataFrame]]]] = [
                 ("instance_detection", "", detection_metrics),
-                ("semantic_segmentation", "", semantic_metrics),
+                ("semantic_segmentation", "", {None: semantic_metrics}),
                 ("instance_segmentation", "", seg_metrics),
                 ("instance_segmentation", "xy_partition", seg_metrics_per_xy_partition),
                 ("instance_segmentation", "z_partition", seg_metrics_per_z_partition),
                 ("instance_segmentation", "per_instance", seg_metrics_per_instance),
-            ]:
-                for matching_method in (metrics_j.keys() if isinstance(metrics_j, dict) else [None]):
-                    if metric_type == "semantic_segmentation" and len(metrics_j) == 0:
-                        continue
-                    if (matching_method is None and len(metrics_j) > 0) or len(metrics_j[matching_method]) > 0:
-                        if matching_method is None:
-                            metrics_df = pd.concat(metrics_j)
-                        else:
-                            metrics_df = pd.concat(metrics_j[matching_method])
+            ]
+            for metric_type, description, metrics_per_method in metric_groups:
+                for matching_method, metrics_dfs in metrics_per_method.items():
+                    if len(metrics_dfs) > 0:
+                        metrics_df: pd.DataFrame = pd.concat(metrics_dfs)
                         ordered_columns = ["Algorithm", group_by, "File", "Repetition"]
                         for column in metrics_df.columns:
                             if column not in ordered_columns:
@@ -1020,12 +1013,11 @@ def group_metrics(  # pylint: disable=too-many-locals, too-many-branches, too-ma
                                 if metrics_df[column].dtype in (np.float32, np.float64):
                                     metrics_df[column] = np.round(metrics_df[column], decimals)
 
-                        if len(description) > 0:
-                            description = f"_{description}"
+                        description_str = f"_{description}" if len(description) > 0 else ""
                         if voxel_size > 0:
-                            file_name = f"metrics_{group_by}{description}_{int(voxel_size * 100)}_cm.csv"
+                            file_name = f"metrics_{group_by}{description_str}_{int(voxel_size * 100)}_cm.csv"
                         else:
-                            file_name = f"metrics_{group_by}{description}.csv"
+                            file_name = f"metrics_{group_by}{description_str}.csv"
                         if matching_method is not None:
                             output_file = Path(output_folder) / metric_type / matching_method / file_name
                         else:
@@ -1134,11 +1126,10 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             ):
                                 point_cloud = read(preprocessed_file_path)
                                 point_cloud[instance_segmentation_prediction_column] = prediction_invalid_instance_id
+                            elif ignore_missing_files:
+                                continue
                             else:
-                                if ignore_missing_files:
-                                    continue
-                                else:
-                                    raise ValueError(f"File {file_path} does not exist.")
+                                raise ValueError(f"File {file_path} does not exist.")
                         else:
                             point_cloud = read(file_path)
 
@@ -1181,7 +1172,8 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                                     )
                                 if class_to_id is None:
                                     raise ValueError(
-                                        "Class to ID mapping must be provided for computation of semantic segmentation metrics."
+                                        "Class to ID mapping must be provided for computation of semantic "
+                                        + "segmentation metrics."
                                     )
 
                                 semantic_segmentation_target = point_cloud[
@@ -1296,8 +1288,9 @@ def compute_metrics_per_file(  # pylint: disable=too-many-locals,too-many-statem
                             best_target_ids_per_prediction = None
                             best_predicted_ids_per_target = None
                             if not count_fp_if_matched_with_fn:
-                                best_target_ids_per_prediction = detection_matching_results[3]
-                                best_predicted_ids_per_target = detection_matching_results[4]
+                                matching_results_with_best_matches = cast(Tuple[Any, ...], detection_matching_results)
+                                best_target_ids_per_prediction = matching_results_with_best_matches[3]
+                                best_predicted_ids_per_target = matching_results_with_best_matches[4]
 
                             detection_metrics = instance_detection_metrics(
                                 target_instance_ids,
@@ -2574,7 +2567,7 @@ def export_point_cloud_detection_results(  # pylint: disable=too-many-locals, to
                     point_cloud.to(output_path)
 
 
-def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
+def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals,too-many-statements
     dataset_folder: str,
     instance_segmentation_folder: str,
     per_file_metrics_folder: str,
@@ -2613,17 +2606,22 @@ def export_point_cloud_segmentation_results(  # pylint: disable=too-many-locals
                 for file_id, _ in dataset.files():
                     print(f"  {file_id}")
 
-                    matched_predicted_ids_file = _get_metrics_file_path(
-                        Path(per_file_metrics_folder) / "instance_segmentation",
-                        segmentation_metrics_matching_method,
-                        algorithm,
-                        dataset_name,
-                        file_id,
-                        "",
-                        voxel_size,
-                        prefix="matched_predicted_ids",
-                        suffix="npy",
-                    )
+                    path_args: Dict[str, Any] = {
+                        "metrics_folder": Path(per_file_metrics_folder) / "instance_segmentation",
+                        "matching_method": segmentation_metrics_matching_method,
+                        "file_id": file_id,
+                        "description": "",
+                        "voxel_size": voxel_size,
+                        "prefix": "matched_predicted_ids",
+                        "suffix": "npy",
+                        "algorithm": algorithm,
+                        "dataset": dataset_name,
+                        "repetition_idx": 0,
+                    }
+                    matched_predicted_ids_file = _get_metrics_file_path(**path_args)
+                    if not matched_predicted_ids_file.exists():
+                        path_args["repetition_idx"] = None
+                        matched_predicted_ids_file = _get_metrics_file_path(**path_args)
 
                     matched_predicted_ids = np.load(matched_predicted_ids_file)
 

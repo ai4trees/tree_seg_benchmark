@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Any, cast, ContextManager, Dict, Optional, Union
+from typing import Any, ContextManager, Dict, Optional, Union
 import uuid
 
 import fire
@@ -84,11 +84,10 @@ def segment_point_cloud(  # pylint: disable=too-many-locals,too-many-statements
 
         dataset_dir = tmp_dir_path / "dataset"
 
-        if config_overrides is None or "cache_dir" not in config_overrides:
+        if config_overrides is not None and "cache_dir" in config_overrides:
+            dataset_dir = Path(config_overrides["cache_dir"]) / "dataset"
+        else:
             command.append(f"cache_dir={str(default_cache_dir.resolve())}")
-
-        if config_overrides is not None:
-            dataset_dir = Path(cast(str, config_overrides.get("cache_dir"))) / "dataset"
 
         command.append(f"dataset.directory={str(dataset_dir.resolve())}")
 
